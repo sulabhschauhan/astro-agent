@@ -126,6 +126,20 @@ def test_lal_kitab_capability_is_rendered_when_the_facts_carry_it():
     assert "lal_kitab" in CG.FACT_BLOCK_PROVIDES
 
 
+def test_lal_kitab_renders_house_dignity_and_father_verdict():
+    """Stage 1: the labelled second opinion surfaces house-based dignity (the
+    Parashari clash) and the father-debt VERDICT, not the old indicator."""
+    from agent.astro import pipeline
+    facts = {"lord_house_map": {h: 1 for h in range(1, 13)}, "ascendant_sign": "Leo"}
+    out = pipeline._fact_block(dict(facts, lal_kitab={
+        "debts": [], "dignities": {"Saturn": "debilitated", "Rahu": "exalted"},
+        "states": {"pious": {"pious": False}, "blind": {"blind": False}},
+        "father_debt": {"verdict": "indicated_not_confirmed"}, "errors": []}))
+    assert "debilitated-by-house: Saturn" in out
+    assert "exalted-by-house: Rahu" in out
+    assert "NOT confirmed" in out and "NO" in out  # father-debt verdict, not a claim
+
+
 def test_lal_kitab_renders_explicit_none_when_checked_but_no_debt_found():
     """Fabrication guard (S170): placements checked, no debt fired -> the block
     must still render an explicit 'detected: NONE' so the debt-meaning corpus in

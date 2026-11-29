@@ -1,30 +1,34 @@
-"""Lal Kitab fact composer (Stage 0: ancestral debts).
+"""Lal Kitab fact composer (Stage 0 debts + Stage 1 dignity / states / father-debt).
 
 Thin adapter between the assembled fact block and the deterministic Lal Kitab
-debt detector (agent.calculations.lal_kitab.debts). CHART-FIXED -- reads the
-restated planet_positions, so it composes in build_static_facts and is
-cacheable. Fail-soft via static_facts._compose: a failure costs only this fact
-class, never the answer.
+engines (agent.calculations.lal_kitab.*). CHART-FIXED -- reads the restated
+planet_positions, composes in build_static_facts, cacheable. Fail-soft via
+static_facts._compose: a failure costs only this fact class, never the answer.
 
-PARAMETERS ONLY: which debts fire + the triggering planets + the source page.
-The MEANING of each debt is corpus doctrine (data/lal_kitab_debts_corpus.txt),
-applied by the interpreter -- never a verdict and never a remedy here.
+PARAMETERS ONLY. The MEANING of every item (debt, dignity, state) is corpus
+doctrine, applied by the interpreter -- never a verdict and never a remedy here.
+Stage 1 supersedes the Stage-0 narrow `father_debt_indicator` with the full
+`father_debt` verdict (first/second degree detection + dignity confirm).
 
 Python 3.11.
 """
 from __future__ import annotations
 
 from agent.calculations.lal_kitab.debts import detect_debts
+from agent.calculations.lal_kitab.dignity import chart_dignities
+from agent.calculations.lal_kitab.states import is_pious, is_blind
+from agent.calculations.lal_kitab.father_debt import detect_father_debt
 
 __all__ = ["build_lal_kitab_facts"]
 
 
 def build_lal_kitab_facts(chart_facts: dict) -> dict:
-    """Detect Lal Kitab debts from the assembled block's planet_positions.
+    """Compose the Lal Kitab second-opinion facts from planet_positions.
 
-    Returns {} when placements are absent (honest absence). Otherwise the
-    detector's dict: {"debts": [...], "father_debt_indicator": bool,
-    "errors": [...]}.
+    Returns {} when placements are absent (honest absence). Otherwise:
+      {"debts": [...], "dignities": {planet: 'exalted'|'debilitated'|'neutral'},
+       "states": {"pious": {...}, "blind": {...}},
+       "father_debt": {"verdict": ..., ...}, "errors": [...]}.
     """
     positions = chart_facts.get("planet_positions") or {}
     planet_house = {
@@ -34,4 +38,14 @@ def build_lal_kitab_facts(chart_facts: dict) -> dict:
     }
     if not planet_house:
         return {}
-    return detect_debts(planet_house)
+    debts = detect_debts(planet_house)
+    dg = chart_dignities(planet_house)
+    dignities = dg["dignities"]
+    return {
+        "debts": debts["debts"],
+        "dignities": dignities,
+        "states": {"pious": is_pious(planet_house),
+                   "blind": is_blind(planet_house, dignities)},
+        "father_debt": detect_father_debt(planet_house, dignities),
+        "errors": sorted(set(debts["errors"]) | set(dg["errors"])),
+    }

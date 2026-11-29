@@ -124,4 +124,6 @@ def test_lal_kitab_fact_class_is_produced_end_to_end_on_the_real_chart():
     assert facts["lal_kitab"].get("debts") == [], (
         "Sulabh must carry NO Lal Kitab main-table debt end-to-end; a non-empty "
         "list is a false positive -- re-check the engine or the placements.")
-    assert facts["lal_kitab"].get("father_debt_indicator") is False
+    assert facts["lal_kitab"].get("father_debt", {}).get("verdict") == (
+        "indicated_not_confirmed"), "Sulabh father-debt should be indicated-not-confirmed"
+    assert facts["lal_kitab"].get("dignities"), "dignities must be composed"

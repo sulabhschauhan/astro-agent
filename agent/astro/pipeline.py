@@ -435,12 +435,40 @@ def _fact_block(chart_facts: dict, display_zone: str = tz_display.UT) -> str:
             lines.append(
                 "  Detected on this chart: NONE. Do NOT attribute any ancestral "
                 "debt; mention Lal Kitab debts only if the user asks.")
-        if _lk.get("father_debt_indicator"):
+        # DIGNITY (Stage 1): house-based, IGNORES sign -- may contradict the
+        # Parashari reading above. Rendered only when the key is present.
+        _dg = _lk.get("dignities") or {}
+        _ex = sorted(p for p, v in _dg.items() if v == "exalted")
+        _de = sorted(p for p, v in _dg.items() if v == "debilitated")
+        if _ex or _de:
             lines.append(
-                "  Debt-to-Father INDICATOR present. NOT a verdict: the full "
-                "first/second-degree confirmation needs the Lal Kitab house-"
-                "dignity layer (Stage 1, not built) -- say only that a deeper "
-                "Lal Kitab father-line analysis is warranted, make no claim.")
+                "  House-based dignity (IGNORES sign -- may CONTRADICT the "
+                "Parashari reading above; a second opinion, not a correction): "
+                f"exalted-by-house: {', '.join(_ex) or 'none'}; "
+                f"debilitated-by-house: {', '.join(_de) or 'none'}.")
+        # FATHER-DEBT (Stage 1 verdict -- supersedes the Stage-0 indicator).
+        _v = (_lk.get("father_debt") or {}).get("verdict")
+        if _v == "confirmed":
+            lines.append(
+                "  Debt-to-Father (Pitra Rin): CONFIRMED -- detection + a "
+                "debilitated planet in H2/5/9/12. A recurring ancestral "
+                "father-line pattern, not a fate; no remedy.")
+        elif _v == "indicated_not_confirmed":
+            lines.append(
+                "  Debt-to-Father: indicators present but NOT confirmed (no "
+                "debilitated planet in H2/5/9/12) -> per Lal Kitab there is NO "
+                "father debt. Do NOT assert one.")
+        # STATES (Stage 1): render only when TRUE. A False blind leaves its
+        # enmity branch unchecked, so it is NOT an authoritative "not blind".
+        _st = _lk.get("states") or {}
+        if (_st.get("pious") or {}).get("pious"):
+            lines.append(
+                "  Pious chart: the evil planets (Saturn/Rahu/Ketu) give no "
+                "malefic effect here (def 29).")
+        if (_st.get("blind") or {}).get("blind"):
+            lines.append(
+                "  Blind-planet chart: House 10 is vitiated -> planets give "
+                "results like the blind (def 27).")
 
     # FRIENDSHIP (S152). Five-fold compound planetary friendship (Pancha-dha
     # maitri, PVR), composed by agent.astro.friendship_facts.build_friendship_facts
