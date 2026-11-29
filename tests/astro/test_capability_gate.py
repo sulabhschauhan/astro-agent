@@ -140,6 +140,31 @@ def test_lal_kitab_renders_house_dignity_and_father_verdict():
     assert "NOT confirmed" in out and "NO" in out  # father-debt verdict, not a claim
 
 
+def test_lal_kitab_renders_confirmed_father_pious_and_blind():
+    from agent.astro import pipeline
+    facts = {"lord_house_map": {h: 1 for h in range(1, 13)}, "ascendant_sign": "Leo"}
+    out = pipeline._fact_block(dict(facts, lal_kitab={
+        "debts": [], "dignities": {"Mars": "exalted"},
+        "states": {"pious": {"pious": True}, "blind": {"blind": True}},
+        "father_debt": {"verdict": "confirmed"}, "errors": []}))
+    assert "CONFIRMED" in out
+    assert "Pious chart" in out
+    assert "Blind-planet chart" in out
+
+
+def test_lal_kitab_partial_check_suppresses_dignity_and_father_lines():
+    from agent.astro import pipeline
+    facts = {"lord_house_map": {h: 1 for h in range(1, 13)}, "ascendant_sign": "Leo"}
+    out = pipeline._fact_block(dict(facts, lal_kitab={
+        "debts": [], "dignities": {"Saturn": "debilitated"},
+        "states": {"pious": {"pious": False}, "blind": {"blind": False}},
+        "father_debt": {"verdict": "indicated_not_confirmed"},
+        "errors": ["Jupiter: no house placement provided"]}))
+    assert "INCOMPLETE" in out
+    assert "debilitated-by-house" not in out  # suppressed on a partial check
+    assert "father debt" not in out
+
+
 def test_lal_kitab_renders_explicit_none_when_checked_but_no_debt_found():
     """Fabrication guard (S170): placements checked, no debt fired -> the block
     must still render an explicit 'detected: NONE' so the debt-meaning corpus in
