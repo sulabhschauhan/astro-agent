@@ -395,63 +395,71 @@ def _fact_block(chart_facts: dict, display_zone: str = tz_display.UT) -> str:
             lines.append(f"  {_v['name']} ({_code}, {_v['domain']}) -- lagna "
                          f"{_v['lagna']}: {_parts}")
 
-    # LAL KITAB (S170, Stage 0): ancestral-debt (Rin) detection by
-    # agent.calculations.lal_kitab.debts, composed into chart_facts by
-    # agent.astro.lal_kitab_facts. SECOND OPINION -- a separate North-Indian
-    # system, LABELLED and NEVER blended with the Parashari reading above;
-    # meanings from the corpus, remedies out of scope. Rendered whenever the
-    # check RAN (placements present), INCLUDING an explicit "detected: NONE".
-    # That NONE is a FABRICATION GUARD: the debt-meaning corpus can reach the
-    # interpreter on any family/wealth question, so without an authoritative
-    # "no debt on THIS chart" line the model could attribute a debt the engine
-    # never found (the S153 "render the empty tier explicitly" pattern). A facts
-    # dict without the key (placements absent) renders nothing. GROWTH CONTRACT:
-    # "lal_kitab" is in capability_gate.FACT_BLOCK_PROVIDES.
+    # LAL KITAB -- SECOND OPINION (S170). A separate North-Indian system
+    # (debts/Rin, house-based dignity, chart states), composed into chart_facts
+    # by agent.astro.lal_kitab_facts and rendered here LABELLED and NEVER
+    # blended with the Parashari reading above; meanings from the corpus,
+    # remedies out of scope. ONE completeness decision drives the whole block:
+    #   _complete = no placements were missing (no engine errors).
+    # On an INCOMPLETE chart a single banner marks every line below PARTIAL and
+    # the Stage-1 findings are suppressed (a missing planet could flip a dignity
+    # or the father verdict) -- the banner fires regardless of whether a debt
+    # was found (so a firing debt no longer hides the partial state). On a
+    # COMPLETE chart every check renders its state EXPLICITLY -- fired, or an
+    # explicit NONE/negative. Those NONE/negative lines are a FABRICATION GUARD:
+    # the Lal Kitab corpus can reach the interpreter on any family/wealth
+    # question, so without an authoritative "none on THIS chart" the model could
+    # invent a finding (the S153 empty-tier pattern). A facts dict without the
+    # key (placements absent) renders nothing. GROWTH CONTRACT: "lal_kitab" is
+    # in capability_gate.FACT_BLOCK_PROVIDES.
     _lk = chart_facts.get("lal_kitab") or {}
     if _lk:
-        _lk_debts = _lk.get("debts") or []
+        _complete = not (_lk.get("errors") or [])
         lines.append("")
         lines.append(
-            "LAL KITAB -- SECOND OPINION (ancestral debts / Rin). A SEPARATE "
-            "system (Lal Kitab, North India): present it as a clearly-labelled "
-            "second opinion, NEVER merged with the Parashari reading above, and "
-            "NEVER as a prediction or a remedy. State a debt ONLY if it is listed "
-            "below; the Lal Kitab corpus describes what debts MEAN, never that "
-            "this chart has one. A debt names a recurring ancestral pattern:")
+            "LAL KITAB -- SECOND OPINION. A SEPARATE system (Lal Kitab, North "
+            "India): present every line below as a clearly-labelled second "
+            "opinion, NEVER merged with the Parashari reading above, and NEVER "
+            "as a prediction or a remedy. State a finding ONLY if it is listed "
+            "below; the Lal Kitab corpus describes what these MEAN, never that "
+            "this chart has one.")
+        if not _complete:
+            lines.append(
+                "  CHECK INCOMPLETE (some placements missing) -- every Lal Kitab "
+                "line below is PARTIAL; do NOT read any absence as authoritative "
+                "(a missing placement could change a debt, a dignity, or the "
+                "father verdict).")
+        # --- DEBTS (ancestral / Rin): a recurring ancestral pattern. ---
+        _lk_debts = _lk.get("debts") or []
         if _lk_debts:
+            lines.append("  Ancestral debts (Rin) detected:")
             for _d in _lk_debts:
                 _en = ", ".join(_d.get("enemy_planets") or [])
                 lines.append(
-                    f"  {_d['debt']} -- from {_d['debt_planet']} in house "
+                    f"    {_d['debt']} -- from {_d['debt_planet']} in house "
                     f"{_d['trigger_house']} with {_en} "
                     f"(Lal Kitab p.{_d['source_page']}).")
-        elif _lk.get("errors"):
-            # Some placements were missing -> the check did not fully run. An
-            # incomplete check must NOT read as an authoritative "no debt".
+        elif _complete:
             lines.append(
-                "  Lal Kitab debt check INCOMPLETE (some placements missing) -- "
-                "do NOT state 'no debt'; say the check could not run fully.")
-        else:
-            lines.append(
-                "  Detected on this chart: NONE. Do NOT attribute any ancestral "
-                "debt; mention Lal Kitab debts only if the user asks.")
-        # Stage-1 lines render ONLY when the check was COMPLETE. On a
-        # partial chart (errors present) the debt line already says
-        # INCOMPLETE, so a definitive dignity/father/states claim here
-        # would contradict it (review finding, this session).
-        if not _lk.get("errors"):
-            # DIGNITY (Stage 1): house-based, IGNORES sign -- may contradict the
-            # Parashari reading above. Rendered only when the key is present.
+                "  Ancestral debts (Rin) -- Detected on this chart: NONE. Do NOT "
+                "attribute any ancestral debt; mention Lal Kitab debts only if "
+                "the user asks.")
+        # (incomplete + none found: the PARTIAL banner above already covers it.)
+        # --- Stage-1 findings: COMPLETE charts only; each state explicit. ---
+        if _complete:
+            # DIGNITY: house-based, IGNORES sign -- may CONTRADICT Parashari.
+            # Always rendered (with 'none' fallbacks) so a clean chart reads as
+            # an authoritative "no house-based exaltation/debilitation".
             _dg = _lk.get("dignities") or {}
             _ex = sorted(p for p, v in _dg.items() if v == "exalted")
             _de = sorted(p for p, v in _dg.items() if v == "debilitated")
-            if _ex or _de:
-                lines.append(
-                    "  House-based dignity (IGNORES sign -- may CONTRADICT the "
-                    "Parashari reading above; a second opinion, not a correction): "
-                    f"exalted-by-house: {', '.join(_ex) or 'none'}; "
-                    f"debilitated-by-house: {', '.join(_de) or 'none'}.")
-            # FATHER-DEBT (Stage 1 verdict -- supersedes the Stage-0 indicator).
+            lines.append(
+                "  House-based dignity (IGNORES sign -- may CONTRADICT the "
+                "Parashari reading above; a second opinion, not a correction): "
+                f"exalted-by-house: {', '.join(_ex) or 'none'}; "
+                f"debilitated-by-house: {', '.join(_de) or 'none'}.")
+            # FATHER-DEBT (Pitra Rin): all three verdicts render explicitly --
+            # 'none' is a fabrication guard, not silence (review finding).
             _v = (_lk.get("father_debt") or {}).get("verdict")
             if _v == "confirmed":
                 lines.append(
@@ -460,20 +468,32 @@ def _fact_block(chart_facts: dict, display_zone: str = tz_display.UT) -> str:
                     "father-line pattern, not a fate; no remedy.")
             elif _v == "indicated_not_confirmed":
                 lines.append(
-                    "  Debt-to-Father: indicators present but NOT confirmed (no "
-                    "debilitated planet in H2/5/9/12) -> per Lal Kitab there is NO "
-                    "father debt. Do NOT assert one.")
-            # STATES (Stage 1): render only when TRUE. A False blind leaves its
-            # enmity branch unchecked, so it is NOT an authoritative "not blind".
+                    "  Debt-to-Father (Pitra Rin): indicators present but NOT "
+                    "confirmed (no debilitated planet in H2/5/9/12) -> per Lal "
+                    "Kitab there is NO father debt. Do NOT assert one.")
+            elif _v == "none":
+                lines.append(
+                    "  Debt-to-Father (Pitra Rin): NONE detected on this chart. "
+                    "Do NOT assert a father debt.")
+            # STATES (def 27/29). Pious is fully determinate -> render yes OR no.
+            # Blind's enmity branch is DEFERRED, so only an affirmative blind is
+            # authoritative; a False blind is 'not by the implemented test',
+            # never a bare 'not blind'.
             _st = _lk.get("states") or {}
             if (_st.get("pious") or {}).get("pious"):
                 lines.append(
-                    "  Pious chart: the evil planets (Saturn/Rahu/Ketu) give no "
-                    "malefic effect here (def 29).")
+                    "  Pious chart (def 29): the evil planets (Saturn/Rahu/Ketu) "
+                    "give no malefic effect here.")
+            else:
+                lines.append("  Pious chart (def 29): no.")
             if (_st.get("blind") or {}).get("blind"):
                 lines.append(
-                    "  Blind-planet chart: House 10 is vitiated -> planets give "
-                    "results like the blind (def 27).")
+                    "  Blind-planet chart (def 27): House 10 is vitiated -> "
+                    "planets give results like the blind.")
+            else:
+                lines.append(
+                    "  Blind-planet chart (def 27): not by the implemented test "
+                    "(enmity branch not yet checked -- not an authoritative 'no').")
 
     # FRIENDSHIP (S152). Five-fold compound planetary friendship (Pancha-dha
     # maitri, PVR), composed by agent.astro.friendship_facts.build_friendship_facts

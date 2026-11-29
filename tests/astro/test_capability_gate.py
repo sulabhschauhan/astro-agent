@@ -190,6 +190,56 @@ def test_lal_kitab_incomplete_check_does_not_read_as_no_debt():
     assert "Detected on this chart: NONE" not in partial
 
 
+def test_lal_kitab_partial_with_a_debt_still_flags_incomplete():
+    """Finding A (this session): a firing debt must NOT hide the partial-check
+    banner. Debt present AND placements missing -> list the debt, flag the check
+    INCOMPLETE, and still suppress the Stage-1 findings. Before the consolidation
+    the INCOMPLETE note was an elif of the no-debt branch, so a debt silenced it."""
+    from agent.astro import pipeline
+    facts = {"lord_house_map": {h: 1 for h in range(1, 13)}, "ascendant_sign": "Leo"}
+    out = pipeline._fact_block(dict(facts, lal_kitab={
+        "debts": [{"debt": "Debt to Mother", "debt_planet": "Moon",
+                   "trigger_house": 4, "enemy_planets": ["Ketu"],
+                   "source_page": 133}],
+        "dignities": {"Saturn": "debilitated"},
+        "states": {"pious": {"pious": False}, "blind": {"blind": False}},
+        "father_debt": {"verdict": "indicated_not_confirmed"},
+        "errors": ["Jupiter: no house placement provided"]}))
+    assert "Debt to Mother -- from Moon in house 4 with Ketu" in out  # debt listed
+    assert "INCOMPLETE" in out                 # ... AND still flagged partial
+    assert "debilitated-by-house" not in out   # Stage-1 dignity suppressed
+    assert "Pitra Rin" not in out              # ... and the father verdict too
+
+
+def test_lal_kitab_renders_explicit_none_father_debt():
+    """Finding B (this session): a 'none' father-debt verdict must render an
+    explicit NONE line (fabrication guard), not stay silent as it did before."""
+    from agent.astro import pipeline
+    facts = {"lord_house_map": {h: 1 for h in range(1, 13)}, "ascendant_sign": "Leo"}
+    out = pipeline._fact_block(dict(facts, lal_kitab={
+        "debts": [], "dignities": {},
+        "states": {"pious": {"pious": False}, "blind": {"blind": False}},
+        "father_debt": {"verdict": "none"}, "errors": []}))
+    assert "Debt-to-Father (Pitra Rin): NONE" in out
+    assert "Do NOT assert a father debt" in out
+
+
+def test_lal_kitab_renders_state_negatives_on_a_complete_clean_chart():
+    """'Capture what is firing and what is not': on a complete chart the pious
+    negative is authoritative ('no'), but the blind negative is NOT (enmity
+    branch deferred) and is reported as such, never a bare 'not blind'. Also
+    the dignity line renders with 'none' fallbacks rather than vanishing."""
+    from agent.astro import pipeline
+    facts = {"lord_house_map": {h: 1 for h in range(1, 13)}, "ascendant_sign": "Leo"}
+    out = pipeline._fact_block(dict(facts, lal_kitab={
+        "debts": [], "dignities": {},
+        "states": {"pious": {"pious": False}, "blind": {"blind": False}},
+        "father_debt": {"verdict": "none"}, "errors": []}))
+    assert "Pious chart (def 29): no." in out
+    assert "not by the implemented test" in out      # blind negative is qualified
+    assert "exalted-by-house: none" in out            # dignity renders, not hidden
+
+
 def test_yogas_capability_is_rendered_when_the_facts_carry_it():
     """The S133 yoga fact class: rendered when chart_facts carries it, absent
     otherwise, and declared in FACT_BLOCK_PROVIDES (the growth-contract pin)."""
