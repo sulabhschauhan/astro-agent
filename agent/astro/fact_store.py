@@ -53,7 +53,13 @@ __all__ = ["SCHEMA_VERSION", "DEFAULT_CACHE_DIR", "chart_cache_key",
 #       and thus carried in the static block; a v5 file lacks it, so rebuild.
 #   v6 -> v7 (S170): added "lal_kitab" fact class (Lal Kitab ancestral-debt
 #       detection), composed in build_static_facts; a v6 file lacks it, rebuild.
-SCHEMA_VERSION = 7
+#   v7 -> v8 (S170): WIDENED "lal_kitab" with dignities/states/father_debt
+#       (Stage 1). A v7 file carries only the Stage-0 shape (debts,
+#       father_debt_indicator, errors); served stale it would render computed-
+#       looking negatives (dignity "none", "Pious: no") that were never derived
+#       for that chart -- the render treats a missing key as a complete check.
+#       Bump forces a rebuild so the full Stage-1 blob is present.
+SCHEMA_VERSION = 8
 
 # MUST be listed in .gitignore -- real birth data is never committed.
 DEFAULT_CACHE_DIR = os.path.join("data", "fact_cache")
