@@ -42,6 +42,7 @@ from agent.astro.yogini_facts import build_yogini_facts
 from agent.astro.narayana_facts import build_narayana_facts
 from agent.astro.ashtottari_facts import build_ashtottari_facts
 from agent.astro.lucky_facts import build_lucky_facts
+from agent.astro.lal_kitab_facts import build_lal_kitab_facts
 
 logger = logging.getLogger(__name__)
 
@@ -112,6 +113,10 @@ def build_static_facts(chart: dict) -> dict:
     _compose(facts, "jaimini", lambda: build_jaimini_facts(_chart))
     _compose(facts, "divisional", lambda: build_divisional_facts(_chart))
     _compose(facts, "friendship", lambda: build_friendship_facts(_chart))
+    # LAL KITAB (S170, Stage 0): ancestral-debt (Rin) detection. Chart-fixed
+    # (reads the assembled planet_positions), so static + cacheable. Fail-soft;
+    # rendered as a LABELLED second opinion in _fact_block, never blended.
+    _compose(facts, "lal_kitab", lambda: build_lal_kitab_facts(facts))
     _compose(facts, "yogini", lambda: build_yogini_facts(_chart))
     _compose(facts, "narayana", lambda: build_narayana_facts(_chart))
     _compose(facts, "ashtottari", lambda: build_ashtottari_facts(_chart))

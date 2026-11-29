@@ -109,3 +109,19 @@ def test_varshaphal_populates_on_the_real_chart_not_just_the_mocked_path():
     assert vp, ("build_varshaphal_facts returned empty on the REAL Sulabh chart -- "
                 "the S157 lat/lon-in-birth_details regression has returned.")
     assert vp.get("year"), "varshaphal produced no solar year on the real chart"
+
+
+def test_lal_kitab_fact_class_is_produced_end_to_end_on_the_real_chart():
+    # lal_kitab is a MAY for VALUE (Sulabh carries no main-table debt) but the
+    # composer MUST RUN: build_static_facts._compose is fail-soft, so a broken
+    # build_lal_kitab_facts (e.g. a bad import or a planet_positions-shape change)
+    # would drop the key SILENTLY and keep the suite green. Assert the key is
+    # present end-to-end, and that Sulabh carries no false debt.
+    facts = _assembled_facts()
+    assert "lal_kitab" in facts, (
+        "lal_kitab absent on the real Sulabh chart -- build_static_facts._compose "
+        "swallowed a composer failure; trace agent.astro.lal_kitab_facts.")
+    assert facts["lal_kitab"].get("debts") == [], (
+        "Sulabh must carry NO Lal Kitab main-table debt end-to-end; a non-empty "
+        "list is a false positive -- re-check the engine or the placements.")
+    assert facts["lal_kitab"].get("father_debt_indicator") is False

@@ -51,7 +51,9 @@ __all__ = ["SCHEMA_VERSION", "DEFAULT_CACHE_DIR", "chart_cache_key",
 #   v5 -> v6 (S165): added "maraka" fact class (longevity / death-inflicting
 #       lords + their dasa/antardasa risk windows), produced in build_chart_facts
 #       and thus carried in the static block; a v5 file lacks it, so rebuild.
-SCHEMA_VERSION = 6
+#   v6 -> v7 (S170): added "lal_kitab" fact class (Lal Kitab ancestral-debt
+#       detection), composed in build_static_facts; a v6 file lacks it, rebuild.
+SCHEMA_VERSION = 7
 
 # MUST be listed in .gitignore -- real birth data is never committed.
 DEFAULT_CACHE_DIR = os.path.join("data", "fact_cache")

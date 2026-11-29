@@ -235,6 +235,15 @@ FACT_BLOCK_PROVIDES: frozenset[str] = frozenset({
                            # periods. Carries the BPHS 43.2/44.12 uncertainty caveat
                            # -- risk windows, NEVER a death date. Additive context,
                            # no predicate, no REQUIREMENT.
+    "lal_kitab",           # STAGE 0 (S170). Lal Kitab ancestral-debt (Rin)
+                           # detection, computed by agent.calculations.lal_kitab
+                           # .debts.detect_debts over planet_positions and
+                           # composed by agent.astro.lal_kitab_facts. A LABELLED
+                           # SECOND OPINION (separate North-Indian system) -- never
+                           # blended with the Parashari block, never a remedy; the
+                           # debt MEANINGS live in the lal_kitab_debts corpus.
+                           # Additive context, no predicate, no REQUIREMENT.
+                           # Sleeping/blind/dignity deferred to Stage 1.
 })
 
 

@@ -20,7 +20,7 @@
     "technique_method",
     "planetary_nature"
   ],
-  "segment_count": 5237,
+  "segment_count": 5246,
   "segments": [
     {
       "segment_id": "backmatter_s001",
@@ -62333,6 +62333,120 @@
       "confidence": "high",
       "unfittable": false,
       "tokens": 125
+    },
+    {
+      "segment_id": "lk_debt_father",
+      "unit_id": "lal_kitab_debts",
+      "ordinal": 1,
+      "domains": [
+        "longevity",
+        "parents",
+        "wealth"
+      ],
+      "confidence": "high",
+      "unfittable": false,
+      "tokens": 44
+    },
+    {
+      "segment_id": "lk_debt_personal",
+      "unit_id": "lal_kitab_debts",
+      "ordinal": 2,
+      "domains": [
+        "career",
+        "health",
+        "spirituality"
+      ],
+      "confidence": "high",
+      "unfittable": false,
+      "tokens": 41
+    },
+    {
+      "segment_id": "lk_debt_mother",
+      "unit_id": "lal_kitab_debts",
+      "ordinal": 3,
+      "domains": [
+        "education",
+        "parents",
+        "wealth"
+      ],
+      "confidence": "high",
+      "unfittable": false,
+      "tokens": 41
+    },
+    {
+      "segment_id": "lk_debt_wife",
+      "unit_id": "lal_kitab_debts",
+      "ordinal": 4,
+      "domains": [
+        "children",
+        "health",
+        "marriage"
+      ],
+      "confidence": "high",
+      "unfittable": false,
+      "tokens": 42
+    },
+    {
+      "segment_id": "lk_debt_relations",
+      "unit_id": "lal_kitab_debts",
+      "ordinal": 5,
+      "domains": [
+        "enemies_conflict",
+        "health",
+        "siblings"
+      ],
+      "confidence": "high",
+      "unfittable": false,
+      "tokens": 40
+    },
+    {
+      "segment_id": "lk_debt_daughter_sister",
+      "unit_id": "lal_kitab_debts",
+      "ordinal": 6,
+      "domains": [
+        "children",
+        "siblings"
+      ],
+      "confidence": "high",
+      "unfittable": false,
+      "tokens": 34
+    },
+    {
+      "segment_id": "lk_debt_atrocious",
+      "unit_id": "lal_kitab_debts",
+      "ordinal": 7,
+      "domains": [
+        "property",
+        "wealth"
+      ],
+      "confidence": "high",
+      "unfittable": false,
+      "tokens": 42
+    },
+    {
+      "segment_id": "lk_debt_unborn",
+      "unit_id": "lal_kitab_debts",
+      "ordinal": 8,
+      "domains": [
+        "children",
+        "enemies_conflict"
+      ],
+      "confidence": "high",
+      "unfittable": false,
+      "tokens": 34
+    },
+    {
+      "segment_id": "lk_debt_gods_nature",
+      "unit_id": "lal_kitab_debts",
+      "ordinal": 9,
+      "domains": [
+        "children",
+        "health",
+        "spirituality"
+      ],
+      "confidence": "high",
+      "unfittable": false,
+      "tokens": 37
     }
   ],
   "units": [
@@ -65934,6 +66048,75 @@
         "wealth": {
           "segment_count": 8,
           "tokens": 940
+        }
+      }
+    },
+    {
+      "unit_id": "lal_kitab_debts",
+      "domains": [
+        "career",
+        "children",
+        "education",
+        "enemies_conflict",
+        "health",
+        "longevity",
+        "marriage",
+        "parents",
+        "property",
+        "siblings",
+        "spirituality",
+        "wealth"
+      ],
+      "segment_count": 9,
+      "tokens": 355,
+      "per_domain": {
+        "career": {
+          "segment_count": 1,
+          "tokens": 41
+        },
+        "children": {
+          "segment_count": 4,
+          "tokens": 147
+        },
+        "education": {
+          "segment_count": 1,
+          "tokens": 41
+        },
+        "enemies_conflict": {
+          "segment_count": 2,
+          "tokens": 74
+        },
+        "health": {
+          "segment_count": 4,
+          "tokens": 160
+        },
+        "longevity": {
+          "segment_count": 1,
+          "tokens": 44
+        },
+        "marriage": {
+          "segment_count": 1,
+          "tokens": 42
+        },
+        "parents": {
+          "segment_count": 2,
+          "tokens": 85
+        },
+        "property": {
+          "segment_count": 1,
+          "tokens": 42
+        },
+        "siblings": {
+          "segment_count": 2,
+          "tokens": 74
+        },
+        "spirituality": {
+          "segment_count": 2,
+          "tokens": 78
+        },
+        "wealth": {
+          "segment_count": 3,
+          "tokens": 127
         }
       }
     }

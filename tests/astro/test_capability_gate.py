@@ -54,7 +54,7 @@ def test_fact_block_provides_matches_what_pipeline_actually_renders():
          "muhurta", "lucky_unlucky",
          "ingress", "combustion", "masa", "friendship", "yogini", "narayana",
          "ashtottari", "varshaphal", "life_context", "maraka",
-         "kp_seventh_cusp_sub_lord", "kp_cusp_sub_lords", "kp_planet_significations"})
+         "kp_seventh_cusp_sub_lord", "kp_cusp_sub_lords", "kp_planet_significations", "lal_kitab"})
 
 
 def test_dasha_capability_is_rendered_when_the_facts_carry_it():
@@ -107,6 +107,23 @@ def test_lucky_unlucky_capability_is_rendered_when_the_facts_carry_it():
     assert "Thursday (ruled by Jupiter, lord of house(s) 1, 4)" in with_lucky
     assert "Friday (ruled by Venus, lord of house(s) 6, 11)" in with_lucky
     assert "lucky_unlucky" in CG.FACT_BLOCK_PROVIDES
+
+
+def test_lal_kitab_capability_is_rendered_when_the_facts_carry_it():
+    """The S170 Lal Kitab debt fact class: rendered (LABELLED) when chart_facts
+    carries a debt, absent otherwise, and declared in FACT_BLOCK_PROVIDES."""
+    from agent.astro import pipeline
+    facts = {"lord_house_map": {h: 1 for h in range(1, 13)},
+             "ascendant_sign": "Leo"}
+    assert "LAL KITAB" not in pipeline._fact_block(facts)
+    with_lk = pipeline._fact_block(dict(facts, lal_kitab={
+        "debts": [{"debt": "Debt to Mother", "debt_planet": "Moon",
+                   "trigger_house": 4, "enemy_planets": ["Ketu"],
+                   "source_page": 133, "ocr_check": False}],
+        "father_debt_indicator": False, "errors": []}))
+    assert "LAL KITAB -- SECOND OPINION" in with_lk
+    assert "Debt to Mother -- from Moon in house 4 with Ketu" in with_lk
+    assert "lal_kitab" in CG.FACT_BLOCK_PROVIDES
 
 
 def test_yogas_capability_is_rendered_when_the_facts_carry_it():

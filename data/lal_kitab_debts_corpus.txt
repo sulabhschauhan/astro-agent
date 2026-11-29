@@ -1,0 +1,58 @@
+Lal Kitab -- Ancestral Debt (Rin) doctrine, meanings only.
+Source: Goswami/Vashisth, "Lal Kitab (Red Book of Astrology)", 1952 ed., Ch.6
+"Debts" (main debt table, pp.132-135). Remedies deliberately excluded (product
+scope). A Rin names a recurring ancestral pattern pressing on a life area -- it
+is a theme to understand, never a verdict or a fate.
+
+[[seg: lk_debt_father | domains: parents, wealth, longevity]]
+Debt to Father (Jupiter trigger, p.132). An ancestral/elders' pattern: worldly
+respect and fortune tend to dwindle without cause, efforts that should complete
+do not bear fruit, and reputation can turn to undeserved humiliation. The theme
+is the father/elder line and the "luck" (bhagya) axis.
+
+[[seg: lk_debt_personal | domains: career, health, spirituality]]
+Personal Debt (Sun trigger, p.132). A self-created pattern tied to authority and
+conviction: friction with those in power or in government, obstacles to standing
+and recognition, and a tendency to dismiss older rituals/elders. The theme is
+one's own authority and self-conduct.
+
+[[seg: lk_debt_mother | domains: parents, education, wealth]]
+Debt to Mother (Moon trigger, p.133). A pattern on the mother axis and the mind:
+peace of heart, rest, education and steady income can feel depleted; expected
+help from friends/relatives falls short. The theme is the mother, nurture, and
+mental tranquillity.
+
+[[seg: lk_debt_wife | domains: marriage, children, health]]
+Debt to Wife (Venus trigger, p.133). A pattern on the marriage/spouse axis: the
+fruits of marriage (comfort, progeny) feel hard to reap despite the marriage
+itself, with recurring friction or misfortune around married life. The theme is
+the spouse and marital happiness.
+
+[[seg: lk_debt_relations | domains: siblings, enemies_conflict, health]]
+Debt to Relations (Mars trigger, p.133). A pattern on the kin/brethren axis:
+support from relatives and friends proves unreliable, flimsy disputes escalate,
+and energy meant to build gets consumed. The theme is relatives, allies and the
+avoidance of family connection.
+
+[[seg: lk_debt_daughter_sister | domains: children, siblings]]
+Debt to Daughter/Sister (Mercury trigger, p.134). A pattern on the
+sister/daughter axis, tied to speech and dealings: verbal missteps and strained
+relations with sisters/daughters. The theme is the female sibling/offspring line
+and honest communication.
+
+[[seg: lk_debt_atrocious | domains: property, wealth]]
+Atrocious Debt (Saturn trigger, p.135). A heavy pattern tied to home/property
+taken or built wrongly by an ancestor: the "house" axis (dwelling, lands,
+Saturnine assets) carries a recurring drag. The theme is property and the manner
+in which family assets were acquired.
+
+[[seg: lk_debt_unborn | domains: children, enemies_conflict]]
+Debt to the Unborn (Rahu trigger, p.135). A pattern tied to deceit toward
+associates/in-laws that harmed others' lineage: it presses on progeny and on
+dealings with in-laws. The theme is offspring and hidden obligations.
+
+[[seg: lk_debt_gods_nature | domains: spirituality, children, health]]
+Debt to Gods/Nature (Ketu trigger, p.135). A pattern tied to ill-treatment of
+the helpless (the dog/beggar archetype) that rebounds on progeny through hidden
+pretexts. The theme is offspring, humility before the divine, and conduct toward
+the defenceless.
