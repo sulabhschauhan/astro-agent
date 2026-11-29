@@ -130,7 +130,7 @@ def main() -> None:
             f"domain_tags segment schema drift: {set(rec) ^ dt_seg_fields}")
         new_dt_segs.append(rec)
 
-    # --- idempotent: drop any prior tajaka_yogas records ---
+    # --- idempotent: drop any prior lal_kitab_debts records ---
     ci["units"] = [u for u in ci["units"] if u.get("unit_id") != UNIT_ID]
     dt["units"] = [u for u in dt["units"] if u.get("unit_id") != UNIT_ID]
     dt["segments"] = [s for s in dt["segments"] if s.get("unit_id") != UNIT_ID]
@@ -142,7 +142,7 @@ def main() -> None:
 
     print(f"corpus: {len(segs)} segments, {seg_tokens} approx-tokens, "
           f"{len(full_text)} chars")
-    print(f"unit 'tajaka_yogas' tagged with life-area domains: {union}")
+    print(f"unit '{UNIT_ID}' tagged with life-area domains: {union}")
     print(f"per_domain segment counts: "
           f"{ {d: per_domain[d]['segment_count'] for d in union} }")
     print(f"domain_tags.segment_count -> {dt['segment_count']}")
@@ -157,7 +157,7 @@ def main() -> None:
         shutil.copy2(path, path + BACKUP_SUFFIX)   # back up the original first
         with open(path, "w", encoding="utf-8") as f:
             json.dump(obj, f, ensure_ascii=False, indent=2)   # S166: pretty-print
-    print("\nAPPLIED. Re-run pytest + a live varshaphal question to confirm the "
+    print("\nAPPLIED. Re-run pytest + a live family/wealth question to confirm the "
           "Lal Kitab debt corpus is retrieved.")
 
 

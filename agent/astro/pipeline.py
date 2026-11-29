@@ -399,26 +399,36 @@ def _fact_block(chart_facts: dict, display_zone: str = tz_display.UT) -> str:
     # agent.calculations.lal_kitab.debts, composed into chart_facts by
     # agent.astro.lal_kitab_facts. SECOND OPINION -- a separate North-Indian
     # system, LABELLED and NEVER blended with the Parashari reading above;
-    # meanings from the corpus, remedies out of scope. Guarded on content so a
-    # debt-free dict renders nothing (legacy byte-identity pin). GROWTH
-    # CONTRACT: "lal_kitab" is in capability_gate.FACT_BLOCK_PROVIDES.
+    # meanings from the corpus, remedies out of scope. Rendered whenever the
+    # check RAN (placements present), INCLUDING an explicit "detected: NONE".
+    # That NONE is a FABRICATION GUARD: the debt-meaning corpus can reach the
+    # interpreter on any family/wealth question, so without an authoritative
+    # "no debt on THIS chart" line the model could attribute a debt the engine
+    # never found (the S153 "render the empty tier explicitly" pattern). A facts
+    # dict without the key (placements absent) renders nothing. GROWTH CONTRACT:
+    # "lal_kitab" is in capability_gate.FACT_BLOCK_PROVIDES.
     _lk = chart_facts.get("lal_kitab") or {}
-    _lk_debts = _lk.get("debts") or []
-    if _lk_debts or _lk.get("father_debt_indicator"):
+    if _lk:
+        _lk_debts = _lk.get("debts") or []
         lines.append("")
         lines.append(
             "LAL KITAB -- SECOND OPINION (ancestral debts / Rin). A SEPARATE "
             "system (Lal Kitab, North India): present it as a clearly-labelled "
             "second opinion, NEVER merged with the Parashari reading above, and "
-            "NEVER as a prediction or a remedy. Explain each debt in plain terms "
-            "from the corpus -- a debt names a recurring ancestral pattern, not a "
-            "verdict:")
-        for _d in _lk_debts:
-            _en = ", ".join(_d.get("enemy_planets") or [])
+            "NEVER as a prediction or a remedy. State a debt ONLY if it is listed "
+            "below; the Lal Kitab corpus describes what debts MEAN, never that "
+            "this chart has one. A debt names a recurring ancestral pattern:")
+        if _lk_debts:
+            for _d in _lk_debts:
+                _en = ", ".join(_d.get("enemy_planets") or [])
+                lines.append(
+                    f"  {_d['debt']} -- from {_d['debt_planet']} in house "
+                    f"{_d['trigger_house']} with {_en} "
+                    f"(Lal Kitab p.{_d['source_page']}).")
+        else:
             lines.append(
-                f"  {_d['debt']} -- from {_d['debt_planet']} in house "
-                f"{_d['trigger_house']} with {_en} "
-                f"(Lal Kitab p.{_d['source_page']}).")
+                "  Detected on this chart: NONE. Do NOT attribute any ancestral "
+                "debt; mention Lal Kitab debts only if the user asks.")
         if _lk.get("father_debt_indicator"):
             lines.append(
                 "  Debt-to-Father INDICATOR present. NOT a verdict: the full "

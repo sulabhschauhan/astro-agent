@@ -126,6 +126,19 @@ def test_lal_kitab_capability_is_rendered_when_the_facts_carry_it():
     assert "lal_kitab" in CG.FACT_BLOCK_PROVIDES
 
 
+def test_lal_kitab_renders_explicit_none_when_checked_but_no_debt_found():
+    """Fabrication guard (S170): placements checked, no debt fired -> the block
+    must still render an explicit 'detected: NONE' so the debt-meaning corpus in
+    the payload cannot make the interpreter invent one (the S153 empty-tier fix)."""
+    from agent.astro import pipeline
+    facts = {"lord_house_map": {h: 1 for h in range(1, 13)}, "ascendant_sign": "Leo"}
+    with_none = pipeline._fact_block(dict(facts, lal_kitab={
+        "debts": [], "father_debt_indicator": False, "errors": []}))
+    assert "LAL KITAB -- SECOND OPINION" in with_none
+    assert "Detected on this chart: NONE" in with_none
+    assert "Debt to" not in with_none
+
+
 def test_yogas_capability_is_rendered_when_the_facts_carry_it():
     """The S133 yoga fact class: rendered when chart_facts carries it, absent
     otherwise, and declared in FACT_BLOCK_PROVIDES (the growth-contract pin)."""
