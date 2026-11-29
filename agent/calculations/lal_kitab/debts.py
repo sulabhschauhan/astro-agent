@@ -22,8 +22,9 @@ from typing import Mapping
 # Goswami Ch.6 main debt table. Each entry: the debt-planet's trigger houses,
 # the "enemy" planet(s) that must be conjunct, the debt name, and the source
 # page. `father=True` marks the row whose verdict is deferred to Stage 1.
-# NOTE: three enemy-sets are flagged `_ocr_check` where the 1952 print's OCR
-# was ambiguous -- these are the transcription cases to human-verify.
+# NOTE: ONE enemy-set is flagged `_ocr_check` -- the Sun (Personal Debt) row,
+# where the 1952 print OCR'd ambiguously ("Venus or Sun Rahu-Ketu"), read here
+# as {Venus, Rahu, Ketu}. It is the transcription case to human-verify vs p.132.
 _DEBT_RULES: dict[str, dict] = {
     "Jupiter": {"houses": {2, 5, 9, 12}, "enemies": {"Venus", "Mercury"},
                 "debt": "Debt to Father", "page": 132, "father": True},

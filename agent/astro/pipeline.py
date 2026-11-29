@@ -425,6 +425,12 @@ def _fact_block(chart_facts: dict, display_zone: str = tz_display.UT) -> str:
                     f"  {_d['debt']} -- from {_d['debt_planet']} in house "
                     f"{_d['trigger_house']} with {_en} "
                     f"(Lal Kitab p.{_d['source_page']}).")
+        elif _lk.get("errors"):
+            # Some placements were missing -> the check did not fully run. An
+            # incomplete check must NOT read as an authoritative "no debt".
+            lines.append(
+                "  Lal Kitab debt check INCOMPLETE (some placements missing) -- "
+                "do NOT state 'no debt'; say the check could not run fully.")
         else:
             lines.append(
                 "  Detected on this chart: NONE. Do NOT attribute any ancestral "

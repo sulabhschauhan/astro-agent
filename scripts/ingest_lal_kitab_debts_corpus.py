@@ -6,9 +6,9 @@ data/domain_tags_bphs.json so the planner's domain selection pulls it in (the
 "whole-chapter pass-through" path -- needs_split=False, selected via the
 domain_tags UNITS list). Mirrors scripts/ingest_tajaka_yogas_corpus.py.
 
-SOURCE FIDELITY: the corpus is verbatim-English B.V. Raman Varshaphal Ch.VII
-(§57-63) -- no translation step, so (unlike the Devanagari saham doctrine) there
-is NO Sulabh verification gate. Each segment quotes the OCR beside its gloss.
+SOURCE FIDELITY: the corpus is a PARAPHRASE (not verbatim) of Goswami Lal Kitab
+Ch.6 debt-meaning text, remedies stripped. Page refs cite Goswami Ch.6
+(pp.132-135). A verbatim re-extraction is left open (the usual paraphrase caveat).
 
 PRETTY-PRINT (S166 lock): writes with indent=2. The sahams ingest script wrote
 indent=None (minified) -- a latent regression against the S166 "keep the JSONs

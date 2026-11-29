@@ -139,6 +139,18 @@ def test_lal_kitab_renders_explicit_none_when_checked_but_no_debt_found():
     assert "Debt to" not in with_none
 
 
+def test_lal_kitab_incomplete_check_does_not_read_as_no_debt():
+    """An incomplete check (missing placements -> detect_debts.errors) must NOT
+    render an authoritative 'NONE'; it says the check could not run fully."""
+    from agent.astro import pipeline
+    facts = {"lord_house_map": {h: 1 for h in range(1, 13)}, "ascendant_sign": "Leo"}
+    partial = pipeline._fact_block(dict(facts, lal_kitab={
+        "debts": [], "father_debt_indicator": False,
+        "errors": ["Jupiter: no house placement provided"]}))
+    assert "INCOMPLETE" in partial
+    assert "Detected on this chart: NONE" not in partial
+
+
 def test_yogas_capability_is_rendered_when_the_facts_carry_it():
     """The S133 yoga fact class: rendered when chart_facts carries it, absent
     otherwise, and declared in FACT_BLOCK_PROVIDES (the growth-contract pin)."""
