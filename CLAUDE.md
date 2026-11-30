@@ -1,9 +1,26 @@
 # CLAUDE.md
 <!-- TOKEN BUDGET: Keep this file under 80 lines. No session logs, no completed module designs, no book registries here. Those live in separate files loaded on demand. Before adding anything, ask: does Claude need this every single query? If not, it belongs elsewhere. -->
 
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 ## Project
 Astrologer AI Agent — Vedic astrology + palmistry → computed fact block + curated classical corpus → LLM Q&A agent.
 **ANSWER-PATH METHOD (do NOT misread the legacy line): the astrology answer path (Path B) does NOT use ChromaDB / vector RAG. Corpus doctrine is passed as DETERMINISTIC tagged-segment payload selection (`data/chapter_index_bphs.json` units + `data/domain_tags_bphs.json` segments, selected by domain tag → fact block). ChromaDB (`data/chroma_db/`) + the "OCR→embed→ChromaDB→RAG" pipeline is PARKED and lives ONLY on the Cheiro/palm side. Any session proposing vector/ChromaDB retrieval for the astrology interpreter has drifted — see the S166 locked decision below.**
+
+## Commands
+- **All tests:** `pytest` (config `pytest.ini`, `testpaths = tests`).
+- **One test:** `pytest tests/<file>::<test>` -- e.g. `pytest tests/test_fact_store.py::test_chart_identity_key`.
+- **Offline vs live:** `pytest -m "not integration"` (fast, no API) vs `pytest -m integration` (real GPT calls -- costs money, needs `.env` keys).
+- **Run the app:** `streamlit run frontend/app.py` (sole frontend through V1.1, S72).
+- **Deps:** `requirements.txt` is NOT a full env (its own header says so) -- it lists only recent adds; a working env also needs swisseph, streamlit, openai, chromadb, pytesseract + the Tesseract/Poppler paths above.
+
+## Architecture (big picture -- needs several files to see)
+Live product = **Path B** (`agent/astro/`), entered at `pipeline.answer_question`, wired into `frontend/app.py`. Path A (`agent/infra/orchestrator`) is the tested, UI-unwired revert target -- build features in Path B, not there. Map: `docs/ANSWER_PATHS.md`.
+- **Five-stage flow** (S125): Planner -> Calculator -> Retriever -> Interpreter -> Verifier/Silence-gate. The Calculator's deterministic output is the **fact block**; the LLM never computes a chart fact (a date is a chart fact), reads the fact block COMPLETE, and answers in EXPERT mode (permanent default) -- rigor is upstream, the answer is ungated.
+- **Doctrine is NOT RAG** (S166): classical interpretation arrives as deterministic domain-tagged segments (`data/chapter_index_bphs.json` + `data/domain_tags_bphs.json`, selected by planner domain). ChromaDB (`data/chroma_db/`) is parked, Cheiro/palm-only.
+- **Growth contract** (test-pinned): each computed capability is one row in `capability_registry.py` -> a fact class in `capability_gate.FACT_BLOCK_PROVIDES`; widening `_fact_block` requires adding the key to `FACT_BLOCK_PROVIDES` in the same change. The registry renders into both planner and interpreter prompts -- never copy the list elsewhere.
+- **Calculations** (`agent/calculations/`): ~90 modules validated vs JHora/AstroSage on 4 reference charts; canonical helpers `helpers/ephemeris.py` (sidereal) + `helpers/ephemeris_config.py` (single `.se1` path owner). `core/chart_d1.py` is a PERMANENT stub -- the D1 chart lives in `chart_calculator.calculate_chart()`. Detail: `docs/CALCULATION_ARCHITECTURE.md`.
+- **State & telemetry:** per-chart local gitignored stores keyed by `fact_store.chart_identity_key(jd_ut, asc_lon_sidereal, exact)` -- `fact_store.py`, `timeline_store.py`, `life_context_store.py`. Telemetry two-tier (S172): T1 PII-free JSONL + T2 full content (gitignored), joined by `run_id`; cost from `diagnostics/model_rates.json`. Real birth data is NEVER committed.
 
 ## Current Session Focus
 Durable instructions only — per-session narrative belongs in **SESSION_LOG.md** (live S161+; archives S146-S160 / S105-S145 / S67-S104 / S19-S66) and **docs/CLAUDE_MD_ARCHIVE_S173.md**, not here.
