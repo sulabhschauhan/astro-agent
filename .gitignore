@@ -120,3 +120,8 @@ diagnostics/runs/*_facts_only.md
 # same no-storage privacy ruling as the A/B outputs above; never commit.
 diagnostics/runs/*_cross_chart.md
 data/*.bak_S*
+
+# web-ui (S174 Phase 2)
+web-ui/node_modules/
+web-ui/dist/
+web-ui/*.tsbuildinfo

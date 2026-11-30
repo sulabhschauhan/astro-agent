@@ -1,0 +1,77 @@
+import type { ReactNode } from "react";
+import FeedbackButtons from "./FeedbackButtons";
+
+export interface ChatMessage {
+  id: number;
+  role: "user" | "assistant";
+  content: string;
+  runId?: string;
+  refused?: boolean;
+  declined?: string;
+}
+
+// Tiny inline markdown: **bold**, *italic*, `code`.
+function inline(text: string): ReactNode[] {
+  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g);
+  return parts.map((p, i) => {
+    if (p.startsWith("**") && p.endsWith("**") && p.length > 4) return <strong key={i}>{p.slice(2, -2)}</strong>;
+    if (p.startsWith("`") && p.endsWith("`") && p.length > 2) return <code key={i}>{p.slice(1, -1)}</code>;
+    if (p.startsWith("*") && p.endsWith("*") && p.length > 2) return <em key={i}>{p.slice(1, -1)}</em>;
+    return p;
+  });
+}
+
+function render(text: string): ReactNode[] {
+  return text
+    .split(/\n{2,}/)
+    .filter((b) => b.trim())
+    .map((block, i) => {
+      const lines = block.split("\n");
+      if (lines.every((l) => /^\s*[-*]\s+/.test(l))) {
+        return (
+          <ul key={i}>
+            {lines.map((l, j) => (
+              <li key={j}>{inline(l.replace(/^\s*[-*]\s+/, ""))}</li>
+            ))}
+          </ul>
+        );
+      }
+      const h = /^(#{1,4})\s+(.*)$/.exec(block);
+      if (h && lines.length === 1) return <h4 key={i}>{inline(h[2])}</h4>;
+      return (
+        <p key={i}>
+          {lines.map((l, j) => (
+            <span key={j}>
+              {j > 0 && <br />}
+              {inline(l)}
+            </span>
+          ))}
+        </p>
+      );
+    });
+}
+
+export default function Message({ m }: { m: ChatMessage }) {
+  if (m.role === "user") {
+    return (
+      <div className="msg user">
+        <div className="bubble">{m.content}</div>
+      </div>
+    );
+  }
+  const cannot = m.refused || !!m.declined;
+  return (
+    <div className="msg assistant">
+      <div className={`bubble${cannot ? " cannot" : ""}`}>
+        {cannot && (
+          <p className="cannot-title">
+            I can't answer that{m.declined ? " — I don't compute that yet" : ""}.
+          </p>
+        )}
+        {m.content && render(m.content)}
+        {m.declined && m.declined !== m.content && <p className="declined-note">{m.declined}</p>}
+        {m.runId && <FeedbackButtons runId={m.runId} />}
+      </div>
+    </div>
+  );
+}
