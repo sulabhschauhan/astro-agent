@@ -17,11 +17,17 @@ import logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 
-# Tesseract executable path — Windows
-pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+# Tesseract executable path. ASTRO_TESSERACT_CMD overrides the Windows default
+# so Linux/Docker uses the packaged binary (usually "tesseract" on PATH). S174.
+pytesseract.pytesseract.tesseract_cmd = os.environ.get(
+    "ASTRO_TESSERACT_CMD", r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+)
 
-# Poppler path — required by pdf2image on Windows
-POPPLER_PATH = r"C:\Program Files\poppler-26.02.0\Library\bin"
+# Poppler path for pdf2image. ASTRO_POPPLER_PATH overrides the Windows default;
+# on Linux set it to "" so pdf2image finds poppler-utils on PATH. S174.
+POPPLER_PATH = os.environ.get(
+    "ASTRO_POPPLER_PATH", r"C:\Program Files\poppler-26.02.0\Library\bin"
+)
 
 # Thresholds
 MIN_TEXT_WORDS = 50  # pages with fewer words treated as diagram pages

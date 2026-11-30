@@ -53,7 +53,7 @@ from agent.interpretive.palm_rules_table import Antecedent, PalmRule, match, res
 
 logger = logging.getLogger(__name__)
 
-_MODEL = "gpt-4o"
+_MODEL = "gpt-6-luna"  # S174: gpt-4o -> gpt-6-luna stopgap (DeepSeek deferred)
 _TEMPERATURE = 0
 
 HARD, SOFT = "hard", "soft"

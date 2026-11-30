@@ -68,7 +68,7 @@ logger = logging.getLogger(__name__)
 DOCTRINE_PATH = _REPO_ROOT / "data" / "palm_rules" / "_doctrine" / "CHEIROGNOMY_HAND_TYPE.md"
 
 _SOURCE_ARM = "vlm"
-_MODEL = "gpt-4o"
+_MODEL = "gpt-6-luna"  # S174: gpt-4o -> gpt-6-luna stopgap (DeepSeek deferred)
 
 # -- THRESHOLDS (CLAUDE.md Working Style #4: justification + scope guard + tuning note) --
 #

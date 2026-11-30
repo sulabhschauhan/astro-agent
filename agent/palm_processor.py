@@ -69,7 +69,7 @@ def validate_palm_image(image_bytes: bytes, slot: str) -> dict:
     client = OpenAI()
     try:
         response = client.chat.completions.create(
-            model="gpt-4o",
+            model="gpt-6-luna",  # S174: gpt-4o -> gpt-6-luna stopgap (DeepSeek deferred; see CLAUDE.md)
             messages=[
                 {"role": "system", "content": _SYSTEM_PROMPT},
                 {
@@ -456,7 +456,7 @@ def describe_palm_image(image_bytes: bytes, hand: str, temperature: float = 0.0)
     client = OpenAI()
     try:
         response = client.chat.completions.create(
-            model="gpt-4o",
+            model="gpt-6-luna",  # S174: gpt-4o -> gpt-6-luna stopgap (DeepSeek deferred; see CLAUDE.md)
             messages=[
                 {
                     "role": "system",
@@ -515,7 +515,7 @@ def describe_hand_detail_image(image) -> str:
     client = OpenAI()
     try:
         response = client.chat.completions.create(
-            model="gpt-4o",
+            model="gpt-6-luna",  # S174: gpt-4o -> gpt-6-luna stopgap (DeepSeek deferred; see CLAUDE.md)
             messages=[
                 {
                     "role": "user",

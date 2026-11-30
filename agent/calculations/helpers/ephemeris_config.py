@@ -35,7 +35,11 @@ import swisseph as swe
 _REPO_ROOT = os.path.abspath(
     os.path.join(os.path.dirname(__file__), "..", "..", "..")
 )
-EPHE_PATH = os.path.join(
+# Default: the vendored PyJHora .se1 tree (local dev). ASTRO_EPHE_PATH overrides
+# it so a Linux/Docker deployment points at the .se1 files bundled into the image
+# -- the PyJHora tree is gitignored, so it is NOT in a fresh clone/container
+# unless copied in (see docs/PRODUCTION_PLAN_S174.md §6). S174.
+EPHE_PATH = os.environ.get("ASTRO_EPHE_PATH") or os.path.join(
     _REPO_ROOT, "PyJHora-main", "src", "jhora", "data", "ephe"
 )
 
