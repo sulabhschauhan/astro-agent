@@ -20,7 +20,7 @@
     "technique_method",
     "planetary_nature"
   ],
-  "segment_count": 5246,
+  "segment_count": 5251,
   "segments": [
     {
       "segment_id": "backmatter_s001",
@@ -62447,6 +62447,126 @@
       "confidence": "high",
       "unfittable": false,
       "tokens": 37
+    },
+    {
+      "segment_id": "lk_dignity_exalted",
+      "unit_id": "lal_kitab_dignity_states",
+      "ordinal": 1,
+      "domains": [
+        "career",
+        "children",
+        "education",
+        "enemies_conflict",
+        "health",
+        "longevity",
+        "marriage",
+        "parents",
+        "planetary_nature",
+        "property",
+        "siblings",
+        "spirituality",
+        "travel",
+        "wealth"
+      ],
+      "confidence": "high",
+      "unfittable": false,
+      "tokens": 74
+    },
+    {
+      "segment_id": "lk_dignity_debilitated",
+      "unit_id": "lal_kitab_dignity_states",
+      "ordinal": 2,
+      "domains": [
+        "career",
+        "children",
+        "education",
+        "enemies_conflict",
+        "health",
+        "longevity",
+        "marriage",
+        "parents",
+        "planetary_nature",
+        "property",
+        "siblings",
+        "spirituality",
+        "travel",
+        "wealth"
+      ],
+      "confidence": "high",
+      "unfittable": false,
+      "tokens": 67
+    },
+    {
+      "segment_id": "lk_dignity_neutral",
+      "unit_id": "lal_kitab_dignity_states",
+      "ordinal": 3,
+      "domains": [
+        "career",
+        "children",
+        "education",
+        "enemies_conflict",
+        "health",
+        "longevity",
+        "marriage",
+        "parents",
+        "planetary_nature",
+        "property",
+        "siblings",
+        "spirituality",
+        "travel",
+        "wealth"
+      ],
+      "confidence": "high",
+      "unfittable": false,
+      "tokens": 75
+    },
+    {
+      "segment_id": "lk_state_blind",
+      "unit_id": "lal_kitab_dignity_states",
+      "ordinal": 4,
+      "domains": [
+        "career",
+        "children",
+        "education",
+        "enemies_conflict",
+        "health",
+        "longevity",
+        "marriage",
+        "parents",
+        "planetary_nature",
+        "property",
+        "siblings",
+        "spirituality",
+        "travel",
+        "wealth"
+      ],
+      "confidence": "high",
+      "unfittable": false,
+      "tokens": 74
+    },
+    {
+      "segment_id": "lk_state_pious",
+      "unit_id": "lal_kitab_dignity_states",
+      "ordinal": 5,
+      "domains": [
+        "career",
+        "children",
+        "education",
+        "enemies_conflict",
+        "health",
+        "longevity",
+        "marriage",
+        "parents",
+        "planetary_nature",
+        "property",
+        "siblings",
+        "spirituality",
+        "travel",
+        "wealth"
+      ],
+      "confidence": "high",
+      "unfittable": false,
+      "tokens": 84
     }
   ],
   "units": [
@@ -66117,6 +66237,85 @@
         "wealth": {
           "segment_count": 3,
           "tokens": 127
+        }
+      }
+    },
+    {
+      "unit_id": "lal_kitab_dignity_states",
+      "domains": [
+        "career",
+        "children",
+        "education",
+        "enemies_conflict",
+        "health",
+        "longevity",
+        "marriage",
+        "parents",
+        "planetary_nature",
+        "property",
+        "siblings",
+        "spirituality",
+        "travel",
+        "wealth"
+      ],
+      "segment_count": 5,
+      "tokens": 374,
+      "per_domain": {
+        "career": {
+          "segment_count": 5,
+          "tokens": 374
+        },
+        "children": {
+          "segment_count": 5,
+          "tokens": 374
+        },
+        "education": {
+          "segment_count": 5,
+          "tokens": 374
+        },
+        "enemies_conflict": {
+          "segment_count": 5,
+          "tokens": 374
+        },
+        "health": {
+          "segment_count": 5,
+          "tokens": 374
+        },
+        "longevity": {
+          "segment_count": 5,
+          "tokens": 374
+        },
+        "marriage": {
+          "segment_count": 5,
+          "tokens": 374
+        },
+        "parents": {
+          "segment_count": 5,
+          "tokens": 374
+        },
+        "planetary_nature": {
+          "segment_count": 5,
+          "tokens": 374
+        },
+        "property": {
+          "segment_count": 5,
+          "tokens": 374
+        },
+        "siblings": {
+          "segment_count": 5,
+          "tokens": 374
+        },
+        "spirituality": {
+          "segment_count": 5,
+          "tokens": 374
+        },
+        "travel": {
+          "segment_count": 5,
+          "tokens": 374
+        },
+        "wealth": {
+          "segment_count": 5,
+          "tokens": 374
         }
       }
     }

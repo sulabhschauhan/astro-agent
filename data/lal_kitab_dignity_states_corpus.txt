@@ -1,0 +1,46 @@
+Lal Kitab -- house-dignity & chart-states doctrine, meanings only.
+Source: Goswami/Vashisth, "Lal Kitab (Red Book of Astrology)", 1952 ed.
+Dignity meanings: "Houses and Planets" p.83 (sec.37) + "Fixed and Joint Houses"
+Note p.88. Chart-states: Ch.2 def 27 (blind, p.80) and def 29 (pious, pp.80-81).
+Remedies and the Vol II per-planet-per-house result catalogue are deliberately
+excluded (product scope). A dignity or state is a LENS on the chart -- a second
+opinion to weigh against the primary (Parashari) reading, never a verdict.
+
+[[seg: lk_dignity_exalted | domains: *, planetary_nature]]
+Exalted by house (p.83 sec.37 / p.88 Note a). Lal Kitab judges a planet by the
+house it occupies, ignoring the sign. A planet "exalted" by its house is read as
+being at full strength -- full (100%) capacity to give its results -- and tends
+to express its significations well. The theme is a planet working at its best in
+this chart; it names a strength, not a guarantee of any specific outcome.
+
+[[seg: lk_dignity_debilitated | domains: *, planetary_nature]]
+Debilitated by house (p.83 sec.37 / p.88 Note a). A planet "debilitated" by its
+house -- the 7th house from its exaltation house -- is read as weakened, its
+strength completely or partially damaged, and tends to give poor or obstructed
+results in its significations. The theme is a planet working under strain in this
+chart; it names a difficulty to understand, never a verdict of failure.
+
+[[seg: lk_dignity_neutral | domains: *, planetary_nature]]
+Neither exalted nor debilitated (p.83 sec.37 / p.88 Note a-b). A planet in a house
+that is neither its exaltation nor its debilitation house reads as "even" -- it
+gives its own ordinary (moderate) effect, neither lifted nor damaged by house
+dignity. Lal Kitab marks some houses as carrying no such dignity at all (the 2nd,
+5th and 11th), where a planet simply gives its own effect. The theme is a planet
+at ordinary strength.
+
+[[seg: lk_state_blind | domains: *, planetary_nature]]
+Blind chart (def 27, p.80). When the 10th house is vitiated -- by mutually
+inimical planets placed there, or by a debilitated planet there -- the whole chart
+is read as "blind": every planet, even one otherwise exalted, tends to give
+results "like the blind", as if unable to see its way. The theme is a chart-wide
+impairment centred on the 10th house (karma, standing), weighed as a whole-chart
+condition, not a single-planet reading.
+
+[[seg: lk_state_pious | domains: *, planetary_nature]]
+Pious chart (def 29, pp.80-81). When a node (Rahu or Ketu) sits with the Moon and
+Saturn sits with Jupiter, the three "evil" planets (Saturn, Rahu, Ketu) are
+restrained from giving malefic results and the planets read as pious / religious.
+The book is explicit about the limit: this does NOT mean those planets begin
+giving benefic results -- only that they will not give malefic ones. The theme is
+a chart-wide protection (evil restrained, not turned good), weighed as a
+mitigating whole-chart condition.
