@@ -1,0 +1,8 @@
+> Extracted from CLAUDE.md at S173 (docs de-bloat). Part of the astro-agent project instructions; load when adding or validating a calculation module. Linked from CLAUDE.md.
+
+## Calculation Architecture (Session 19+)
+Every new calculation module lives in its `calculations/` subpackage; never add calculation logic to a top-level file.
+
+**Package structure:** `core/` (chart_d1, panchanga, aspects, dignity) · `vargas/` (D2-D60, vimshopaka) · `strength/` (shadbala, ishta_kashta, bhava_bala) · `dashas/` (vimshottari, yogini, chara, ashtottari, mudda) · `yogas/` (detector + catalog/) · `transits/` (gochara, sade_sati, chandrabala, transit_aspects) · `ashtakavarga/` (single module: compute_bav + compute_sav; bav.py/sav.py stubs superseded and removed, Session 54) · `jaimini/` (karakas, arudha, padas, strength — stronger co-lord cascade Ch.15 §15.5.1, rasi_aspects — rasi drishti Ch.10 §10.3) · `annual/` (varshaphal, muntha, sahams) · `helpers/` (house_counting, ephemeris)
+**Canonical helpers:** `resolve_house_counting_lagna()` (`helpers/house_counting.py`) — canonical for ANY Varshaphal-derived bhav calc; `helpers/ephemeris.py` (`sidereal_longitude`/`sidereal_position`/`EphemerisError`, Session 52) — canonical for sidereal-standard `swe.calc_ut()` calls; see Locked Decisions for the 3 direct-by-design exceptions.
+**Validation protocol** (per module, on top of Working Style #2/#3): empirical validation across 4 reference charts before locking a formula; zero free parameters (test alternative hypotheses, rule them out); AstroSage parity where applicable, JHora oracle where not; document irreducible cross-software noise as discovered.
