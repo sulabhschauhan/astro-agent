@@ -81,13 +81,18 @@ def aggregate(records: list[dict]) -> dict:
         for d in (pag.get("domains") or []):
             domain_counter[d] += 1
 
-    # Under-tagging signal: fail-safe-untagged share of kept segments. A high share
-    # means the corpus is UNDER-TAGGED (segments riding the fail-safe, not earning
-    # their place by a domain match) -- the exact signal behind this session's
-    # planetary_nature miss.
+    # Over-inclusion signal: fail-safe-untagged share of kept segments. A high share
+    # means segments ride the fail-safe (kept though untagged, not earning their place
+    # by a domain match) -- the corpus is under-tagged in a way that adds NOISE.
+    # NOTE: this does NOT catch the opposite failure -- a relevant unit never SELECTED
+    # because its domain wasn't tagged (this session's planetary_nature miss). That
+    # omission leaves no segment in any counter here; detecting it needs an
+    # expected-unit-coverage signal, not built.
     df_match = df_failsafe = df_unknown = df_dropped = 0
     for r in records:
-        df = r.get("domain_filter") or {}
+        # The payload-level domain_filter nests its tallies under "counts"
+        # (planner.run_filter): {"planned_domains", "counts": {...}, "segment_cut_pct", ...}.
+        df = (r.get("domain_filter") or {}).get("counts") or {}
         df_match += int(df.get("kept_domain_match") or 0)
         df_failsafe += int(df.get("kept_failsafe_untagged") or 0)
         df_unknown += int(df.get("kept_failsafe_unknown_id") or 0)
@@ -175,7 +180,7 @@ def render(summary: dict, bad_lines: int = 0) -> str:
         f"unknown-id: {seg['kept_failsafe_unknown_id']}   "
         f"dropped(off-domain): {seg['dropped_domain_miss']}",
         f"- **fail-safe-untagged = {seg['failsafe_untagged_pct_of_kept']}% of kept** "
-        "(high => under-tagged corpus)",
+        "(high => under-tagged/noisy; does NOT catch a relevant unit never selected)",
         "",
         "## Cost & size by model",
     ]
@@ -195,7 +200,7 @@ def _default_paths(days: int | None) -> list[str]:
     files = sorted(glob.glob(str(_TRACE_DIR / "*.jsonl")))
     if days is None:
         return files
-    cutoff = datetime.date.today() - datetime.timedelta(days=days - 1)
+    cutoff = datetime.datetime.now(datetime.timezone.utc).date() - datetime.timedelta(days=days - 1)
     kept = []
     for f in files:
         stem = os.path.basename(f)[:-6]  # strip .jsonl
