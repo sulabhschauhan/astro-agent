@@ -13,8 +13,9 @@ Status at a glance: **~36 KEEP (live/foundational)**, **4 RETIRE candidates**, *
 
 > **APPLIED S173:** Section **A (4 retired → archive)**, Section **B (5 updated in place)**, and Section **C
 > (12 locks condensed to one-liners; S166+S167 longevity merged; full text → CLAUDE_MD_ARCHIVE_S173.md)** are DONE.
-> **Section D (review) RESOLVED S174** — each of D1–D5 re-verified against live code and given a recommended
-> verdict (see Section D). **Awaiting your KEEP/UPDATE/RETIRE/MOVE marks to apply.**
+> **Section D (review) RESOLVED + APPLIED S174** — each of D1–D5 re-verified against live code, given a
+> verdict, and ratified by Sulabh. Applied to CLAUDE.md: D1 condensed (Q-OUT premise dropped), D2 moved to
+> Carry-Forward, D3 retired; D4/D5 KEEP (no change). Removed/condensed text -> docs/CLAUDE_MD_ARCHIVE_S174.md.
 
 ---
 
@@ -89,7 +90,7 @@ Status at a glance: **~36 KEEP (live/foundational)**, **4 RETIRE candidates**, *
 > **D-review method (S174):** each item was re-verified against live code with scoped greps before a verdict.
 > Verdict vocabulary matches A/B/C (**KEEP / CONDENSE / UPDATE / RETIRE**), plus **MOVE** (relocate, don't delete).
 
-- [ ] **D1 — T4 architecture / T4 golden semantics / T4 V1 boundaries (S65).** T4 = AstroSage paragraph + palm
+- [x] **(APPLIED S174)** **D1 — T4 architecture / T4 golden semantics / T4 V1 boundaries (S65).** T4 = AstroSage paragraph + palm
   upload artifacts. Palm was re-enabled (S125/S152); T4-V1-boundaries still cites "conversational LLM Q&A stays
   OUT per S23," which **S141 reversed**.
   → **VERDICT: UPDATE + CONDENSE (mixed live/stale, confirmed).** The artifact-trigger doctrine is LIVE but the
@@ -100,7 +101,7 @@ Status at a glance: **~36 KEEP (live/foundational)**, **4 RETIRE candidates**, *
   per S23" clause, keep the ask()-quarantine + AstroSage-verbatim + palm-RAG-only doctrine, and condense the three
   S65 T4 locks (architecture / golden-semantics / V1-boundaries) to their one-line rules; detail → archive.
 
-- [ ] **D2 — V1.5 Rule Engine Foundation (proposed, UNRATIFIED).** Explicitly unratified, gated on 4
+- [x] **(APPLIED S174)** **D2 — V1.5 Rule Engine Foundation (proposed, UNRATIFIED).** Explicitly unratified, gated on 4
   prerequisites.
   → **VERDICT: MOVE to Carry-Forward (it's roadmap, not a lock).** Confirmed it is a proposal, not a ratified
   decision; the design doc it points at exists (`playbook_export/decisions/rule-engine-v1_5-design.md`). It is
@@ -108,14 +109,14 @@ Status at a glance: **~36 KEEP (live/foundational)**, **4 RETIRE candidates**, *
   4-gate + design-doc pointer), remove the Locked-Decisions copy — a parked proposal does not belong among
   ratified locks. No content lost (Carry-Forward already holds it).
 
-- [ ] **D3 — P2 order** (Gochara→Sade Sati→Muhurta→Ashtakoot/Mangal→Shadbala→D7→D10).
+- [x] **(APPLIED S174)** **D3 — P2 order** (Gochara→Sade Sati→Muhurta→Ashtakoot/Mangal→Shadbala→D7→D10).
   → **VERDICT: RETIRE to archive (historical roadmap, fully executed).** Every engine in the order is built:
   `transits/gochara.py`, `transits/sade_sati.py`, `transits/muhurta_scorer.py`, `compatibility/ashtakoot.py`,
   `compatibility/mangal_dosha.py`, `strength/shadbala_totals.py`, and D7/D10 as `_d7`/`_d10` in
   `vargas/divisional.py:91,94` (registered `vargas/divisional.py:126`). The ordering no longer guides any open
   work. Recommend: archive as executed roadmap.
 
-- [ ] **D4 — S123 "Known-intentional items no session should re-raise" list** (in the DESIGN-INTENT-FIRST
+- [x] **(KEEP — no change S174)** **D4 — S123 "Known-intentional items no session should re-raise" list** (in the DESIGN-INTENT-FIRST
   section, not Locked Decisions).
   → **VERDICT: KEEP (load-bearing anti-re-raise guardrails).** These are not stale decisions; they are the
   do-not-re-raise fence that has repeatedly saved sessions from re-litigating settled parks. Spot-check holds:
@@ -123,7 +124,7 @@ Status at a glance: **~36 KEEP (live/foundational)**, **4 RETIRE candidates**, *
   in the file (`core/chart_d1.py:5` "THIS STUB IS DELIBERATE AND PERMANENT. DO NOT IMPLEMENT IT."). No action
   now; a future prose-condense pass is optional, but the rules themselves stay. Durable.
 
-- [ ] **D5 — Frontend surface: Streamlit sole surface through V1 AND V1.1 (S72).**
+- [x] **(KEEP — no change S174)** **D5 — Frontend surface: Streamlit sole surface through V1 AND V1.1 (S72).**
   → **VERDICT: KEEP (still holds).** `frontend/app.py:19` is `import streamlit as st`; no FastAPI/Flask surface
   in app.py. V1.1 has not shipped, so the "no new frontend surface before V1.1" constraint is still live. No
   action — durable until V1.1 ships.
