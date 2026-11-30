@@ -18,7 +18,7 @@ def _recs():
          "plan_after_gate": {"domains": ["career", "wealth"]},
          "domain_filter": {"planned_domains": ["career", "wealth"],
                            "counts": {"kept_domain_match": 8, "kept_failsafe_untagged": 2,
-                                      "dropped_domain_miss": 1}},
+                                      "kept_yoga_tag": 2, "dropped_domain_miss": 1}},
          "timings": {"plan": 0.2, "interpreter": 2.0},
          "caught_miss_rate_pct": 10.0, "ghost_citations": []},
         {"refused": True, "gate_refused_outright": True, "over_budget": False,
@@ -45,8 +45,9 @@ def test_routing_and_undertagging():
     assert domains["career"] == 2 and domains["wealth"] == 1
     seg = s["segment_sourcing"]
     assert seg["kept_domain_match"] == 8 and seg["kept_failsafe_untagged"] == 2
-    # 2 fail-safe of 10 kept = 20%
-    assert seg["failsafe_untagged_pct_of_kept"] == 20.0
+    assert seg["kept_yoga_tag"] == 2
+    # 2 fail-safe of 12 kept (8 match + 2 failsafe + 2 yoga) = 16.7%
+    assert seg["failsafe_untagged_pct_of_kept"] == 16.7
 
 
 def test_cost_timings_caughtmiss():

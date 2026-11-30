@@ -88,16 +88,17 @@ def aggregate(records: list[dict]) -> dict:
     # because its domain wasn't tagged (this session's planetary_nature miss). That
     # omission leaves no segment in any counter here; detecting it needs an
     # expected-unit-coverage signal, not built.
-    df_match = df_failsafe = df_unknown = df_dropped = 0
+    df_match = df_failsafe = df_unknown = df_dropped = df_yoga = 0
     for r in records:
         # The payload-level domain_filter nests its tallies under "counts"
-        # (planner.run_filter): {"planned_domains", "counts": {...}, "segment_cut_pct", ...}.
+        # (planner.filter_segments_by_domain): {"planned_domains", "counts": {...}, "segment_cut_pct", ...}.
         df = (r.get("domain_filter") or {}).get("counts") or {}
         df_match += int(df.get("kept_domain_match") or 0)
         df_failsafe += int(df.get("kept_failsafe_untagged") or 0)
         df_unknown += int(df.get("kept_failsafe_unknown_id") or 0)
         df_dropped += int(df.get("dropped_domain_miss") or 0)
-    kept_total = df_match + df_failsafe + df_unknown
+        df_yoga += int(df.get("kept_yoga_tag") or 0)
+    kept_total = df_match + df_failsafe + df_unknown + df_yoga
 
     # Cost + size by model.
     by_model: dict[str, dict] = {}
@@ -143,6 +144,7 @@ def aggregate(records: list[dict]) -> dict:
             "kept_domain_match": df_match,
             "kept_failsafe_untagged": df_failsafe,
             "kept_failsafe_unknown_id": df_unknown,
+            "kept_yoga_tag": df_yoga,
             "dropped_domain_miss": df_dropped,
             "failsafe_untagged_pct_of_kept": _pct(df_failsafe, kept_total),
         },
