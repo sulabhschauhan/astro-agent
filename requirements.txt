@@ -3,3 +3,9 @@ timezonefinder            # S159 Part A: birthplace-zone fallback (lat/lon -> IA
 tzdata                    # S159 Part A: REQUIRED on Windows -- zoneinfo has no system tz database there, so ZoneInfo() raises without it and dated answers silently fall back to UT
 playwright  # scripts/astrosage_kundli_fetcher.py — standalone backup utility, not a core pipeline dependency
 requests    # scripts/astrosage_kundli_fetcher.py's get_place_suggestions() — already transitively present, listed for clarity
+
+# S174 Phase 1: web layer
+fastapi==0.165.0
+uvicorn[standard]==0.48.0
+python-multipart==0.0.17
+httpx==0.27.2

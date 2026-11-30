@@ -1,0 +1,43 @@
+"""Pydantic request/response models for the HTTP layer (S174 Phase 1)."""
+from __future__ import annotations
+
+from typing import Any, Optional
+
+from pydantic import BaseModel, Field
+
+
+class BirthDetails(BaseModel):
+    name: str
+    dob: str          # 'YYYY-MM-DD' or '6 April 1988' (calculate_chart formats)
+    tob: str          # 'HH:MM' or 'HH:MM:SS', local to `place`
+    place: str
+    birth_time_confident: bool = True
+
+
+class AskRequest(BaseModel):
+    birth: BirthDetails
+    question: str
+    history: list[Any] = Field(default_factory=list)
+
+
+class AskResponse(BaseModel):
+    answer: str
+    run_id: str
+    chart_id: Optional[str] = None
+    refused: bool = False
+    declined: list[Any] = Field(default_factory=list)
+
+
+class ChartRequest(BirthDetails):
+    pass
+
+
+class ChartResponse(BaseModel):
+    chart_id: Optional[str] = None
+    kundali: str
+
+
+class FeedbackRequest(BaseModel):
+    run_id: str
+    rating: str       # "up" | "down"
+    reason: Optional[str] = None

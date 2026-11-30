@@ -323,9 +323,9 @@ xlrd==2.0.1
 XlsxWriter==3.2.0
 yarl==1.15.5
 
-# WEB BACKEND (to add in Phase 1, not yet installed):
-# fastapi
-# uvicorn[standard]
+# WEB BACKEND (S174 Phase 1, installed):
+fastapi==0.165.0
+uvicorn[standard]==0.48.0
 # authlib            # OIDC login
-# python-multipart   # file uploads
+python-multipart==0.0.17   # file uploads
 # Postgres (psycopg) is DEFERRED -- the pilot uses stdlib sqlite3.
