@@ -14,10 +14,18 @@ WHAT THIS IS / IS NOT
   drifting second computation is exactly the defect we avoid. It only reads keys
   off the result dict the pipeline already returns.
 
-PII BOUNDARY (the reason this is separate from qa_capture): NO birth details, NO
-chart_facts, NO fact-block text, NO verse/corpus text. Only a truncated hash of
-the chart's identity (chart_id), so runs on one chart group without storing whose
-chart it is. qa_capture keeps the full, PII-bearing, gitignored Markdown.
+PRIVACY (the reason this is separate from qa_capture): stores NO birth details,
+NO chart_facts, NO fact-block text, NO verse/corpus text. Two caveats, stated
+honestly rather than labelled "PII-free":
+  - `chart_id` is a truncated sha256 of the birth identity -- a PSEUDONYMOUS
+    grouping key, NOT anonymisation (the birth-detail space is enumerable, so a
+    plain hash is reversible by brute force). Salt/HMAC it if unlinkability is
+    ever required.
+  - `question` is the user's OWN query text and may itself contain personal
+    details ("...before my move to Dubai in March"). It is the one free-text
+    field to hash or scrub first if this stream is ever retained long-term,
+    shipped off the box, or opened to Phase-2 user-level logging.
+qa_capture keeps the full, PII-bearing, gitignored Markdown.
 
 FAIL-OPEN: every path swallows its own errors at WARNING. Telemetry must never
 cost the user an answer (same posture as qa_capture).
@@ -104,7 +112,7 @@ def _record(run_id: str, question: str, result: dict,
         "run_id": run_id,
         "ts": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "chart_id": _chart_id(chart_facts),
-        "question": question,                       # user's own query; carries no birth data
+        "question": question,                       # user's own query; free text, may contain PII (see docstring)
         "pipeline_version": result.get("pipeline_version"),
         "plan_before_gate": trace.get("plan_before_gate"),
         "plan_after_gate": _plan_fields(result.get("plan")),
