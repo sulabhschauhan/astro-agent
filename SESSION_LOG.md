@@ -2,6 +2,29 @@
 
 > ARCHIVES: Sessions 19-66 -> `SESSION_LOG_ARCHIVE_S19-S66.md` (split at S81); Sessions 67-104 -> `SESSION_LOG_ARCHIVE_S67-S104.md` (split at S105); Sessions 105-145 -> `SESSION_LOG_ARCHIVE_S105-S145.md` (split at S146, S151); Sessions 146-160 -> `SESSION_LOG_ARCHIVE_S146-S160.md` (split at S169). This live file holds head-matter + S161 onward.
 
+## S173 (2026-11-30) -- CLAUDE.md DE-BLOAT (159KB -> ~66KB, -59%) + LOCKED DECISIONS AUDIT (A+B+C) + logging-config + subagent/carry-forward conventions. Docs-only; all committed + pushed on wip/interpretive-pilot (72368f9..b4f2603). No code/behaviour change.
+
+### De-bloat
+- Archived the S152-S171 session-focus chain + the ROADMAP done-chain verbatim -> docs/CLAUDE_MD_ARCHIVE_S173.md; Current Session Focus collapsed to a 3-line pointer.
+- Externalized reference sections to docs/ as load-on-demand See-links: PALM_DIAGNOSTIC_PRINCIPLES.md, RULE_AUTHORING_AND_VERIFICATION.md, CALCULATION_ARCHITECTURE.md, KNOWN_SOURCE_DIVERGENCES_V1.md, CONVENTIONS.md (Module Order + Reference Materials + Diagnostics conventions + Varshaphal house-counting). Guardrails (Locked Decisions, Working Style, DESIGN-INTENT-FIRST, Carry-Forward) kept INLINE/ambient on purpose (a plain See-link is load-on-demand, unsafe for guardrails).
+
+### Locked Decisions audit (docs/LOCKED_DECISIONS_AUDIT.md -- working doc, section D pending)
+- A (retired, deleted outright per Sulabh): "V1 scope: LLM Q&A is OUT" (superseded S129 Path B + S141 expert-mode); Path-A router/golden locks S44/S49/S50 (Path A is the unwired revert target).
+- B (stale clause fixed in place): sahams COMPLETE+WIRED (S169); interpreter gpt-5 -> gpt-6-luna (S160); five-stage "not wired to app.py" -> Path B is live (S129); selection-before-calc EXECUTED (90 calc modules built; only chart_d1 [permanent stub] + transit_aspects unbuilt); selection-is-the-open-blocker SUPERSEDED (-> LIVE FINDING #1/#2).
+- C (condensed): all 35 verbose locks -> one-liners (rules + every do-not/never/LOCKED clause kept inline; evidence/paths/numbers -> archive); S166+S167 longevity MERGED. Working Style: 10 verbose items condensed. DESIGN-INTENT-FIRST: 9 "do-not-re-raise" parks condensed + RESOLVED section archived; core law/taxonomy kept.
+- Full verbatim originals of everything condensed/retired live in docs/CLAUDE_MD_ARCHIVE_S173.md.
+
+### Conventions added (standing)
+- WS#35: proactive PARALLEL SUBAGENTS with per-task model selection (standing authorization by Sulabh); OpenAI = LIVE APP RUNS ONLY, always with explicit permission first, NEVER for coding; no parallel writes to the same file; respects S124 (no isolated-interpreter subagent). Memory: feedback_parallel_subagents.
+- WS#36: CLOSED Carry-Forward items are DELETED (open entry + closed note) in the same commit; closure lives in SESSION_LOG; a standing do-not-re-propose DESIGN guardrail moves to Locked Decisions instead. Applied: deleted the closed "Planner on gpt-6-luna" items (planner non-determinism + plan-diff both validated/closed S172).
+
+### Config (global ~/.claude/settings.json, user-driven)
+- autoCompactEnabled=true + autoCompactWindow=120000 (auto-compact ~60% of a 200k window) + idleCompaction + precomputeCompactionEnabled.
+
+### NEXT SESSION (start here)
+- AUTH / LOGIN (own track): populate surrogate user_id (email/phone + secret storage) -> user-level logging turns on; + SQLite migration for concurrency-safe T1 writes (multi-user gate, fixes the Windows concurrent-append risk) + retention/rotation.
+- D-REVIEW of remaining Locked Decisions (T4 locks S65, V1.5 proposal, P2 order, Streamlit-sole-surface S72, and which S123 parks are now resolvable) -- see docs/LOCKED_DECISIONS_AUDIT.md section D; delete that working doc once D is applied.
+
 ## S172 (2026-11-30) -- IDENTITY + FULL-TRACE LOGGING (Phase 2) SHIPPED + EXPERT-MODE UI TOGGLE REMOVED + PLANNER-DETERMINISM PARK CLOSED. Branch wip/interpretive-pilot; commit `54b4607`, pushed. Design doc `docs/LOGGING_SCOPE_S172.md`.
 
 **Context.** Phase 2 of the logging arc (Phase 0 sink + Phase 1 rollup shipped S171). The S171 note framed Phase 2 as "hashed user_id + feedback, gated on real user-info storage (a separate project)." Design review (8-agent roster run first) reframed it: the heavy "user-info storage" dependency was backwards -- logging doesn't need an account system; the real work is collapsing chart identity to the one hash already computed, making every exit a joinable row, and adding feedback. Login stays deferred.

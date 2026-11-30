@@ -7,8 +7,8 @@ Astrologer AI Agent — Vedic astrology + palmistry → computed fact block + cu
 
 ## Current Session Focus
 Durable instructions only — per-session narrative belongs in **SESSION_LOG.md** (live S161+; archives S146-S160 / S105-S145 / S67-S104 / S19-S66) and **docs/CLAUDE_MD_ARCHIVE_S173.md**, not here.
-- **Latest shipped:** S172 — canonical chart identity + full-trace logging (feedback / outcomes / cost / palm / life-context), commit `54b4607`; detail in SESSION_LOG.md S172.
-- **Open / next:** see **Carry-Forward / Open Items** below — login/accounts is the next own-track item.
+- **Latest:** S173 — CLAUDE.md de-bloat (159KB->~66KB) + Locked Decisions audit (A+B+C) + logging-config + WS#35/#36 conventions (docs-only); prior shipped S172 (canonical chart identity + full-trace logging, commit `54b4607`). Detail: SESSION_LOG S173.
+- **Open / next:** see **Carry-Forward / Open Items** below. NEXT: auth/login (surrogate user_id + secret storage, SQLite for T1, retention) and the D-review of remaining Locked Decisions (docs/LOCKED_DECISIONS_AUDIT.md section D).
 
 ## Locked Decisions
 - **S172: CHART IDENTITY IS ONE CANONICAL KEY; user_id IS A SURROGATE THAT OWNS charts; TELEMETRY IS TWO-TIER (ratified).** Canonical identity = `fact_store.chart_identity_key(jd_ut,asc_lon_sidereal,exact)`, computed ONCE and PASSED to the logger (P-030, no re-derivation; doesn't fold ayanamsa -- safe while ayanamsa is constant). `user_id` = SURROGATE (nullable) owning chart_ids; the birth hash is NEVER the account/auth key; login DEFERRED. Telemetry = T1 PII-free JSONL (one row/event) + T2 full content (gitignored), joined by run_id minted BEFORE the try (crashes log too); ALWAYS-ON w/ kill-switches. Feedback append-only, dedup last-write-wins at the ROLLUP only. Cost from model_rates.json via compute_cost -- NEVER invent a rate. EXPERT MODE = permanent default (no UI toggle; expert=False = code revert/test anchor). GHOST = separate boolean, not an outcome. Detail -> docs/CLAUDE_MD_ARCHIVE_S173.md; SESSION_LOG S172.
