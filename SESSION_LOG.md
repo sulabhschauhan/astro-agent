@@ -2,6 +2,35 @@
 
 > ARCHIVES: Sessions 19-66 -> `SESSION_LOG_ARCHIVE_S19-S66.md` (split at S81); Sessions 67-104 -> `SESSION_LOG_ARCHIVE_S67-S104.md` (split at S105); Sessions 105-145 -> `SESSION_LOG_ARCHIVE_S105-S145.md` (split at S146, S151); Sessions 146-160 -> `SESSION_LOG_ARCHIVE_S146-S160.md` (split at S169). This live file holds head-matter + S161 onward.
 
+## S172 (2026-11-30) -- IDENTITY + FULL-TRACE LOGGING (Phase 2) SHIPPED + EXPERT-MODE UI TOGGLE REMOVED + PLANNER-DETERMINISM PARK CLOSED. Branch wip/interpretive-pilot; commit `54b4607`, pushed. Design doc `docs/LOGGING_SCOPE_S172.md`.
+
+**Context.** Phase 2 of the logging arc (Phase 0 sink + Phase 1 rollup shipped S171). The S171 note framed Phase 2 as "hashed user_id + feedback, gated on real user-info storage (a separate project)." Design review (8-agent roster run first) reframed it: the heavy "user-info storage" dependency was backwards -- logging doesn't need an account system; the real work is collapsing chart identity to the one hash already computed, making every exit a joinable row, and adding feedback. Login stays deferred.
+
+**IDENTITY MODEL (ratified).** `user_id` is a SURROGATE (nullable, reserved) that OWNS one-or-more `chart_id`. Sulabh's "chart_id and user_id are the same thing" is the PRODUCT intent (an account is centred on a chart), but the KEY is not the birth hash: it is enumerable (unsafe as an auth anchor), mutable (a typo / exact-flag flip orphans data), and one person consults several charts (self + spouse). Life-context (marital/city, MUTABLE) and computed facts (IMMUTABLE) both hang off `chart_id`; `user_id` is one FK, populated only when login lands. The canonical chart identity already existed and is already computed at answer time -- `fact_store.chart_identity_key(jd_ut, asc_lon_sidereal, exact)`, the fact-cache key at app.py:1727 -- so canonicalisation was "pass the id you already have", not invent one.
+
+**BUILT (7 steps, one task each, pytest-gated between):**
+1. `trace_log` receives the canonical `chart_id` from app.py and stops re-deriving its own (P-030: one identity, one owner); `_chart_id` kept only as an early-crash fallback.
+2. CRASH-INVISIBILITY FIX: `run_id` minted BEFORE the try in app.py (was after `answer_question`, so a crash had no run_id and no row); a T1 row now written on EVERY exit path -- new `log_error` (event="error") called in both `except` arms.
+3. SCHEMA: `event` (qa_turn/error/feedback/palm_reading), derived `outcome` (GATE_REFUSED>OVER_BUDGET>INTERP_REFUSED>REFUSED>DECLINED>OK; ERROR on the error path), version stamp (`schema_version`; `git_sha` DEFERRED, null), nullable `user_id`. GHOST citations are a SEPARATE boolean, NOT an outcome.
+4. FEEDBACK: `st.feedback` thumbs per answer, keyed on run_id, on_change-only, fail-open on write AND render; run_id+chart_id stored on the assistant message so the widget survives reruns; `log_feedback` append-only; rollup dedups to LATEST rating per run_id (last-write-wins there, hot path never read-modify-writes).
+5. PALM FOLD-IN: `log_palm_reading` (event="palm_reading", PII-free counts/flags) emitted inside `_capture_dogfood_run` with a run_id joining the T2 markdown; `ASTRO_DOGFOOD_CAPTURE` opt-in RETIRED (always-on, =0 kill-switch). Fires on the SAME failure trigger dogfood already used (it early-returns on a clean run); every clean palm run NOT covered -- deferred (would touch palm UI call sites, risky with the vision migration pending).
+6. ROLLUP: `trace_rollup` partitions records by `event` (answer metrics over qa_turn ONLY, so feedback/palm/error never skew a denominator); adds by-outcome, by-event, and feedback cuts incl. a 👎-by-outcome join.
+7. LIFE-CONTEXT: new leaf `life_context_store.py` (chart_id-keyed, merge-on-save, atomic, gitignored `data/life_context_cache/`); marital status now PERSISTS across visits (NO login) -- app.py saves the stated status and recalls a prior visit's when the dropdown is unspecified.
+
+**COST (added on Sulabh's request):** app.py `_compute_cost_usd` prices the call from `diagnostics/model_rates.json` via the canonical `compute_cost` (reused from the Terra harness; NO invented rates). Short/long tier auto-derives from prompt_tokens; service_tier="standard" (matches the known ~$0.14/large-Q luna figure; flip to flex if the pipeline bills flex). Populates `usage.cost_usd` for BOTH the trace row and qa_capture when the pipeline leaves it None.
+
+**EXPERT-MODE UI TOGGLE REMOVED (Sulabh):** the sidebar checkbox is gone; expert is the permanent default via `st.session_state.get("astro_expert_mode", True)`. The cited-claim path (expert=False) stays the code-level revert target + citation test anchor (S141), reachable in code not UI. Whether to sole-source expert permanently is a LATER feedback-data decision, not yet made.
+
+**TESTS:** 26 green across test_trace_log / test_trace_rollup / test_life_context_store (identity passthrough, outcome labels, crash row, feedback dedup/last-write-wins, event partition, palm PII-free, life-context round-trip/merge).
+
+**LIVE-VALIDATED end-to-end** on real runs (question "When will I get married?"): canonical `chart_id=fecfe1a48656e908`, `outcome=OK`, `schema_version=8`, T1<->T2 `run_id` join confirmed in the qa_capture header, feedback 👍 logged and deduped (rated:1/up:1 despite 2 click rows), `cost_usd=0.1196`, planner `houses=[2,7,8,11]`.
+
+**PLANNER house-selection non-determinism -- CLOSED, NOT REPRODUCED.** Same fixed timing question across 2 FRESH-SESSION runs returned byte-identical houses `[2,7,8,11]` / domains `[marriage, timing_dasha]`. Original concern was N=2, unconfirmed, possibly confounded by the S147 context feed; two clean matches remove its basis. Safe to close fully because the new per-run `plan_after_gate` logging catches any recurrence automatically.
+
+**OBSERVED, not addressed (recorded):** the marriage+timing_dasha payload was ~595k prompt tokens (3688 segments dropped off-domain vs 4070 kept) -- LIVE FINDING #2 over-inclusion, now measured per-run. `git_sha` stamp deferred. Pipeline-side cost still None (app.py fallback covers it). Bridge gotcha re-confirmed and used throughout: UNIQUE `/mnt/user-data/outputs/<name>` per re-commit, read back to verify landing.
+
+**NEXT (own track, not this session):** login/accounts = populate the surrogate user_id + email/secret storage; SQLite migration for concurrency-safe T1 writes (multi-user gate; fixes the Windows concurrent-append risk) + retention/rotation.
+
 ## S171 (2026-11-30) -- LAL KITAB DIGNITY/STATES MEANING CORPUS (shipped) + STRUCTURED PIPELINE LOGGING: Phase 0 sink + Phase 1 rollup (shipped). Branch wip/interpretive-pilot; all committed + pushed.
 
 ### 1. Lal Kitab dignity/states MEANING corpus (the S170 "NEXT" item) -- SHIPPED
