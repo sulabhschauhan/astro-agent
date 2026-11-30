@@ -11,6 +11,9 @@ stays inline, justification → archive; UPDATE → fix the stale clause; KEEP �
 Status at a glance: **~36 KEEP (live/foundational)**, **4 RETIRE candidates**, **5 UPDATE (factually stale)**,
 **~10 CONDENSE opportunities**, **5 REVIEW (your call)**, **11 already-archived stubs (leave)**.
 
+> **APPLIED S173:** Section **A (4 retired → archive)** and Section **B (5 updated in place)** are DONE (ratified by Sulabh).
+> **Remaining for your decision:** Section **C (condense)** and Section **D (review)**.
+
 ---
 
 ## A. RETIRE candidates — superseded, contradict current behavior (need your ratify)
