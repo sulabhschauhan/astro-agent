@@ -1,0 +1,5 @@
+# Swiss Ephemeris data (S174): must be byte-identical on every platform --
+# Windows dev AND the Linux container. Never apply EOL/text normalization, or a
+# cross-platform checkout could alter the support .txt/.cat files swisseph reads.
+data/ephe/** binary
+*.se1 binary
