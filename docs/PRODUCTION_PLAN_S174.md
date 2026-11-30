@@ -10,6 +10,12 @@ STATUS: PLAN ONLY, awaiting Sulabh's approval. No code written. This plan is the
 - Auth = **Google OIDC** (ratified login decision #1; deployment is the trigger that un-defers it).
 - Approach = **plan first**; build only after this is approved.
 
+### AMENDMENT (S174, post-approval)
+Plan APPROVED. Adjustments ratified by Sulabh:
+- **Pilot DB = SQLite, NOT Postgres.** SQLite is kept for the whole pilot (simpler, no DB server, cheapest). Postgres becomes the documented upgrade for when real concurrent traffic arrives (§5 still holds as the upgrade path). So Phase 3 below ships accounts + telemetry on SQLite; the Postgres migration is its own later step.
+- **Prod-prep items DONE (commit 8bcbd30):** full pinned dependency manifest (`requirements-full.txt`); hardcoded paths made env-overridable (`ASTRO_EPHE_PATH`, `ASTRO_TESSERACT_CMD`, `ASTRO_POPPLER_PATH`, Windows defaults kept).
+- **Palm vision gpt-4o -> gpt-6-luna** stopgap applied (not tested; DeepSeek deferred until credits purchased). If luna is not image-capable, palm image-reading will not function until DeepSeek — acceptable for now since palm is not going live in the pilot without it.
+
 ---
 
 ## 1. Target architecture
