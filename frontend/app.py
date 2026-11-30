@@ -47,7 +47,7 @@ from agent.interpretive.claim_extraction import CitationByChunk, CitationByRule
 from agent.astro.pipeline import answer_question
 from agent.astro.chart_facts import build_chart_facts, ChartFactsError
 from agent.astro.static_facts import build_static_facts
-from agent.astro import fact_store
+from agent.astro import fact_store, life_context_store
 from agent.astro.answer_view import render_user_answer
 from agent.astro import qa_capture, trace_log
 
@@ -59,7 +59,10 @@ logger = logging.getLogger(__name__)
 # .gitignore) -- never committed. Derived text ONLY: image bytes, image
 # hashes, pdf_context, and any AstroSage content are deliberately EXCLUDED
 # (no-storage lock ruling 2026-07-12).
-_DOGFOOD_CAPTURE  = os.environ.get("ASTRO_DOGFOOD_CAPTURE") == "1"
+# S172: always-on by default (a kill-switch, not an opt-in) so palm capture runs
+# like qa_capture; ASTRO_DOGFOOD_CAPTURE=0 disables. Capture still only fires for a
+# FLAGGED/failure palm run (_capture_dogfood_run early-returns on a clean one).
+_DOGFOOD_CAPTURE  = os.environ.get("ASTRO_DOGFOOD_CAPTURE", "1").strip().lower() not in {"0", "false", "no", "off"}
 # Palm-side user flow gate. HISTORY: Option Z (S71) dropped palm from V1 and S72
 # gated the UI off by DEFAULT. S125 REVERSED the drop -- palm is IN V1 and complete
 # for its scope (the four live rule files; self-grounded, gate-verified) -- so S72's
@@ -373,7 +376,30 @@ def _capture_dogfood_run(palm_left, palm_right, hand_detail, reading) -> None:
     if not any_fired:
         return
 
-    lines = [f"## RUN {datetime.datetime.now().isoformat()}", ""]
+    # S172: one run_id joins this T2 markdown block to a structured, PII-free T1
+    # event="palm_reading" row in the unified trace stream. Fail-open -- palm
+    # telemetry must never break the reading.
+    import uuid as _uuid
+    _run_id = _uuid.uuid4().hex[:16]
+    try:
+        _val = getattr(reading, "validation", None)
+        trace_log.log_palm_reading(
+            _run_id,
+            flagged=tags,
+            validation_passed=getattr(_val, "passed", None),
+            hands={"left": bool(palm_left), "right": bool(palm_right),
+                   "detail": bool(hand_detail)},
+            supported=len(getattr(reading, "supported_features", None) or []),
+            unsupported=len(getattr(reading, "unsupported_features", None) or []),
+            absent=len(getattr(reading, "absent_features", None) or []),
+            sources=len(getattr(reading, "sources", None) or []),
+            claims=len(getattr(reading, "claims", None) or []),
+            versions={"schema_version": fact_store.SCHEMA_VERSION},
+        )
+    except Exception:  # noqa: BLE001 -- palm telemetry must never break the reading
+        pass
+
+    lines = [f"## RUN {datetime.datetime.now().isoformat()}  run_id={_run_id}", ""]
     lines.append("### capture_reason")
     lines.append(", ".join(tags))
     lines.append("")
@@ -727,15 +753,11 @@ if "palm_prep" not in st.session_state:
 with st.sidebar:
     st.header("Birth Details")
 
-    # S141: Expert-mode toggle. A reliable in-UI switch for the ASTRO_EXPERT_MODE
-    # path (the env var proved unreliable to set on some shells). On -> the
-    # astrologer reasons freely over the COMPLETE computed chart (incl. the full
-    # dasha timeline), citation-free; Off -> the verse-cited claim view. Read at
-    # the answer_question call below via st.session_state["astro_expert_mode"].
-    st.checkbox(
-        "Expert mode (freeform reading)", value=True, key="astro_expert_mode",
-        help="On: one expert reading over the full chart + complete dasha "
-             "timeline, no citations. Off: the older verse-cited bullet view.")
+    # S172: the Expert-mode UI toggle was REMOVED -- expert mode is now the
+    # permanent default (users never choose it). The cited-claim path
+    # (expert=False) stays reachable in code as the revert target + test anchor
+    # (S141), but not from the UI. The answer_question call reads the default via
+    # st.session_state.get("astro_expert_mode", True) -> True when nothing sets it.
 
     # ── Step 1: place search (outside form) ──────────────────────────────────
     _place_input = st.text_input(
@@ -1651,10 +1673,63 @@ if _PALM_ENABLED:
 if not st.session_state.chart_ready:
     st.info("Enter your birth details in the sidebar to begin.")
 
+def _save_feedback(run_id, chart_id=None):
+    """on_change callback for the per-answer thumbs widget (S172). Fires only on a
+    real click (Streamlit widget semantics), so each click appends ONE feedback
+    row; the rollup takes the latest per run_id. Fail-open -- never breaks the UI."""
+    try:
+        val = st.session_state.get(f"fb_{run_id}")
+        if val is None:
+            return
+        rating = "up" if val == 1 else "down"  # st.feedback("thumbs"): 1=up, 0=down
+        trace_log.log_feedback(run_id, rating, chart_id=chart_id, user_id=None,
+                               versions={"schema_version": fact_store.SCHEMA_VERSION})
+    except Exception:  # noqa: BLE001 -- feedback telemetry must never break the UI
+        pass
+
+
+def _render_feedback(run_id, chart_id=None):
+    """Thumbs feedback under one answer, keyed on run_id so it survives reruns and
+    stays a single widget per answer. No-op without a run_id."""
+    if not run_id:
+        return
+    try:
+        st.feedback("thumbs", key=f"fb_{run_id}", on_change=_save_feedback,
+                    kwargs={"run_id": run_id, "chart_id": chart_id})
+    except Exception:  # noqa: BLE001 -- a feedback widget must never break the chat render
+        pass
+
+
+def _compute_cost_usd(model, usage):
+    """Price one call from the canonical rate card (diagnostics/model_rates.json)
+    via scripts/terra_cost_validation.compute_cost (S172). The short/long tier
+    auto-derives from prompt_tokens; service_tier='standard' is OpenAI's default
+    when the call doesn't request flex/batch -- change it here if the pipeline
+    bills at flex. Fail-open: returns None if the model/card is unavailable, so a
+    pricing gap never affects the answer or the trace row."""
+    try:
+        import sys as _sys
+        import os as _os
+        _sp = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
+                            "scripts")
+        if _sp not in _sys.path:
+            _sys.path.insert(0, _sp)
+        from terra_cost_validation import compute_cost, load_rates
+        c = compute_cost(model, usage.get("prompt_tokens") or 0,
+                         usage.get("cached_tokens") or 0,
+                         usage.get("completion_tokens") or 0,
+                         load_rates(), service_tier="standard")
+        return c["usd_total"]
+    except Exception:  # noqa: BLE001 -- a pricing gap must never break the turn
+        return None
+
+
 # Render conversation history
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
+        if msg["role"] == "assistant" and msg.get("run_id"):
+            _render_feedback(msg["run_id"], msg.get("chart_id"))
 
 # Chat input — disabled until chart is ready
 prompt = st.chat_input(
@@ -1687,6 +1762,15 @@ if prompt:
         # Both user+assistant messages are appended together, only after a
         # full success, so a failure anywhere in this chain leaves
         # st.session_state.messages completely unchanged (no partial turn).
+        #
+        # S172: mint run_id and default chart_id BEFORE the try, so EVERY exit
+        # path -- success, decline, crash -- writes a joinable trace row. The
+        # crash paths previously produced no run_id and no T1 row at all.
+        import uuid as _uuid
+        _run_id = _uuid.uuid4().hex[:16]
+        _chart_id = None
+        # S172: code-version stamp carried on every trace row (git_sha deferred).
+        _versions = {"schema_version": fact_store.SCHEMA_VERSION}
         try:
             with st.spinner("Reading the classical text for your chart…"):
                 # STATIC FACT ASSEMBLY (S147/S150). The full chart-fixed fact
@@ -1724,10 +1808,16 @@ if prompt:
                 # Varsha (S157). Empty identity key -> builds in memory, uncached.
                 _meta = _chart.get("meta") or {}
                 _bd = _chart.get("birth_details") or {}
+                # S172: the CANONICAL chart identity -- the same hash used as the
+                # fact-cache key -- captured ONCE here and passed to the logger, so
+                # trace_log never re-derives a divergent id (P-030: one identity,
+                # one owner). "" (identity unavailable) -> load_or_build builds in
+                # memory, and we pass None so the logger uses its own fallback.
+                _chart_id = fact_store.chart_identity_key(
+                    _meta.get("jd_ut"), _meta.get("asc_lon_sidereal"),
+                    exact=_btc_exact)
                 chart_facts = fact_store.load_or_build(
-                    fact_store.chart_identity_key(
-                        _meta.get("jd_ut"), _meta.get("asc_lon_sidereal"),
-                        exact=_btc_exact),
+                    _chart_id,
                     lambda: build_static_facts(_chart),
                     identity={k: _bd.get(k) for k in ("name", "place", "dob", "tob")},
                 )
@@ -1738,10 +1828,21 @@ if prompt:
                 # later update (handover: life status changes, the chart does not).
                 # "— not specified" -> facts unchanged. A change takes effect on the
                 # next Calculate Kundali (a cache hit) with no rebuild or stale read.
+                # S172: life-context (marital status, …) now PERSISTS per chart_id,
+                # so a returning user's stated status is remembered WITHOUT re-entry
+                # and WITHOUT login. The choice this turn is saved; if the dropdown is
+                # left unspecified, a prior visit's stored status is recalled. Both
+                # store calls are fail-open; "" chart_id (uncacheable) is a no-op.
                 _marital = st.session_state.get("marital_status_choice", "")
                 if _marital in ("Married", "Unmarried"):
-                    chart_facts = {**chart_facts,
-                                   "life_context": {"marital_status": _marital.lower()}}
+                    _lc = {"marital_status": _marital.lower()}
+                    life_context_store.save(_chart_id, _lc)
+                elif _chart_id:
+                    _lc = life_context_store.load(_chart_id)
+                else:
+                    _lc = {}
+                if _lc:
+                    chart_facts = {**chart_facts, "life_context": _lc}
 
                 # DISPLAY TIME ZONE (Part A, S159): the device's zone, read
                 # defensively so this works on any Streamlit -- st.context.timezone
@@ -1768,13 +1869,21 @@ if prompt:
                 # plain-language view; the full trace (verse text, ids,
                 # silent_on, timings, usage) goes to the capture file.
                 answer_text = render_user_answer(result)
+                # S172: price the call from the canonical rate card when the
+                # pipeline didn't, so usage.cost_usd is populated for BOTH the trace
+                # row and qa_capture. Fail-open -> stays None if pricing unavailable.
+                _u = result.get("usage") or {}
+                if _u.get("cost_usd") is None and _u.get("prompt_tokens") is not None:
+                    _u["cost_usd"] = _compute_cost_usd(result.get("model"), _u)
+                    result["usage"] = _u
                 # S171: one run_id per turn, shared by the human capture (MD header)
                 # and the structured trace sink (JSONL) so the two join.
-                import uuid as _uuid
-                _run_id = _uuid.uuid4().hex[:16]
+                # (run_id and chart_id default are minted before the try, S172.)
                 qa_capture.capture_turn(prompt, result, chart_facts,
                                         user_answer=answer_text, run_id=_run_id)
-                trace_log.log_trace(_run_id, prompt, result, chart_facts)
+                trace_log.log_trace(_run_id, prompt, result, chart_facts,
+                                    chart_id=_chart_id or None, user_id=None,
+                                    versions=_versions)
 
             st.session_state.messages.append({"role": "user", "content": prompt})
 
@@ -1791,8 +1900,12 @@ if prompt:
                         f"{len(_ghosts)} id(s) not present in the retrieved "
                         "text. They were removed. Please report this run."
                     )
+                # S172: feedback on the freshly-rendered answer; same key as the
+                # history-loop widget, so it persists once this turn becomes history.
+                _render_feedback(_run_id, _chart_id)
 
-            st.session_state.messages.append({"role": "assistant", "content": answer_text})
+            st.session_state.messages.append({"role": "assistant", "content": answer_text,
+                                              "run_id": _run_id, "chart_id": _chart_id})
 
             # Persist session to disk; non-fatal on failure
             try:
@@ -1801,6 +1914,8 @@ if prompt:
                 st.warning("Session could not be saved. Chat history may not persist.")
 
         except ChartFactsError as e:
+            trace_log.log_error(_run_id, prompt, e, chart_id=_chart_id,
+                                user_id=None, versions=_versions)
             # The chart itself could not be restated into answerable facts.
             # Distinct from a model failure and worth its own message, because
             # the remedy is different: re-enter the birth details.
@@ -1809,5 +1924,7 @@ if prompt:
                 f"chart, so I can't answer from it. Details: {e}"
             )
         except Exception as e:
+            trace_log.log_error(_run_id, prompt, e, chart_id=_chart_id,
+                                user_id=None, versions=_versions)
             qa_capture.capture_error(prompt, e)
             st.error(f"{type(e).__name__}: {e}")

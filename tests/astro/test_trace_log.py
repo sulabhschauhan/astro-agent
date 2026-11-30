@@ -85,3 +85,88 @@ def test_disabled_returns_none(monkeypatch, tmp_path):
     monkeypatch.setattr(trace_log, "_TRACE_DIR", tmp_path)
     monkeypatch.setenv("ASTRO_TRACE_LOG", "0")
     assert trace_log.log_trace("rid", "q", _stub_result(), None) is None
+
+
+def test_record_uses_passed_canonical_chart_id():
+    """S172: a caller-supplied canonical chart_id is written verbatim, NOT
+    re-derived (P-030: one identity, one owner). Event defaults to qa_turn."""
+    cf = {"birth_details": {"dob": "1985-01-01"}}
+    rec = trace_log._record("r", "q", _stub_result(), cf, chart_id="CANON0000000001",
+                            user_id="u-42", versions={"schema_version": 8})
+    assert rec["chart_id"] == "CANON0000000001"
+    assert rec["event"] == "qa_turn"
+    assert rec["outcome"] == "OK"
+    assert rec["user_id"] == "u-42"
+    assert rec["schema_version"] == 8
+    assert rec["git_sha"] is None
+
+
+def test_outcome_labels():
+    """S172 terminal-disposition precedence, earliest stage first."""
+    assert trace_log._record("r", "q", _stub_result(), None)["outcome"] == "OK"
+    r = _stub_result(); r["trace"]["gate_refused_outright"] = True
+    assert trace_log._record("r", "q", r, None)["outcome"] == "GATE_REFUSED"
+    r = _stub_result(); r["trace"]["interpreter_refused"] = True
+    assert trace_log._record("r", "q", r, None)["outcome"] == "INTERP_REFUSED"
+    r = _stub_result(); r["trace"]["over_budget"] = True; r["refused"] = True
+    assert trace_log._record("r", "q", r, None)["outcome"] == "OVER_BUDGET"
+    r = _stub_result(); r["declined"] = ["career"]
+    assert trace_log._record("r", "q", r, None)["outcome"] == "DECLINED"
+
+
+def test_log_error_writes_joinable_error_row(tmp_path, monkeypatch):
+    """S172 crash-invisibility fix: a crashed turn still writes ONE event=error
+    row, joinable by run_id, carrying the exception type and NO chart_facts."""
+    monkeypatch.setattr(trace_log, "_TRACE_DIR", tmp_path)
+    p = trace_log.log_error("rid777", "why?", ValueError("boom"),
+                            chart_id="CANON0000000001", user_id="u-9",
+                            versions={"schema_version": 8})
+    assert p is not None and p.exists()
+    lines = p.read_text(encoding="utf-8").strip().splitlines()
+    assert len(lines) == 1
+    rec = json.loads(lines[0])
+    assert rec["event"] == "error"
+    assert rec["outcome"] == "ERROR"
+    assert rec["run_id"] == "rid777"
+    assert rec["chart_id"] == "CANON0000000001"
+    assert rec["user_id"] == "u-9"
+    assert rec["schema_version"] == 8
+    assert rec["error_type"] == "ValueError"
+    assert "boom" in rec["error_msg"]
+
+
+def test_log_error_disabled_returns_none(monkeypatch, tmp_path):
+    monkeypatch.setattr(trace_log, "_TRACE_DIR", tmp_path)
+    monkeypatch.setenv("ASTRO_TRACE_LOG", "0")
+    assert trace_log.log_error("rid", "q", RuntimeError("x")) is None
+
+
+def test_log_feedback_writes_feedback_row(tmp_path, monkeypatch):
+    """S172: feedback is its own event row, joined to the turn by run_id."""
+    monkeypatch.setattr(trace_log, "_TRACE_DIR", tmp_path)
+    p = trace_log.log_feedback("rid55", "up", chart_id="CANON0000000001",
+                               versions={"schema_version": 8})
+    assert p is not None and p.exists()
+    rec = json.loads(p.read_text(encoding="utf-8").strip())
+    assert rec["event"] == "feedback"
+    assert rec["run_id"] == "rid55"
+    assert rec["rating"] == "up"
+    assert rec["chart_id"] == "CANON0000000001"
+    assert rec["schema_version"] == 8
+
+
+def test_log_palm_reading_is_pii_free_structural(tmp_path, monkeypatch):
+    """S172: palm capture folds into the stream as a PII-free structural row."""
+    monkeypatch.setattr(trace_log, "_TRACE_DIR", tmp_path)
+    p = trace_log.log_palm_reading(
+        "rid88", flagged=["ring1_fail"], validation_passed=False,
+        hands={"left": True, "right": False, "detail": False},
+        supported=4, unsupported=1, absent=2, sources=3, claims=6)
+    assert p is not None and p.exists()
+    rec = json.loads(p.read_text(encoding="utf-8").strip())
+    assert rec["event"] == "palm_reading"
+    assert rec["run_id"] == "rid88"
+    assert rec["validation_passed"] is False
+    assert rec["hands"]["left"] is True
+    assert rec["supported"] == 4 and rec["claims"] == 6
+    assert rec["flagged"] == ["ring1_fail"]

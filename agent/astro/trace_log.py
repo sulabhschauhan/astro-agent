@@ -44,7 +44,8 @@ from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["TRACE_LOG_VERSION", "enabled", "log_trace"]
+__all__ = ["TRACE_LOG_VERSION", "enabled", "log_trace", "log_error", "log_feedback",
+           "log_palm_reading"]
 
 TRACE_LOG_VERSION = "trace-log-1.0"
 
@@ -95,8 +96,28 @@ def _plan_fields(obj: Any) -> Optional[dict]:
     }
 
 
+def _outcome(result: dict, trace: dict) -> str:
+    """Single terminal-disposition label for the turn (S172), earliest-stage-first.
+    Ghost citations are a SEPARATE quality flag (ghost_citations), NOT an outcome
+    -- an answer with a ghost is still an answer."""
+    if trace.get("gate_refused_outright"):
+        return "GATE_REFUSED"
+    if trace.get("over_budget") and result.get("refused"):
+        return "OVER_BUDGET"
+    if trace.get("interpreter_refused"):
+        return "INTERP_REFUSED"
+    if result.get("refused"):
+        return "REFUSED"
+    if result.get("declined"):
+        return "DECLINED"
+    return "OK"
+
+
 def _record(run_id: str, question: str, result: dict,
-            chart_facts: Optional[dict]) -> dict:
+            chart_facts: Optional[dict], *,
+            chart_id: Optional[str] = None, event: str = "qa_turn",
+            user_id: Optional[str] = None,
+            versions: Optional[dict] = None) -> dict:
     """The PII-free structural subset. Missing keys -> None/0; never raises."""
     result = result or {}
     trace = result.get("trace") or {}
@@ -109,11 +130,16 @@ def _record(run_id: str, question: str, result: dict,
     fanout = trace.get("fanout") or {}
     return {
         "trace_log_version": TRACE_LOG_VERSION,
+        "event": event,
         "run_id": run_id,
         "ts": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
-        "chart_id": _chart_id(chart_facts),
+        "chart_id": chart_id if chart_id is not None else _chart_id(chart_facts),
         "question": question,                       # user's own query; free text, may contain PII (see docstring)
         "pipeline_version": result.get("pipeline_version"),
+        "schema_version": (versions or {}).get("schema_version"),
+        "git_sha": (versions or {}).get("git_sha"),
+        "outcome": _outcome(result, trace),
+        "user_id": user_id,
         "plan_before_gate": trace.get("plan_before_gate"),
         "plan_after_gate": _plan_fields(result.get("plan")),
         "gate_refused_outright": trace.get("gate_refused_outright"),
@@ -146,19 +172,140 @@ def _record(run_id: str, question: str, result: dict,
     }
 
 
+def _append(rec: dict) -> Optional[Path]:
+    """Append one JSONL record to today's trace file. May raise -- callers wrap
+    it so telemetry never breaks the turn (the shared write path for log_trace
+    and log_error, S172)."""
+    _TRACE_DIR.mkdir(parents=True, exist_ok=True)
+    day = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+    path = _TRACE_DIR / f"{day}.jsonl"
+    with path.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(rec, ensure_ascii=False, default=str) + "\n")
+    return path
+
+
 def log_trace(run_id: str, question: str, result: dict,
-              chart_facts: Optional[dict] = None) -> Optional[Path]:
-    """Append one structural JSONL line for this answer. Never raises."""
+              chart_facts: Optional[dict] = None, *,
+              chart_id: Optional[str] = None,
+              user_id: Optional[str] = None,
+              versions: Optional[dict] = None) -> Optional[Path]:
+    """Append one structural JSONL line for this answer. Never raises.
+
+    chart_id (S172): the CANONICAL chart identity -- the same value the caller
+    uses as the fact-cache key (fact_store.chart_identity_key). When supplied it
+    is written verbatim; trace_log does NOT re-derive identity (P-030: one
+    identity, one owner). The in-module _chart_id(chart_facts) survives ONLY as a
+    fallback for a caller that cannot supply it (e.g. an early crash before the
+    key is computed)."""
     try:
         if not enabled():
             return None
-        _TRACE_DIR.mkdir(parents=True, exist_ok=True)
-        day = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
-        path = _TRACE_DIR / f"{day}.jsonl"
-        rec = _record(run_id, question, result, chart_facts)
-        with path.open("a", encoding="utf-8") as fh:
-            fh.write(json.dumps(rec, ensure_ascii=False, default=str) + "\n")
-        return path
+        rec = _record(run_id, question, result, chart_facts, chart_id=chart_id,
+                      user_id=user_id, versions=versions)
+        return _append(rec)
     except Exception as e:  # noqa: BLE001 -- telemetry must never break an answer
         logger.warning("trace_log.log_trace failed: %s: %s", type(e).__name__, e)
+        return None
+
+
+def log_error(run_id: str, question: str, exc: BaseException, *,
+              chart_id: Optional[str] = None,
+              user_id: Optional[str] = None,
+              versions: Optional[dict] = None) -> Optional[Path]:
+    """Log a crashed/aborted turn as an ``event="error"`` row so even failures are
+    joinable by run_id (S172 crash-invisibility fix). Minimal by design -- no
+    result dict exists on this path. Never raises."""
+    try:
+        if not enabled():
+            return None
+        rec = {
+            "trace_log_version": TRACE_LOG_VERSION,
+            "event": "error",
+            "outcome": "ERROR",
+            "run_id": run_id,
+            "ts": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+            "chart_id": chart_id,
+            "user_id": user_id,
+            "schema_version": (versions or {}).get("schema_version"),
+            "git_sha": (versions or {}).get("git_sha"),
+            "question": question,  # user's own query; free text, may contain PII
+            "error_type": type(exc).__name__,
+            "error_msg": str(exc)[:500],
+        }
+        return _append(rec)
+    except Exception as e:  # noqa: BLE001 -- telemetry must never break anything
+        logger.warning("trace_log.log_error failed: %s: %s", type(e).__name__, e)
+        return None
+
+
+def log_feedback(run_id: str, rating: str, *, reason: Optional[str] = None,
+                 chart_id: Optional[str] = None, user_id: Optional[str] = None,
+                 versions: Optional[dict] = None) -> Optional[Path]:
+    """Append an ``event="feedback"`` row for a rated answer, joined to its turn by
+    run_id (S172). It arrives on a LATER rerun than the answer -- possibly a later
+    UTC day / file -- so the rollup joins by run_id and takes the LATEST rating per
+    run_id. That makes feedback idempotent at the rollup layer, so this hot path
+    only ever appends (no read-modify-write, safe under concurrency). Never raises.
+
+    rating: "up" | "down". reason: optional free text (may contain PII)."""
+    try:
+        if not enabled():
+            return None
+        rec = {
+            "trace_log_version": TRACE_LOG_VERSION,
+            "event": "feedback",
+            "run_id": run_id,
+            "ts": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+            "chart_id": chart_id,
+            "user_id": user_id,
+            "schema_version": (versions or {}).get("schema_version"),
+            "git_sha": (versions or {}).get("git_sha"),
+            "rating": rating,
+            "reason": reason,
+        }
+        return _append(rec)
+    except Exception as e:  # noqa: BLE001 -- telemetry must never break anything
+        logger.warning("trace_log.log_feedback failed: %s: %s", type(e).__name__, e)
+        return None
+
+
+def log_palm_reading(run_id: str, *, chart_id: Optional[str] = None,
+                     flagged: Optional[list] = None,
+                     validation_passed: Optional[bool] = None,
+                     hands: Optional[dict] = None,
+                     supported: Optional[int] = None,
+                     unsupported: Optional[int] = None,
+                     absent: Optional[int] = None,
+                     sources: Optional[int] = None,
+                     claims: Optional[int] = None,
+                     user_id: Optional[str] = None,
+                     versions: Optional[dict] = None) -> Optional[Path]:
+    """Append an ``event="palm_reading"`` row for a palm-reading generation (S172),
+    folding the dogfood capture into the one trace stream, joined by run_id to its
+    full-content markdown block. PII-FREE: structural counts/flags only -- no palm
+    descriptions, no reading text. Never raises."""
+    try:
+        if not enabled():
+            return None
+        rec = {
+            "trace_log_version": TRACE_LOG_VERSION,
+            "event": "palm_reading",
+            "run_id": run_id,
+            "ts": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+            "chart_id": chart_id,
+            "user_id": user_id,
+            "schema_version": (versions or {}).get("schema_version"),
+            "git_sha": (versions or {}).get("git_sha"),
+            "flagged": list(flagged or []),
+            "validation_passed": validation_passed,
+            "hands": hands or {},
+            "supported": supported,
+            "unsupported": unsupported,
+            "absent": absent,
+            "sources": sources,
+            "claims": claims,
+        }
+        return _append(rec)
+    except Exception as e:  # noqa: BLE001 -- telemetry must never break anything
+        logger.warning("trace_log.log_palm_reading failed: %s: %s", type(e).__name__, e)
         return None

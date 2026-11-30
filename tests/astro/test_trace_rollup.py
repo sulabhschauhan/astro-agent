@@ -64,3 +64,40 @@ def test_empty_and_bad_lines_safe():
     assert bad >= 1 and recs == []
     # render must not raise on an empty summary
     tr.render(tr.aggregate([]), bad_lines=3)
+
+
+def test_event_partition_and_feedback_dedup():
+    """S172: metrics compute over qa_turn rows only; feedback dedups to the latest
+    rating per run_id; palm/error rows are summarised separately."""
+    recs = [
+        {"event": "qa_turn", "run_id": "a", "outcome": "OK", "refused": False},
+        {"event": "qa_turn", "run_id": "b", "outcome": "OVER_BUDGET",
+         "refused": True, "over_budget": True},
+        {"event": "feedback", "run_id": "a", "ts": "2026-11-30T10:00:00+00:00", "rating": "up"},
+        {"event": "feedback", "run_id": "b", "ts": "2026-11-30T10:00:00+00:00", "rating": "down"},
+        {"event": "feedback", "run_id": "b", "ts": "2026-11-30T11:00:00+00:00", "rating": "up"},
+        {"event": "palm_reading", "run_id": "p", "validation_passed": False},
+        {"event": "error", "run_id": "e", "error_type": "ValueError"},
+        {"run_id": "old"},  # pre-event row defaults to qa_turn
+    ]
+    s = tr.aggregate(recs)
+    assert s["runs"] == 3                      # 2 qa + 1 pre-event default
+    assert s["total_records"] == 8
+    assert s["by_event"]["feedback"] == 3
+    # run b: down then later up -> up wins (last-write-wins by ts)
+    assert s["feedback"]["rated"] == 2
+    assert s["feedback"]["up"] == 2 and s["feedback"]["down"] == 0
+    assert dict(s["outcome_distribution"]).get("OVER_BUDGET") == 1
+    assert s["errors"]["count"] == 1 and s["errors"]["top_error_types"][0] == ("ValueError", 1)
+    assert s["palm"]["count"] == 1 and s["palm"]["validation_failed"] == 1
+    tr.render(s)  # must not raise
+
+
+def test_down_by_outcome_join():
+    """Thumbs-down joins to the answer's outcome (the improvement signal)."""
+    recs = [
+        {"event": "qa_turn", "run_id": "x", "outcome": "OK"},
+        {"event": "feedback", "run_id": "x", "ts": "2026-11-30T10:00:00+00:00", "rating": "down"},
+    ]
+    s = tr.aggregate(recs)
+    assert dict(s["feedback"]["down_by_outcome"]).get("OK") == 1

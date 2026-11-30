@@ -92,6 +92,12 @@ data/timeline_cache/
 # is what lets one file serve every chart on a deployment. Rebuilt in 0.44s.
 data/ephemeris_cache/
 
+# S172 -- PER-CHART LIFE-CONTEXT STORE (life_context_store.py). The mutable status
+# of a chart's subject (marital status, current city), keyed by chart identity and
+# personal, so local disk only -- never committed. Same privacy class as
+# data/fact_cache/ above.
+data/life_context_cache/
+
 # transient pytest / run logs (overwritten each run; evidence lives in *.md)
 diagnostics/*.log
 diagnostics/**/*.log

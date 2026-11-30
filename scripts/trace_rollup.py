@@ -63,9 +63,50 @@ def _num(x: Any) -> float | None:
     return x if isinstance(x, (int, float)) and not isinstance(x, bool) else None
 
 
+def _dedup_latest_feedback(feedback: list[dict]) -> dict:
+    """Latest rating per run_id (ISO ts lexicographic compare). S172: feedback is
+    append-only, so last-write-wins is applied HERE, in the rollup."""
+    latest: dict[str, tuple[str, str]] = {}
+    for r in feedback:
+        rid = r.get("run_id")
+        if not rid:
+            continue
+        ts = r.get("ts") or ""
+        if rid not in latest or ts >= latest[rid][0]:
+            latest[rid] = (ts, r.get("rating"))
+    return {rid: rt for rid, (ts, rt) in latest.items()}
+
+
+def _feedback_summary(feedback_rows: list[dict], qa_rows: list[dict], n_runs: int) -> dict:
+    """Up/down counts over the deduped latest rating per run_id, plus a 👎-by-outcome
+    join (the improvement signal: which kinds of answer draw thumbs-down)."""
+    latest = _dedup_latest_feedback(feedback_rows)
+    up = sum(1 for rt in latest.values() if rt == "up")
+    down = sum(1 for rt in latest.values() if rt == "down")
+    run_outcome = {r.get("run_id"): r.get("outcome") for r in qa_rows if r.get("run_id")}
+    down_by_outcome = Counter(
+        run_outcome.get(rid, "unknown") for rid, rt in latest.items() if rt == "down")
+    return {
+        "rated": len(latest),
+        "up": up,
+        "down": down,
+        "up_pct_of_rated": _pct(up, len(latest)),
+        "rated_pct_of_runs": _pct(len(latest), n_runs),
+        "down_by_outcome": down_by_outcome.most_common(),
+    }
+
+
 def aggregate(records: list[dict]) -> dict:
     """Compute the rollup. Every field is defensive: missing keys count as absent,
-    never raise."""
+    never raise. S172: records are partitioned by `event`; the answer metrics
+    below compute over qa_turn rows ONLY, so feedback/palm/error rows never skew a
+    denominator."""
+    _all = records
+    by_event: Counter = Counter((r.get("event") or "qa_turn") for r in _all)
+    records = [r for r in _all if (r.get("event") or "qa_turn") == "qa_turn"]
+    feedback_rows = [r for r in _all if r.get("event") == "feedback"]
+    palm = [r for r in _all if r.get("event") == "palm_reading"]
+    errors = [r for r in _all if r.get("event") == "error"]
     n = len(records)
     refused = sum(1 for r in records if r.get("refused"))
     gate_refused = sum(1 for r in records if r.get("gate_refused_outright"))
@@ -132,6 +173,21 @@ def aggregate(records: list[dict]) -> dict:
     cmr = [x for x in cmr if x is not None]
 
     return {
+        "total_records": len(_all),
+        "by_event": dict(by_event),
+        "outcome_distribution": Counter(
+            r.get("outcome") for r in records if r.get("outcome")).most_common(),
+        "feedback": _feedback_summary(feedback_rows, records, n),
+        "errors": {
+            "count": len(errors),
+            "top_error_types": Counter(
+                r.get("error_type") or "unknown" for r in errors).most_common(10),
+        },
+        "palm": {
+            "count": len(palm),
+            "validation_passed": sum(1 for r in palm if r.get("validation_passed") is True),
+            "validation_failed": sum(1 for r in palm if r.get("validation_passed") is False),
+        },
         "runs": n,
         "refused_pct": _pct(refused, n),
         "gate_refused_pct": _pct(gate_refused, n),
@@ -159,7 +215,11 @@ def aggregate(records: list[dict]) -> dict:
 
 def render(summary: dict, bad_lines: int = 0) -> str:
     s = summary
-    out = [f"# Trace rollup — {s['runs']} runs"]
+    out = [f"# Trace rollup — {s['runs']} answer runs "
+           f"({s.get('total_records', s['runs'])} total records)"]
+    ev = s.get("by_event") or {}
+    if ev:
+        out.append("events: " + ", ".join(f"{k}={v}" for k, v in sorted(ev.items())))
     if bad_lines:
         out.append(f"_(skipped {bad_lines} malformed line(s))_")
     out += [
@@ -169,6 +229,28 @@ def render(summary: dict, bad_lines: int = 0) -> str:
         f"interpreter {s['interpreter_refused_pct']}%)",
         f"- over budget: {s['over_budget_pct']}%   fan-out: {s['fanout_pct']}%   "
         f"ghost-citation runs: {s['ghost_citation_runs']}",
+    ]
+    out += ["", "## Outcome distribution"]
+    out += [f"- {o}: {c}" for o, c in s.get("outcome_distribution", [])] or ["- (none)"]
+    fb = s.get("feedback") or {}
+    out += [
+        "",
+        "## Feedback",
+        f"- rated: {fb.get('rated', 0)} ({fb.get('rated_pct_of_runs', 0)}% of runs)   "
+        f"up: {fb.get('up', 0)}   down: {fb.get('down', 0)}   "
+        f"up rate: {fb.get('up_pct_of_rated', 0)}% of rated",
+    ]
+    if fb.get("down_by_outcome"):
+        out.append("- thumbs-down by outcome: "
+                   + ", ".join(f"{o}={c}" for o, c in fb["down_by_outcome"]))
+    err = s.get("errors") or {}
+    out += ["", f"## Errors: {err.get('count', 0)}"]
+    out += [f"- {t}: {c}" for t, c in err.get("top_error_types", [])]
+    pl = s.get("palm") or {}
+    out += ["", f"## Palm readings: {pl.get('count', 0)} "
+            f"(validation passed {pl.get('validation_passed', 0)}, "
+            f"failed {pl.get('validation_failed', 0)})"]
+    out += [
         "",
         "## Routing (gate-approved domains)",
     ]
