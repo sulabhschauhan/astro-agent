@@ -144,9 +144,10 @@ these resolves:
     ("If one of the co-lords is in the rasi, take the other planet").
     It is silent on both co-lords occupying the SAME contested sign
     simultaneously (Saturn AND Rahu both in Aquarius, or Mars AND Ketu
-    both in Scorpio) -- a real, non-hypothetical transit configuration
-    (e.g. 2022-23, when Saturn and Rahu were both transiting Aquarius
-    for an extended window). Step 2's dispositor lookup is also
+    both in Scorpio) -- a rare edge configuration (a 1900-2030 ephemeris
+    scan found NO sustained real occurrence; the earlier "2022-23 Saturn+
+    Rahu in Aquarius" illustration was empirically wrong, corrected S58).
+    Step 2's dispositor lookup is also
     circular in this exact configuration (see D3) -- a candidate
     residing in the very sign whose lordship is being contested makes
     "dispositor of the candidate's sign" self-referential in a way
@@ -434,10 +435,9 @@ def stronger_co_lord(
             f"both occupying it simultaneously, and Step 2's dispositor "
             f"lookup is circular in this exact configuration (a "
             f"candidate residing in the very sign whose lordship is "
-            f"being contested). This is a real transit configuration, "
-            f"not a hypothetical -- e.g. Saturn and Rahu both "
-            f"transited Aquarius in 2022-23. Known V1 gap: this module "
-            f"fails closed rather than guessing a winner."
+            f"being contested). Rare in practice (a 1900-2030 ephemeris "
+            f"scan found no sustained real occurrence), but the module "
+            f"fails closed rather than guessing a winner. Known V1 gap."
         )
 
     diagnostics: list[tuple[str, object]] = []

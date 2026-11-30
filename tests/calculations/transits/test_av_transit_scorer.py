@@ -248,9 +248,17 @@ def test_degrees_out_of_range_raises_value_error(sulabh_bav, sulabh_sav, sulabh_
         score_av_transit("Sun", "Aries", bad_degrees, sulabh_bav, sulabh_sav, sulabh_contributors)
 
 
+@pytest.mark.parametrize("node", ["Rahu", "Ketu"])
+def test_node_raises_no_ashtakavarga_value_error(sulabh_bav, sulabh_sav, sulabh_contributors, node):
+    # S54 cleanup: nodes get their OWN design-reason (no BAV bindus), not the
+    # generic "unknown transit_planet" path.
+    with pytest.raises(ValueError, match="no Ashtakavarga"):
+        score_av_transit(node, "Aries", 5.0, sulabh_bav, sulabh_sav, sulabh_contributors)
+
+
 def test_unknown_planet_raises_value_error(sulabh_bav, sulabh_sav, sulabh_contributors):
     with pytest.raises(ValueError, match="unknown transit_planet"):
-        score_av_transit("Rahu", "Aries", 5.0, sulabh_bav, sulabh_sav, sulabh_contributors)
+        score_av_transit("Pluto", "Aries", 5.0, sulabh_bav, sulabh_sav, sulabh_contributors)
 
 
 def test_unknown_sign_raises_value_error(sulabh_bav, sulabh_sav, sulabh_contributors):

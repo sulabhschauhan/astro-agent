@@ -237,8 +237,8 @@ class TestPvrWorkedExamples:
 # ── Layer C: design-lock regression fixtures ────────────────────────────────
 
 # D2: both co-lords resident in the contested sign simultaneously
-# (the 2022-23 Saturn+Rahu-in-Aquarius trigger named in the module's
-# own D2 writeup) -> fail closed.
+# (a rare edge the module's D2 writeup covers; the old "2022-23 Saturn+
+# Rahu in Aquarius" example was empirically wrong, corrected S58) -> fail closed.
 D2_BOTH_RESIDENT = {
     "Sun": _dms_to_abs("Ar", 10), "Moon": _dms_to_abs("Ta", 10),
     "Mars": _dms_to_abs("Ge", 10), "Mercury": _dms_to_abs("Cn", 10),

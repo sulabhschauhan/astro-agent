@@ -103,6 +103,7 @@ from enum import Enum
 from agent.chart_calculator import SIGNS
 
 _EXCLUDED_PLANETS: tuple[str, ...] = ("Moon", "Mercury", "Venus")
+_NODES: tuple[str, ...] = ("Rahu", "Ketu")
 _KAKSHYA_PLANETS: tuple[str, ...] = ("Saturn", "Jupiter")
 _ALL_KNOWN_TRANSIT_PLANETS: tuple[str, ...] = (
     "Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn",
@@ -196,12 +197,22 @@ def score_av_transit(
         AvTransitScore.
 
     Raises:
-        ValueError: transit_planet not one of the 7 classical grahas;
-            transit_planet is Moon/Mercury/Venus (excluded from V1
+        ValueError: transit_planet not one of the 7 classical grahas
+            (Rahu/Ketu get a dedicated "no Ashtakavarga" message, since
+            the nodes contribute no bindus); transit_planet is
+            Moon/Mercury/Venus (excluded from V1
             transit scoring by design); transit_sign not a recognized
             sign; degrees_in_sign outside [0, 30); or a required key is
             missing from natal_bav/natal_sav/natal_contributors.
     """
+    if transit_planet in _NODES:
+        raise ValueError(
+            f"{transit_planet} has no Ashtakavarga: BAV/SAV are defined only "
+            f"for the 7 classical grahas (Sun..Saturn) plus Lagna as a kakshya "
+            f"lord -- the nodes contribute no bindus, so a node transit cannot "
+            f"be scored by this method. Nodal transits belong to the Gochara/"
+            f"dasha layers, not Ashtakavarga. V1 scope, fails closed."
+        )
     if transit_planet not in _ALL_KNOWN_TRANSIT_PLANETS:
         raise ValueError(
             f"unknown transit_planet {transit_planet!r}; expected one of "

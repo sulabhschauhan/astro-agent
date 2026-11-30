@@ -19,8 +19,9 @@ PROCEED working style -- not silently accepted from the prompt as given):
    live, from chart_data['meta']['jd_ut'] via helpers/ephemeris.py -- it
    never reads planet positions out of chart_data, so values "placed" in a
    synthetic dict have no effect. The prompt's own "documented 2022-23
-   Saturn+Rahu-in-Aquarius" framing (a direct quote of strength.py's D2
-   docstring) also does not hold up empirically: checked directly via
+   Saturn+Rahu-in-Aquarius" framing (then quoted in strength.py's D2
+   docstring; that illustration was corrected S58) also does not hold up
+   empirically: checked directly via
    swisseph, Saturn was in sidereal Aquarius through 2022-23 but Rahu
    (Mean Node) was in Aries/Pisces that whole window; a 1900-2030 scan at
    10-day resolution found no real Saturn+Rahu-both-in-Aquarius overlap at
