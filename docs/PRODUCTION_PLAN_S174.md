@@ -15,6 +15,8 @@ Plan APPROVED. Adjustments ratified by Sulabh:
 - **Pilot DB = SQLite, NOT Postgres.** SQLite is kept for the whole pilot (simpler, no DB server, cheapest). Postgres becomes the documented upgrade for when real concurrent traffic arrives (§5 still holds as the upgrade path). So Phase 3 below ships accounts + telemetry on SQLite; the Postgres migration is its own later step.
 - **Prod-prep items DONE (commit 8bcbd30):** full pinned dependency manifest (`requirements-full.txt`); hardcoded paths made env-overridable (`ASTRO_EPHE_PATH`, `ASTRO_TESSERACT_CMD`, `ASTRO_POPPLER_PATH`, Windows defaults kept).
 - **Palm vision gpt-4o -> gpt-6-luna** stopgap applied (not tested; DeepSeek deferred until credits purchased). If luna is not image-capable, palm image-reading will not function until DeepSeek — acceptable for now since palm is not going live in the pilot without it.
+- **Ephemeris data bundled** into committed `data/ephe/` (minimal verified 3.5 MB set), decoupled from the gitignored PyJHora tree. Done (commits dda94f8 -> 0d7ef85).
+- **Hosting = Railway (managed PaaS), NOT a raw VPS.** Chosen over Hetzner because the user is new to ops and a managed platform removes patching/TLS/restarts/backups. Railway gives a persistent volume (needed for the SQLite file — serverless like Cloud Run can't host SQLite). **Measured footprint (2026-12-01):** the astrology pipeline loads in ~33 MB RSS (ephemeris mmapped, ChromaDB palm-only and not loaded), so Railway **Free (0.5 GB RAM) is sufficient for the astrology pilot**. Limiters to watch: Free's $1/mo usage credit (move to Hobby $5/mo under sustained traffic), and palm going live (ChromaDB loads -> needs more RAM). Scale path unchanged: same Docker image -> Cloud Run + Postgres later.
 
 ---
 
