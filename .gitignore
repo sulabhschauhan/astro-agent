@@ -48,6 +48,15 @@ diagnostics/qa_capture/
 # PII-free by design, but local run noise and the Phase-2 home for hashed user data.
 diagnostics/trace/
 
+# S174 Phase A -- SQLite telemetry sink (trace_log.py ASTRO_TRACE_BACKEND). Same
+# telemetry stream as diagnostics/trace/ above, just a concurrency-safe DB file;
+# contains the same pseudonymous chart_id + free-text question, so NEVER commit.
+# The -wal/-shm suffixes are SQLite's write-ahead-log sidecars. (accounts.sqlite
+# is deferred to the auth track and will get its own entry when that ships.)
+data/telemetry.sqlite
+data/telemetry.sqlite-wal
+data/telemetry.sqlite-shm
+
 # Kundli PDFs fetched by scripts/astrosage_kundli_fetcher.py (manual runs and
 # the frontend "Fetch Kundli Online" option) contain real birth data — same
 # no-storage-lock privacy ruling as diagnostics/qa_capture/ above.

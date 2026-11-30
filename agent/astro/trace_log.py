@@ -55,9 +55,35 @@ _TRACE_DIR = _REPO_ROOT / "diagnostics" / "trace"
 # Set ASTRO_TRACE_LOG=0 to turn it off. ON by default (same posture as qa_capture).
 _DISABLED_VALUES = {"0", "false", "no", "off"}
 
+# S174 Phase A -- SQLite telemetry sink. The per-write open("a") JSONL append is
+# not concurrency-safe across processes on Windows; SQLite (WAL + busy_timeout)
+# serialises writers. ASTRO_TRACE_BACKEND selects the sink(s):
+#   "jsonl"  -- the original append-only JSONL only (pre-S174 behaviour)
+#   "sqlite" -- the SQLite DB only
+#   "both"   -- DEFAULT: write JSONL (the established source of truth) AND SQLite
+#               in parallel, for the migration soak (Phase A). The SQLite write is
+#               fail-open and isolated, so it can NEVER break the JSONL write or
+#               the answer. Row-for-row parity between the two is what Phase B
+#               verifies before the JSONL cut-over.
+_BACKENDS = {"jsonl", "sqlite", "both"}
+_DEFAULT_BACKEND = "both"
+
 
 def enabled() -> bool:
     return os.environ.get("ASTRO_TRACE_LOG", "1").strip().lower() not in _DISABLED_VALUES
+
+
+def _backend() -> str:
+    b = os.environ.get("ASTRO_TRACE_BACKEND", _DEFAULT_BACKEND).strip().lower()
+    return b if b in _BACKENDS else _DEFAULT_BACKEND
+
+
+def _sqlite_path() -> Path:
+    """The telemetry DB path. ASTRO_TRACE_SQLITE_PATH overrides it (tests point it
+    at a tmp dir; a deployment may relocate it). Default: data/telemetry.sqlite
+    (gitignored with its -wal/-shm sidecars)."""
+    override = os.environ.get("ASTRO_TRACE_SQLITE_PATH")
+    return Path(override) if override else _REPO_ROOT / "data" / "telemetry.sqlite"
 
 
 def _chart_id(chart_facts: Optional[dict]) -> Optional[str]:
@@ -172,15 +198,143 @@ def _record(run_id: str, question: str, result: dict,
     }
 
 
-def _append(rec: dict) -> Optional[Path]:
+def _append_jsonl(rec: dict) -> Path:
     """Append one JSONL record to today's trace file. May raise -- callers wrap
-    it so telemetry never breaks the turn (the shared write path for log_trace
-    and log_error, S172)."""
+    it so telemetry never breaks the turn (S172)."""
     _TRACE_DIR.mkdir(parents=True, exist_ok=True)
     day = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
     path = _TRACE_DIR / f"{day}.jsonl"
     with path.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(rec, ensure_ascii=False, default=str) + "\n")
+    return path
+
+
+# Promoted, indexable columns. `payload` always holds the EXACT dict _append_jsonl
+# would serialise, so the rollup reads json.loads(payload) and aggregate() is
+# byte-identical to the JSONL path -- the promoted columns are redundant
+# projections for indexing/retention only (S174 design doc §3.2).
+_EVENTS_DDL = """
+CREATE TABLE IF NOT EXISTS events(
+  id             INTEGER PRIMARY KEY,
+  run_id         TEXT,
+  ts             TEXT,
+  event          TEXT,
+  outcome        TEXT,
+  chart_id       TEXT,
+  user_id        TEXT,
+  schema_version INTEGER,
+  model          TEXT,
+  cost_usd       REAL,
+  question       TEXT,
+  rating         TEXT,
+  payload        TEXT NOT NULL
+){strict}
+"""
+_EVENTS_INDEXES = (
+    "CREATE INDEX IF NOT EXISTS events_run ON events(run_id)",
+    "CREATE INDEX IF NOT EXISTS events_ts ON events(ts)",
+    "CREATE INDEX IF NOT EXISTS events_chart ON events(chart_id)",
+    "CREATE INDEX IF NOT EXISTS events_user ON events(user_id)",
+)
+
+
+def _as_text(v: Any) -> Optional[str]:
+    return None if v is None else str(v)
+
+
+def _as_int(v: Any) -> Optional[int]:
+    if isinstance(v, bool) or v is None:
+        return None
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def _as_real(v: Any) -> Optional[float]:
+    if isinstance(v, bool) or v is None:
+        return None
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def _promoted_columns(rec: dict) -> dict:
+    """Pull the indexable columns out of the record, coerced to their declared
+    SQL types (None on any mismatch) so a STRICT insert can never fail on type --
+    the authoritative copy is always `payload`."""
+    usage = rec.get("usage") if isinstance(rec.get("usage"), dict) else {}
+    return {
+        "run_id": _as_text(rec.get("run_id")),
+        "ts": _as_text(rec.get("ts")),
+        "event": _as_text(rec.get("event")) or "qa_turn",
+        "outcome": _as_text(rec.get("outcome")),
+        "chart_id": _as_text(rec.get("chart_id")),
+        "user_id": _as_text(rec.get("user_id")),
+        "schema_version": _as_int(rec.get("schema_version")),
+        "model": _as_text(rec.get("model")),
+        "cost_usd": _as_real((usage or {}).get("cost_usd") or (usage or {}).get("cost")),
+        "question": _as_text(rec.get("question")),
+        "rating": _as_text(rec.get("rating")),
+    }
+
+
+def _strict_suffix(sqlite3_mod) -> str:
+    """STRICT tables need SQLite >= 3.37. Degrade gracefully on older builds."""
+    try:
+        parts = tuple(int(x) for x in sqlite3_mod.sqlite_version.split("."))
+        return " STRICT" if parts >= (3, 37, 0) else ""
+    except (ValueError, AttributeError):
+        return ""
+
+
+def _append_sqlite(rec: dict) -> Path:
+    """Insert one event row into the SQLite sink (WAL, busy_timeout). One
+    connection per call -- Streamlit reruns are short and SQLite's own lock
+    serialises concurrent writers. May raise; the caller isolates it so a SQLite
+    failure never touches the JSONL write or the answer."""
+    import sqlite3
+    path = _sqlite_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    cols = _promoted_columns(rec)
+    payload = json.dumps(rec, ensure_ascii=False, default=str)
+    conn = sqlite3.connect(str(path), timeout=5.0)
+    try:
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA busy_timeout=5000")
+        conn.execute(_EVENTS_DDL.format(strict=_strict_suffix(sqlite3)))
+        for stmt in _EVENTS_INDEXES:
+            conn.execute(stmt)
+        conn.execute(
+            "INSERT INTO events(run_id, ts, event, outcome, chart_id, user_id, "
+            "schema_version, model, cost_usd, question, rating, payload) "
+            "VALUES(:run_id, :ts, :event, :outcome, :chart_id, :user_id, "
+            ":schema_version, :model, :cost_usd, :question, :rating, :payload)",
+            {**cols, "payload": payload},
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    return path
+
+
+def _append(rec: dict) -> Optional[Path]:
+    """Shared write path for every log_* function (S172). Dispatches to the
+    backend(s) ASTRO_TRACE_BACKEND selects. The JSONL write keeps its original
+    behaviour (exceptions propagate to the caller's wrapper, exactly as pre-S174);
+    the SQLite write is isolated and fail-open so it can never break JSONL or the
+    answer. Returns a path when at least one sink wrote."""
+    backend = _backend()
+    path: Optional[Path] = None
+    if backend in ("jsonl", "both"):
+        path = _append_jsonl(rec)
+    if backend in ("sqlite", "both"):
+        try:
+            sqlite_path = _append_sqlite(rec)
+            path = path or sqlite_path
+        except Exception as e:  # noqa: BLE001 -- the SQLite sink must never break JSONL or the answer
+            logger.warning("trace_log SQLite sink failed: %s: %s", type(e).__name__, e)
     return path
 
 

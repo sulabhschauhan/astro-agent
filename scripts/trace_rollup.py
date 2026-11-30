@@ -55,6 +55,41 @@ def iter_records(paths: Iterable[str]) -> tuple[list[dict], int]:
     return records, bad
 
 
+def iter_records_sqlite(db_path: str, since: str | None = None) -> tuple[list[dict], int]:
+    """Load records from the S174 SQLite telemetry sink. Reads the `payload`
+    column (the exact dict trace_log wrote), so aggregate()/render() are identical
+    to the JSONL path -- that identity is the Phase-A parity guarantee. `since` is
+    an ISO ts lower bound (WHERE ts >= ?). Returns (records, bad_row_count);
+    a payload that is not a JSON object is skipped and counted, never fatal."""
+    import sqlite3
+    records: list[dict] = []
+    bad = 0
+    try:
+        conn = sqlite3.connect(db_path)
+    except sqlite3.Error:
+        return records, bad
+    try:
+        if since:
+            cur = conn.execute("SELECT payload FROM events WHERE ts >= ? ORDER BY id", (since,))
+        else:
+            cur = conn.execute("SELECT payload FROM events ORDER BY id")
+        for (payload,) in cur:
+            try:
+                rec = json.loads(payload)
+            except (ValueError, TypeError):
+                bad += 1
+                continue
+            if isinstance(rec, dict):
+                records.append(rec)
+            else:
+                bad += 1
+    except sqlite3.Error:
+        pass
+    finally:
+        conn.close()
+    return records, bad
+
+
 def _pct(n: int, d: int) -> float:
     return round(100.0 * n / d, 1) if d else 0.0
 
@@ -302,7 +337,15 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="Roll up the structured trace sink.")
     ap.add_argument("paths", nargs="*", help="JSONL files (default: diagnostics/trace/*.jsonl)")
     ap.add_argument("--days", type=int, default=None, help="only the last N UTC days")
+    ap.add_argument("--sqlite", metavar="DB", default=None,
+                    help="read the S174 SQLite telemetry sink instead of JSONL")
+    ap.add_argument("--since", default=None,
+                    help="with --sqlite: ISO ts lower bound (WHERE ts >= ...)")
     args = ap.parse_args(argv)
+    if args.sqlite:
+        records, bad = iter_records_sqlite(args.sqlite, args.since)
+        print(render(aggregate(records), bad))
+        return
     paths = args.paths or _default_paths(args.days)
     if not paths:
         print(f"# Trace rollup — no files under {_TRACE_DIR}")
