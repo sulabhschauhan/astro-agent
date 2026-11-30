@@ -11,8 +11,9 @@ stays inline, justification → archive; UPDATE → fix the stale clause; KEEP �
 Status at a glance: **~36 KEEP (live/foundational)**, **4 RETIRE candidates**, **5 UPDATE (factually stale)**,
 **~10 CONDENSE opportunities**, **5 REVIEW (your call)**, **11 already-archived stubs (leave)**.
 
-> **APPLIED S173:** Section **A (4 retired → archive)** and Section **B (5 updated in place)** are DONE (ratified by Sulabh).
-> **Remaining for your decision:** Section **C (condense)** and Section **D (review)**.
+> **APPLIED S173:** Section **A (4 retired → archive)**, Section **B (5 updated in place)**, and Section **C
+> (12 locks condensed to one-liners; S166+S167 longevity merged; full text → CLAUDE_MD_ARCHIVE_S173.md)** are DONE.
+> **Remaining for your decision:** Section **D (review)** — T4 locks, V1.5 proposal, P2 order, the S123 parks, Streamlit-sole-surface.
 
 ---
 
