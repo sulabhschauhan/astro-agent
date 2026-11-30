@@ -281,7 +281,8 @@ def _fanout_block(fo: Any) -> str:
 
 
 def capture_turn(question: str, result: dict, chart_facts: dict | None = None,
-                 user_answer: str | None = None) -> Optional[Path]:
+                 user_answer: str | None = None,
+                 run_id: str | None = None) -> Optional[Path]:
     """Append one turn's full trace. Never raises.
 
     Args:
@@ -320,7 +321,7 @@ def capture_turn(question: str, result: dict, chart_facts: dict | None = None,
         now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
 
         parts = [
-            f"\n---\n\n## TURN {now}",
+            f"\n---\n\n## TURN {now}" + (f"  run_id={run_id}" if run_id else ""),
             f"### question\n{_fence(question)}",
             f"### chart_facts\n{_json_block(chart_facts)}",
             # THE interpreter's ACTUAL INPUT, verbatim. `trace["fact_block"]` is

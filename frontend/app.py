@@ -49,7 +49,7 @@ from agent.astro.chart_facts import build_chart_facts, ChartFactsError
 from agent.astro.static_facts import build_static_facts
 from agent.astro import fact_store
 from agent.astro.answer_view import render_user_answer
-from agent.astro import qa_capture
+from agent.astro import qa_capture, trace_log
 
 logger = logging.getLogger(__name__)
 
@@ -1768,8 +1768,13 @@ if prompt:
                 # plain-language view; the full trace (verse text, ids,
                 # silent_on, timings, usage) goes to the capture file.
                 answer_text = render_user_answer(result)
+                # S171: one run_id per turn, shared by the human capture (MD header)
+                # and the structured trace sink (JSONL) so the two join.
+                import uuid as _uuid
+                _run_id = _uuid.uuid4().hex[:16]
                 qa_capture.capture_turn(prompt, result, chart_facts,
-                                        user_answer=answer_text)
+                                        user_answer=answer_text, run_id=_run_id)
+                trace_log.log_trace(_run_id, prompt, result, chart_facts)
 
             st.session_state.messages.append({"role": "user", "content": prompt})
 

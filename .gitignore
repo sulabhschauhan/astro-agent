@@ -44,6 +44,10 @@ diagnostics/latest_run.md
 data/test_images/
 diagnostics/qa_capture/
 
+# Structured pipeline trace sink (S171 trace_log.py) — ephemeral run telemetry;
+# PII-free by design, but local run noise and the Phase-2 home for hashed user data.
+diagnostics/trace/
+
 # Kundli PDFs fetched by scripts/astrosage_kundli_fetcher.py (manual runs and
 # the frontend "Fetch Kundli Online" option) contain real birth data — same
 # no-storage-lock privacy ruling as diagnostics/qa_capture/ above.

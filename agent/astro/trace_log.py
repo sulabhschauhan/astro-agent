@@ -1,0 +1,156 @@
+"""Structured pipeline trace sink (S171 Phase 0).
+
+ONE JSONL line per answered question -> diagnostics/trace/<YYYY-MM-DD>.jsonl.
+The queryable counterpart to qa_capture.py's human-readable Markdown: same event,
+same single call site (frontend/app.py), but a flat, PII-FREE structural record
+that a Phase-1 rollup can aggregate across runs.
+
+WHAT THIS IS / IS NOT
+- IS: the per-stage routing/selection/cost/outcome telemetry already assembled on
+  result["trace"], rendered as data -- not recomputed. Join key: run_id, also
+  stamped into the qa_capture Markdown header for the same turn.
+- IS NOT: a second copy of any stage logic. This module imports NOTHING from
+  agent.astro (the qa_capture imports-nothing rule / KNOWN_PATTERNS P-030): a
+  drifting second computation is exactly the defect we avoid. It only reads keys
+  off the result dict the pipeline already returns.
+
+PII BOUNDARY (the reason this is separate from qa_capture): NO birth details, NO
+chart_facts, NO fact-block text, NO verse/corpus text. Only a truncated hash of
+the chart's identity (chart_id), so runs on one chart group without storing whose
+chart it is. qa_capture keeps the full, PII-bearing, gitignored Markdown.
+
+FAIL-OPEN: every path swallows its own errors at WARNING. Telemetry must never
+cost the user an answer (same posture as qa_capture).
+
+Python 3.11.
+"""
+from __future__ import annotations
+
+import datetime
+import hashlib
+import json
+import logging
+import os
+from pathlib import Path
+from typing import Any, Optional
+
+logger = logging.getLogger(__name__)
+
+__all__ = ["TRACE_LOG_VERSION", "enabled", "log_trace"]
+
+TRACE_LOG_VERSION = "trace-log-1.0"
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+_TRACE_DIR = _REPO_ROOT / "diagnostics" / "trace"
+
+# Set ASTRO_TRACE_LOG=0 to turn it off. ON by default (same posture as qa_capture).
+_DISABLED_VALUES = {"0", "false", "no", "off"}
+
+
+def enabled() -> bool:
+    return os.environ.get("ASTRO_TRACE_LOG", "1").strip().lower() not in _DISABLED_VALUES
+
+
+def _chart_id(chart_facts: Optional[dict]) -> Optional[str]:
+    """A stable, PII-free handle for one chart: a truncated sha256 of its birth
+    identity. Source values are hashed, NEVER stored. Returns None if no stable
+    identity is present."""
+    if not isinstance(chart_facts, dict):
+        return None
+    ident: Any = None
+    bd = chart_facts.get("birth_details")
+    meta = chart_facts.get("meta")
+    if isinstance(bd, dict) and bd:
+        ident = bd
+    elif isinstance(meta, dict) and meta.get("local_datetime"):
+        ident = {"ldt": meta.get("local_datetime"), "asc": chart_facts.get("ascendant_sign")}
+    elif chart_facts.get("ascendant_sign"):
+        ident = {"asc": chart_facts.get("ascendant_sign")}
+    if ident is None:
+        return None
+    try:
+        blob = json.dumps(ident, sort_keys=True, default=str, ensure_ascii=False)
+    except (TypeError, ValueError):
+        return None
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
+
+
+def _plan_fields(obj: Any) -> Optional[dict]:
+    if obj is None:
+        return None
+    return {
+        "domains": list(getattr(obj, "domains", None) or []),
+        "houses": list(getattr(obj, "houses", None) or []),
+        "time_scope": getattr(obj, "time_scope", None),
+        "whose_chart": getattr(obj, "whose_chart", None),
+        "capabilities": list(getattr(obj, "capabilities", None) or []),
+    }
+
+
+def _record(run_id: str, question: str, result: dict,
+            chart_facts: Optional[dict]) -> dict:
+    """The PII-free structural subset. Missing keys -> None/0; never raises."""
+    result = result or {}
+    trace = result.get("trace") or {}
+    payload = trace.get("payload") or {}
+    segments = payload.get("segments") or []
+    kept = result.get("kept_claims") or []
+    dropped = result.get("dropped_claims") or []
+    verif = result.get("verifiability") if isinstance(result.get("verifiability"), dict) else {}
+    usage = result.get("usage") or {}
+    fanout = trace.get("fanout") or {}
+    return {
+        "trace_log_version": TRACE_LOG_VERSION,
+        "run_id": run_id,
+        "ts": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+        "chart_id": _chart_id(chart_facts),
+        "question": question,                       # user's own query; carries no birth data
+        "pipeline_version": result.get("pipeline_version"),
+        "plan_before_gate": trace.get("plan_before_gate"),
+        "plan_after_gate": _plan_fields(result.get("plan")),
+        "gate_refused_outright": trace.get("gate_refused_outright"),
+        "declined": result.get("declined"),
+        "dropped_domains": result.get("dropped_domains"),
+        "refused": bool(result.get("refused")),
+        "refused_at": trace.get("refused_at"),
+        "unit_ids": trace.get("unit_ids"),
+        "per_domain_units": trace.get("per_domain_units"),
+        "segments_total": len(segments),
+        "segments_kept": len([s for s in segments if s.get("kept")]),
+        "whole_units": len(payload.get("units") or []),
+        "domain_filter": payload.get("domain_filter"),
+        "approx_tokens": result.get("tokens"),
+        "estimated_real_tokens": trace.get("estimated_real_tokens"),
+        "over_budget": trace.get("over_budget"),
+        "corpus_fraction": trace.get("corpus_fraction"),
+        "model": result.get("model"),
+        "usage": {"prompt_tokens": usage.get("prompt_tokens"),
+                  "completion_tokens": usage.get("completion_tokens"),
+                  "cost_usd": usage.get("cost_usd") or usage.get("cost")},
+        "interpreter_refused": trace.get("interpreter_refused"),
+        "ghost_citations": result.get("ghost_citations"),
+        "claims_kept": len(kept),
+        "claims_dropped": len(dropped),
+        "silent_on_count": len(result.get("silent_on") or []),
+        "caught_miss_rate_pct": verif.get("caught_miss_rate_pct"),
+        "fanout_triggered": bool(fanout.get("triggered")),
+        "timings": trace.get("timings") or {},
+    }
+
+
+def log_trace(run_id: str, question: str, result: dict,
+              chart_facts: Optional[dict] = None) -> Optional[Path]:
+    """Append one structural JSONL line for this answer. Never raises."""
+    try:
+        if not enabled():
+            return None
+        _TRACE_DIR.mkdir(parents=True, exist_ok=True)
+        day = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+        path = _TRACE_DIR / f"{day}.jsonl"
+        rec = _record(run_id, question, result, chart_facts)
+        with path.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(rec, ensure_ascii=False, default=str) + "\n")
+        return path
+    except Exception as e:  # noqa: BLE001 -- telemetry must never break an answer
+        logger.warning("trace_log.log_trace failed: %s: %s", type(e).__name__, e)
+        return None
