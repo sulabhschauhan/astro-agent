@@ -1,7 +1,7 @@
 # LOGIN / ACCOUNTS / SQLITE T1 / RETENTION -- DESIGN PROPOSAL (S174)
 
-STATUS: PROPOSAL ONLY. No code changed. Nothing here is ratified. Section 8 lists decisions reserved for Sulabh.
-DECISION THIS SERVES: if Sulabh picks an auth mechanism + retention windows (Section 8) then build Phase A->D (Section 6), else stay anonymous with `user_id=None`.
+STATUS: RATIFIED S174 — Sulabh's 14 verdicts recorded in Section 8. **Phase A (SQLite telemetry sink) is BUILT + shipped** (wip/interpretive-pilot: trace_log `ASTRO_TRACE_BACKEND`, data/telemetry.sqlite, 8 tests). Accounts/auth (Phases C/D) are DEFERRED until a real multi-user deployment; stay anonymous with `user_id=None` meanwhile.
+DECISION THIS SERVES: Phase A ships now, unconditionally, independent of any auth decision — it alone fixes the Windows concurrent-append risk. Phases B-D wait behind an actual deployment target.
 TOKEN CEILING: n/a (docs-only).
 Layer ownership (Working Style #8): accounts = a NEW Data-layer store plus a UI gate in `frontend/app.py`; SQLite T1 = Data layer, behind the unchanged `trace_log` public API; retention = an ops script. Nothing touches Retrieval/Prompt/pipeline.
 
@@ -150,18 +150,21 @@ Ops: a `scripts/retention_sweep.py` (dry-run default, prints counts, never touch
 - **Windows file perms / backup:** the SQLite files contain account data; keep out of OneDrive-synced folders and out of any backup bundle that is shared.
 - **Fail-open vs fail-closed:** telemetry stays fail-open (never break an answer); auth fails closed.
 
-## 8. OPEN DECISIONS FOR SULABH (surfaced, NOT decided)
-1. **Auth mechanism:** Streamlit-native OIDC (Google) / magic-link email / email+password / stay anonymous (device token only).
-2. **Is login required, or optional?** Does anonymous use (`user_id=None`) remain permitted indefinitely?
-3. **Where secrets live:** `.env` gitignored vs OS keyring vs a hosted secrets manager (depends on where the app is deployed -- deployment is out of scope per S72).
-4. **Email storage form:** HMAC-only (cannot mail), or HMAC + encrypted plaintext (can mail), or provider-held (OIDC).
-5. **Email provider/SMTP** (only if magic link or password reset).
-6. **Retention windows:** T1 (days), T1 `question` free text (days), T2 (days), accounts-after-inactivity (if any).
-7. **Telemetry privacy hardening:** HMAC `chart_id` in T1? scrub/hash `question` immediately, after N days, or never?
-8. **Chart claim semantics:** may several users hold the same `chart_id`? Can a user claim any chart by entering birth data (weak proof), or only charts they created?
-9. **Authorization on per-chart stores:** enforce ownership for life_context/fact reads once accounts exist, or keep chart_id as an open key?
-10. **Erasure semantics:** on account deletion, hard-delete T1/T2 rows and caches, or anonymise (NULL `user_id`, keep aggregates)?
-11. **DB location/format:** one SQLite file vs separate `accounts.sqlite` and `telemetry.sqlite` (proposed: separate, so telemetry retention/backup never touches accounts); SQLite path under `data/`.
-12. **Cut-over timing:** is Phase A (SQLite, no accounts) allowed to ship ahead of any auth decision? (It is independent and fixes the concurrency risk alone.)
-13. **Retention scheduling:** manual script vs scheduled task.
-14. **Legacy JSONL:** delete after backfill, or archive for N days?
+## 8. DECISIONS (RATIFIED by Sulabh, S174)
+
+Guiding ruling: no second user and no named deployment target yet, so most of this is premature. **Ship #12 now; build auth only when a real deployment forces identity.** Each verdict carries Sulabh's confidence.
+
+1. **Auth mechanism — [Likely]:** Anonymous device-token now; OIDC-Google when you deploy. **Never email+password** (custodying hashes + reset flow + stored email = max liability for a hobby-scale app). Magic-link drags in SMTP not needed yet.
+2. **Login required? — [Certain]:** OPTIONAL. `user_id=None` stays permitted; the surrogate was made nullable for exactly this. Required login = self-inflicted friction with no V1 payoff.
+3. **Where secrets live — [Certain]:** `.env` now; hosted secrets manager only at deploy. Skip OS keyring (per-machine friction, breaks headless/container).
+4. **Email storage form — [Likely]:** Provider-held (OIDC `sub`) — store NO email at all. Fallback if non-OIDC: HMAC-only. The OAuth subject is a stable opaque key; never hold the address.
+5. **Email/SMTP provider — [Certain]:** N/A — don't build it. Only if magic-link is ever chosen: SES or Resend.
+6. **Retention windows — [Likely]:** T1 (PII-free): indefinite. **T1 `question` free-text: 90d then scrub.** T2: 30d. Inactive accounts: N/A until accounts exist. Free-text questions are the real PII leak.
+7. **Telemetry hardening — [Likely]:** HMAC the `chart_id` in T1: **yes** (birth-derived → pseudo-PII). `question`: scrub/hash **after 90d** — not immediately (kills debugging), never=wrong (unbounded liability).
+8. **Chart-claim semantics — [Certain]:** `chart_id` is shared + deterministic — **NOT ownable**. The S172 key `(jd_ut, asc, exact)` collides by design for same-instant births; treating it as proof-of-ownership is architecturally wrong. Claim = charts you CREATED, never by re-entering birth data.
+9. **Authorization on per-chart stores — [Certain]:** Keep `chart_id` an open key now; enforce `user_id` scoping on reads ONLY once login lands. Ownership checks against an always-NULL surrogate are dead code.
+10. **Erasure — [Likely]:** Anonymise (NULL `user_id`, keep PII-free T1 aggregates) + hard-delete T2, `question` free-text, and caches. Erasure = remove linkability, not nuke permitted analytics.
+11. **DB layout — [Certain]:** SEPARATE `accounts.sqlite` + `telemetry.sqlite` (as proposed). Different sensitivity/retention/write-pattern; coupling makes one lock contend the other.
+12. **Cut-over timing — [Certain]:** **SHIP PHASE A NOW, unconditionally, ahead of everything.** Independent of all auth decisions; kills the concurrent-append corruption risk on its own. → DONE S174 (see STATUS). Must NOT be bundled into an auth epic, or it inherits auth's open questions and stops shipping.
+13. **Retention scheduling — [Likely]:** Manual script now; scheduled task only at multi-user. A cron for a single-user app is premature ops surface.
+14. **Legacy JSONL — [Certain]:** Archive 30d, THEN delete — never delete at cutover. Verify backfill row-count + checksum parity against SQLite first; immediate delete = no rollback if the migration silently drops rows (Working Style #124 "fail to zero, not to wrong" applies to the backfill too).
