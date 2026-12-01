@@ -79,3 +79,20 @@ def test_feedback(client, calls):
 
 def test_validation_422(client):
     assert client.post("/api/ask", json={"question": "q"}).status_code == 422
+
+
+def test_places_suggestions(client, monkeypatch):
+    monkeypatch.setattr(
+        service, "geocode_place_candidates",
+        lambda q, max_results=5: [{"display_name": "London, UK", "lat": 51.5, "lon": -0.12}])
+    d = client.get("/api/places", params={"q": "London"}).json()
+    assert d == [{"display_name": "London, UK", "lat": 51.5, "lon": -0.12}]
+
+
+def test_places_short_query_is_empty(client, monkeypatch):
+    # < 3 chars short-circuits to [] without hitting the geocoder
+    called = {"n": 0}
+    monkeypatch.setattr(service, "geocode_place_candidates",
+                        lambda *a, **k: called.__setitem__("n", called["n"] + 1) or [])
+    assert client.get("/api/places", params={"q": "Lo"}).json() == []
+    assert called["n"] == 0

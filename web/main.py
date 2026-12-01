@@ -14,7 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from web import service
 from web.models import (AskRequest, AskResponse, ChartRequest, ChartResponse,
-                        FeedbackRequest)
+                        FeedbackRequest, PlaceCandidate)
 
 # Load OPENAI_API_KEY (and any other secrets) from the repo-root .env -- the
 # project's existing load_dotenv pattern -- so `uvicorn web.main:app` picks up
@@ -50,6 +50,12 @@ def ask(req: AskRequest):
         return service.answer(req.birth, req.question, req.history)
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=500, detail=f"answer failed: {exc}")
+
+
+@app.get("/api/places", response_model=list[PlaceCandidate])
+def places(q: str = ""):
+    """Standardized location suggestions for the birth-place autocomplete."""
+    return service.place_candidates(q)
 
 
 @app.post("/api/feedback")

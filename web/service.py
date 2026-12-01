@@ -13,7 +13,8 @@ from agent.astro import fact_store, trace_log
 from agent.astro.answer_view import render_user_answer
 from agent.astro.pipeline import answer_question
 from agent.astro.static_facts import build_static_facts
-from agent.chart_calculator import calculate_chart, format_kundali_context
+from agent.chart_calculator import (calculate_chart, format_kundali_context,
+                                    geocode_place_candidates)
 
 log = logging.getLogger(__name__)
 
@@ -66,6 +67,18 @@ def answer(birth, question: str, history=None) -> dict:
         "declined": [list(d) if isinstance(d, (tuple, list)) else d
                      for d in (result.get("declined") or [])],
     }
+
+
+def place_candidates(q: str, limit: int = 5) -> list[dict]:
+    """Standardized location suggestions for a typed place (fail-open -> [])."""
+    q = (q or "").strip()
+    if len(q) < 3:
+        return []
+    try:
+        return geocode_place_candidates(q, max_results=limit)
+    except Exception:  # noqa: BLE001 - geocoding is best-effort, never 500 on it
+        log.warning("place_candidates failed", exc_info=True)
+        return []
 
 
 def feedback(run_id: str, rating: str, reason=None) -> None:

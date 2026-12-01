@@ -40,6 +40,12 @@ export interface FeedbackRequest {
   reason?: string;
 }
 
+export interface PlaceCandidate {
+  display_name: string;
+  lat: number;
+  lon: number;
+}
+
 export class ApiError extends Error {
   status: number;
   constructor(message: string, status: number) {
@@ -77,3 +83,5 @@ export const createChart = (b: BirthDetails) => request<ChartResponse>("/api/cha
 export const ask = (r: AskRequest) => request<AskResponse>("/api/ask", r);
 export const sendFeedback = (r: FeedbackRequest) =>
   request<{ ok: boolean }>("/api/feedback", r);
+export const searchPlaces = (q: string) =>
+  request<PlaceCandidate[]>(`/api/places?q=${encodeURIComponent(q)}`);

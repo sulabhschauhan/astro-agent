@@ -41,3 +41,10 @@ class FeedbackRequest(BaseModel):
     run_id: str
     rating: str       # "up" | "down"
     reason: Optional[str] = None
+
+
+class PlaceCandidate(BaseModel):
+    """One standardized location suggestion (from geocode_place_candidates)."""
+    display_name: str
+    lat: float
+    lon: float
