@@ -6,12 +6,21 @@ Run: uvicorn web.main:app --reload
 """
 from __future__ import annotations
 
+from pathlib import Path
+
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from web import service
 from web.models import (AskRequest, AskResponse, ChartRequest, ChartResponse,
                         FeedbackRequest)
+
+# Load OPENAI_API_KEY (and any other secrets) from the repo-root .env -- the
+# project's existing load_dotenv pattern -- so `uvicorn web.main:app` picks up
+# the key with no shell setup. The OpenAI client is created per request, so
+# loading here (before the app serves anything) is sufficient. S174.
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 app = FastAPI(title="Astro Agent API")
 app.add_middleware(
