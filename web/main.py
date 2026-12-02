@@ -15,7 +15,8 @@ from fastapi.staticfiles import StaticFiles
 
 from web import service
 from web.models import (AskRequest, AskResponse, ChartRequest, ChartResponse,
-                        FeedbackRequest, PlaceCandidate)
+                        FeedbackRequest, FriendCompatRequest,
+                        FriendCompatResponse, PlaceCandidate)
 
 # Load OPENAI_API_KEY (and any other secrets) from the repo-root .env -- the
 # project's existing load_dotenv pattern -- so `uvicorn web.main:app` picks up
@@ -51,6 +52,15 @@ def ask(req: AskRequest):
         return service.answer(req.birth, req.question, req.history)
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=500, detail=f"answer failed: {exc}")
+
+
+@app.post("/api/friendship", response_model=FriendCompatResponse)
+def friendship(req: FriendCompatRequest):
+    """Two-chart platonic friendship reading (reduced synastry, no score)."""
+    try:
+        return service.friend_compatibility(req.you, req.friend)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=400, detail=f"friendship read failed: {exc}")
 
 
 @app.get("/api/places", response_model=list[PlaceCandidate])

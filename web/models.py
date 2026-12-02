@@ -48,3 +48,25 @@ class PlaceCandidate(BaseModel):
     display_name: str
     lat: float
     lon: float
+
+
+class FriendCompatRequest(BaseModel):
+    """Two births for a platonic friendship reading (S175)."""
+    you: BirthDetails
+    friend: BirthDetails
+
+
+class FriendCompatResponse(BaseModel):
+    """A number-free, qualitative friendship read (see
+    agent.astro.friend_compatibility.render_friend_compatibility). Signals are
+    loosely typed dicts to mirror the renderer's parameter shape; there is no
+    score field by design."""
+    headline: str
+    one_line: str
+    core_signals: list[Any] = Field(default_factory=list)
+    secondary_signals: list[Any] = Field(default_factory=list)
+    overlay_signals: list[Any] = Field(default_factory=list)
+    caveats: list[str] = Field(default_factory=list)
+    disclaimer: str = ""
+    people: dict[str, Any] = Field(default_factory=dict)
+    run_id: str

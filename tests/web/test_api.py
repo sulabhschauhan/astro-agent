@@ -89,6 +89,68 @@ def test_places_suggestions(client, monkeypatch):
     assert d == [{"display_name": "London, UK", "lat": 51.5, "lon": -0.12}]
 
 
+_FRIEND_VIEW = {
+    "headline": "On mental rapport this friendship reads comfortable, and on "
+                "temperament easy and warm.",
+    "one_line": "A solid, comfortable friendship.",
+    "core_signals": [{"koota": "GrahaMaitri", "valence": "good"},
+                     {"koota": "Gana", "valence": "strong"}],
+    "secondary_signals": [],
+    "overlay_signals": [{"from": "a", "to": "b", "planet": "Moon", "house": 11,
+                         "theme": "friends, gains and shared aspirations"}],
+    "caveats": [],
+    "disclaimer": "A constructed friendship reading.",
+    "people": {"a": {"name": "T"}, "b": {"name": "U"}},
+}
+
+
+@pytest.fixture
+def fcalls(monkeypatch):
+    rec = {}
+    monkeypatch.setattr(service, "calculate_chart", lambda *a, **k: CHART)
+    monkeypatch.setattr(service, "build_friend_compatibility",
+                        lambda *a, **k: {"facts": 1})
+    monkeypatch.setattr(service, "render_friend_compatibility",
+                        lambda facts: dict(_FRIEND_VIEW))
+    monkeypatch.setattr(service.trace_log, "log_trace",
+                        lambda *a, **k: rec.setdefault("trace", (a, k)))
+    return rec
+
+
+FRIEND_BODY = {"you": BIRTH,
+               "friend": {"name": "U", "dob": "1991-02-02", "tob": "12:00",
+                          "place": "Mumbai, India"}}
+
+
+def test_friendship_happy(client, fcalls):
+    r = client.post("/api/friendship", json=FRIEND_BODY)
+    assert r.status_code == 200
+    d = r.json()
+    assert d["headline"] and d["one_line"] and d["run_id"]
+    assert "score" not in d and "total" not in d  # no composite number ever
+    assert d["overlay_signals"][0]["house"] == 11
+    assert "trace" in fcalls
+
+
+def test_friendship_bad_chart_is_400(client, fcalls, monkeypatch):
+    def boom(*a, **k):
+        raise ValueError("unknown place")
+    monkeypatch.setattr(service, "calculate_chart", boom)
+    assert client.post("/api/friendship", json=FRIEND_BODY).status_code == 400
+
+
+def test_friendship_telemetry_fail_open(client, fcalls, monkeypatch):
+    def boom(*a, **k):
+        raise RuntimeError("disk")
+    monkeypatch.setattr(service.trace_log, "log_trace", boom)
+    assert client.post("/api/friendship", json=FRIEND_BODY).status_code == 200
+
+
+def test_friendship_validation_422(client):
+    # missing `friend` -> request validation error
+    assert client.post("/api/friendship", json={"you": BIRTH}).status_code == 422
+
+
 def test_places_short_query_is_empty(client, monkeypatch):
     # < 3 chars short-circuits to [] without hitting the geocoder
     called = {"n": 0}

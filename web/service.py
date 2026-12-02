@@ -11,6 +11,8 @@ import uuid
 
 from agent.astro import fact_store, trace_log
 from agent.astro.answer_view import render_user_answer
+from agent.astro.friend_compatibility import (build_friend_compatibility,
+                                              render_friend_compatibility)
 from agent.astro.pipeline import answer_question
 from agent.astro.static_facts import build_static_facts
 from agent.chart_calculator import (calculate_chart, format_kundali_context,
@@ -67,6 +69,40 @@ def answer(birth, question: str, history=None) -> dict:
         "declined": [list(d) if isinstance(d, (tuple, list)) else d
                      for d in (result.get("declined") or [])],
     }
+
+
+def friend_compatibility(you, friend) -> dict:
+    """Build a two-chart friendship reading; returns a FriendCompatResponse dict.
+
+    Both charts go through the same validated calculate_chart path (so the
+    ascendant / Vedic-day-boundary handling is identical for both people).
+    Telemetry is fail-open, mirroring answer(). Raises on a structurally
+    unusable chart (bad date/place) so the HTTP layer can 400 it honestly.
+    """
+    run_id = uuid.uuid4().hex[:16]
+    view: dict = {}
+    try:
+        chart_you = calculate_chart(you.name, you.dob, you.tob, you.place)
+        chart_friend = calculate_chart(
+            friend.name, friend.dob, friend.tob, friend.place)
+        facts = build_friend_compatibility(
+            chart_you, chart_friend,
+            a_time_confident=you.birth_time_confident,
+            b_time_confident=friend.birth_time_confident)
+        view = render_friend_compatibility(facts)
+    finally:
+        try:
+            trace_log.log_trace(
+                run_id, "[friend_compatibility]",
+                {"friend_compatibility": {
+                    "headline": view.get("headline"),
+                    "one_line": view.get("one_line")}},
+                None, chart_id=None, user_id=None,
+                versions={"schema_version": fact_store.SCHEMA_VERSION})
+        except Exception:  # noqa: BLE001 - telemetry is fail-open
+            log.warning("friend_compatibility log_trace failed", exc_info=True)
+    view["run_id"] = run_id
+    return view
 
 
 def place_candidates(q: str, limit: int = 5) -> list[dict]:
