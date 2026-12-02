@@ -11,6 +11,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from web import service
 from web.models import (AskRequest, AskResponse, ChartRequest, ChartResponse,
@@ -62,3 +63,12 @@ def places(q: str = ""):
 def feedback(req: FeedbackRequest):
     service.feedback(req.run_id, req.rating, req.reason)
     return {"ok": True}
+
+
+# Serve the built React UI (web-ui/dist) from the SAME container in production.
+# Mounted LAST so /health and /api/* keep priority; guarded so local dev (where
+# Vite serves the UI separately and no dist exists) is unaffected. html=True
+# serves index.html at "/" -- the SPA is a single view, so that is enough.
+_UI_DIST = Path(__file__).resolve().parents[1] / "web-ui" / "dist"
+if _UI_DIST.is_dir():
+    app.mount("/", StaticFiles(directory=str(_UI_DIST), html=True), name="ui")

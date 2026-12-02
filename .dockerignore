@@ -1,0 +1,46 @@
+# Keep the Docker build context small + the image clean (S174 Phase 4).
+# The Dockerfile uses explicit COPYs, so most of this is belt-and-suspenders;
+# the load-bearing parts are the data/ cache excludes and the node_modules/git
+# excludes (so `COPY data/` and `COPY web-ui/` don't pull junk).
+
+.git
+.gitignore
+**/__pycache__
+**/*.pyc
+**/*.pyo
+.env
+.env.*
+
+# Vendored reference library (100 MB, gitignored; the .se1 we need is already in data/ephe)
+PyJHora-main/
+
+# Node (rebuilt in stage 1)
+web-ui/node_modules/
+web-ui/dist/
+node_modules/
+
+# Not imported by the astrology web path
+frontend/
+ingestion/
+tests/
+probes/
+diagnostics/
+scripts/
+
+# Gitignored data caches / heavy data -- never ship these (keep data/ephe + data/*.json)
+data/chroma_db/
+data/_backup/
+data/pdfs/
+data/extracted_images/
+data/fact_cache/
+data/timeline_cache/
+data/life_context_cache/
+data/ephemeris_cache/
+data/sessions/
+data/test_images/
+
+# Docs / misc
+*.md
+docs/
+playbook_export/
+*.log

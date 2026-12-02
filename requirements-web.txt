@@ -1,0 +1,31 @@
+# Lean runtime deps for the DEPLOYED astrology web app (S174 Phase 4).
+# Derived from what web.main actually imports at runtime (scripts/deps probe) +
+# the two libs that load lazily at answer time (openai, tiktoken). Deliberately
+# EXCLUDES the palm / ingestion / Streamlit stack (chromadb, pytesseract,
+# pdf2image, streamlit, playwright, nltk, pandas) -- the astrology answer path
+# never imports them, so they would only bloat the image + slow the build.
+# Transitive deps (starlette, anyio, httpx, h3, flatbuffers, certifi, urllib3 ...)
+# are resolved by pip automatically. See requirements-full.txt for the complete
+# local/dev manifest.
+
+# Core calculation
+pyswisseph==2.10.3.2
+numpy==2.4.6
+geopy==2.4.1
+timezonefinder==8.2.4
+pytz==2024.2
+tzdata==2024.2
+
+# LLM (lazy-imported at answer time, so not seen by the import probe)
+openai==1.52.0
+tiktoken==0.14.0
+
+# Web layer
+fastapi==0.165.0
+uvicorn[standard]==0.48.0
+python-multipart==0.0.17
+pydantic==2.9.2
+
+# Utilities
+python-dotenv==1.0.1
+requests==2.32.3
