@@ -21,6 +21,20 @@ export default function BirthForm({ onSubmit, loading, error, initial }: Props) 
   const [chosen, setChosen] = useState<boolean>(!!initial?.place);
   const skipNext = useRef(false); // don't re-search right after a pick
 
+  // Repopulate the fields when `initial` arrives/changes -- e.g. the birth is
+  // restored after the Google-login reload, which happens AFTER first render,
+  // so the useState seeds above would otherwise stay empty (S176 fix).
+  useEffect(() => {
+    if (!initial) return;
+    setName(initial.name ?? "");
+    setDob(initial.dob ?? "");
+    setTob(initial.tob ?? "");
+    setPlace(initial.place ?? "");
+    setSure(initial.birth_time_confident ?? false);
+    setChosen(!!initial.place);
+    skipNext.current = true; // the programmatic setPlace must not fire a search
+  }, [initial]);
+
   useEffect(() => {
     if (skipNext.current) {
       skipNext.current = false;
