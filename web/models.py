@@ -37,6 +37,7 @@ class MeResponse(BaseModel):
     google_enabled: bool = False
     dev_login_enabled: bool = False
     balance: Optional[dict[str, Any]] = None
+    profile: Optional[dict[str, Any]] = None  # the user's own saved birth details
 
 
 class ChartRequest(BirthDetails):

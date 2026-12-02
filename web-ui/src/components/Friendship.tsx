@@ -152,12 +152,24 @@ function overlayText(o: OverlaySignal, nameA: string, nameB: string): string {
 export default function Friendship({
   authed,
   onNeedLogin,
+  selfBirth,
 }: {
   authed: boolean;
   onNeedLogin: () => void;
+  selfBirth: BirthDetails | null;
 }) {
-  const [you, setYou] = useState<BirthDetails>({ ...EMPTY });
+  const [you, setYou] = useState<BirthDetails>(selfBirth ? { ...selfBirth } : { ...EMPTY });
   const [friend, setFriend] = useState<BirthDetails>({ ...EMPTY });
+
+  // Pre-fill "You" with the user's own saved details once they arrive (after the
+  // /api/me fetch or a login), but only while the user hasn't typed their own --
+  // never clobber in-progress edits (S176). "Friend" always starts blank.
+  const youTouched = useRef(false);
+  useEffect(() => {
+    if (selfBirth && !youTouched.current && !you.name && !you.dob && !you.place) {
+      setYou({ ...selfBirth });
+    }
+  }, [selfBirth]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<FriendCompatResponse | null>(null);
@@ -195,7 +207,14 @@ export default function Friendship({
           each other's world. It is deliberately different from a romantic match, and shows no score.
         </p>
         <div className="two-people">
-          <PersonFields title="You" value={you} onChange={setYou} />
+          <PersonFields
+            title="You"
+            value={you}
+            onChange={(b) => {
+              youTouched.current = true;
+              setYou(b);
+            }}
+          />
           <PersonFields title="Your friend" value={friend} onChange={setFriend} />
         </div>
         {error && (

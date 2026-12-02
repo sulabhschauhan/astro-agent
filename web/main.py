@@ -84,7 +84,7 @@ def chart(req: ChartRequest, user_id: str = Depends(require_user)):
     """Compute the chart. Login-gated: this is the 'Calculate/Proceed' step
     that reveals the reading experience (S176 flow)."""
     try:
-        _, chart_id, kundali = service.compute_chart(req)
+        _, chart_id, kundali = service.compute_chart(req, user_id=user_id)
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=400, detail=f"chart failed: {exc}")
     return {"chart_id": chart_id or None, "kundali": kundali}

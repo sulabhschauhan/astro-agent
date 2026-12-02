@@ -51,6 +51,7 @@ export interface MeResponse {
   google_enabled: boolean;
   dev_login_enabled: boolean;
   balance: Balance | null;
+  profile: BirthDetails | null; // the user's own saved birth details (pre-fill)
 }
 
 export interface FeedbackRequest {

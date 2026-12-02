@@ -47,6 +47,19 @@ def test_has_credits_gate_flips_at_the_cap():
     assert accounts.get_balance(uid)["remaining_credits"] == 0.0  # clamped, not negative
 
 
+def test_profile_save_and_get_roundtrip():
+    uid = accounts.get_or_create_user("dev", "fred")
+    assert accounts.get_profile(uid) is None
+    accounts.save_profile(uid, "Fred", "1990-01-01", "10:00", "Delhi, India", True)
+    p = accounts.get_profile(uid)
+    assert p == {"name": "Fred", "dob": "1990-01-01", "tob": "10:00",
+                 "place": "Delhi, India", "birth_time_confident": True}
+    # overwrite (last calculated chart wins)
+    accounts.save_profile(uid, "Fred", "1991-02-02", "08:00", "Mumbai", False)
+    assert accounts.get_profile(uid)["dob"] == "1991-02-02"
+    assert accounts.get_profile(uid)["birth_time_confident"] is False
+
+
 def test_claim_chart_is_idempotent():
     uid = accounts.get_or_create_user("dev", "erin")
     accounts.claim_chart(uid, "chart123", label="me")

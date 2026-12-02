@@ -101,6 +101,20 @@ CREATE TABLE IF NOT EXISTS user_charts (
   claimed_at TEXT NOT NULL,
   PRIMARY KEY (user_id, chart_id)
 ) STRICT;
+
+-- The user's OWN birth details, for pre-filling the form on return (S176).
+-- This is birth PII stored server-side (a deliberate convenience reversal of
+-- "store only the hash"); it lives ONLY here, in the gitignored accounts DB,
+-- and is the single place a user's birth data persists under their account.
+CREATE TABLE IF NOT EXISTS user_profile (
+  user_id              TEXT PRIMARY KEY REFERENCES users(user_id),
+  name                 TEXT,
+  dob                  TEXT,
+  tob                  TEXT,
+  place                TEXT,
+  birth_time_confident INTEGER NOT NULL DEFAULT 0,
+  updated_at           TEXT NOT NULL
+) STRICT;
 """
 
 
@@ -233,6 +247,53 @@ def claim_chart(user_id: str, chart_id: str, label: str | None = None) -> None:
                 "VALUES(?,?,?,?)",
                 (user_id, chart_id, label, _utc()),
             )
+    finally:
+        conn.close()
+
+
+def save_profile(user_id: str, name: str | None, dob: str | None, tob: str | None,
+                 place: str | None, birth_time_confident: bool = False) -> None:
+    """Store/overwrite the user's own birth details (pre-fill convenience).
+    No-op without a user_id. Fail-open at the call site."""
+    if not user_id:
+        return
+    conn = _connect()
+    try:
+        conn.executescript(_SCHEMA)
+        with conn:
+            conn.execute(
+                "INSERT INTO user_profile(user_id, name, dob, tob, place, "
+                "birth_time_confident, updated_at) VALUES(?,?,?,?,?,?,?) "
+                "ON CONFLICT(user_id) DO UPDATE SET name=excluded.name, "
+                "dob=excluded.dob, tob=excluded.tob, place=excluded.place, "
+                "birth_time_confident=excluded.birth_time_confident, "
+                "updated_at=excluded.updated_at",
+                (user_id, name, dob, tob, place,
+                 1 if birth_time_confident else 0, _utc()),
+            )
+    finally:
+        conn.close()
+
+
+def get_profile(user_id: str) -> dict | None:
+    """The user's saved birth details as a BirthDetails-shaped dict, or None."""
+    if not user_id:
+        return None
+    conn = _connect()
+    try:
+        conn.executescript(_SCHEMA)
+        row = conn.execute(
+            "SELECT name, dob, tob, place, birth_time_confident "
+            "FROM user_profile WHERE user_id=?", (user_id,)).fetchone()
+        if not row:
+            return None
+        return {
+            "name": row["name"] or "",
+            "dob": row["dob"] or "",
+            "tob": row["tob"] or "",
+            "place": row["place"] or "",
+            "birth_time_confident": bool(row["birth_time_confident"]),
+        }
     finally:
         conn.close()
 

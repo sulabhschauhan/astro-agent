@@ -213,14 +213,23 @@ export default function App() {
 
       {tab === "ask" ? (
         <>
-          <BirthForm onSubmit={submitBirth} loading={chartLoading} error={chartError} initial={birth} />
+          <BirthForm
+            onSubmit={submitBirth}
+            loading={chartLoading}
+            error={chartError}
+            initial={birth ?? me?.profile ?? null}
+          />
           {kundali && <ChartPanel kundali={kundali} />}
           {birth && kundali && (
             <Chat messages={messages} loading={asking} error={askError} onSend={send} onRetry={retry} />
           )}
         </>
       ) : (
-        <Friendship authed={!!me?.authenticated} onNeedLogin={() => setShowLogin(true)} />
+        <Friendship
+          authed={!!me?.authenticated}
+          onNeedLogin={() => setShowLogin(true)}
+          selfBirth={me?.profile ?? null}
+        />
       )}
 
       {showLogin && (

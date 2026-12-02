@@ -30,9 +30,18 @@ def _chart_and_id(birth):
     return chart, chart_id
 
 
-def compute_chart(birth):
-    """Return (chart, chart_id, kundali_str)."""
+def compute_chart(birth, user_id=None):
+    """Return (chart, chart_id, kundali_str). For a logged-in user the birth is
+    saved as their profile (pre-fill convenience, S176) -- the Ask tab is framed
+    as the user's OWN chart. Profile save is fail-open: never break a chart on it."""
     chart, chart_id = _chart_and_id(birth)
+    if user_id:
+        try:
+            accounts.save_profile(
+                user_id, birth.name, birth.dob, birth.tob, birth.place,
+                birth.birth_time_confident)
+        except Exception:  # noqa: BLE001 - profile save is best-effort
+            log.warning("save_profile failed", exc_info=True)
     return chart, chart_id, format_kundali_context(chart)
 
 

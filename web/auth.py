@@ -161,4 +161,5 @@ def auth_status(uid: str | None) -> dict:
         "google_enabled": _google_configured(),
         "dev_login_enabled": _dev_login_enabled(),
         "balance": accounts.get_balance(uid) if uid else None,
+        "profile": accounts.get_profile(uid) if uid else None,
     }
