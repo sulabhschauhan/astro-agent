@@ -9,7 +9,7 @@ from __future__ import annotations
 import logging
 import uuid
 
-from agent.astro import fact_store, trace_log
+from agent.astro import accounts, cost, fact_store, trace_log
 from agent.astro.answer_view import render_user_answer
 from agent.astro.friend_compatibility import (build_friend_compatibility,
                                               render_friend_compatibility)
@@ -36,12 +36,21 @@ def compute_chart(birth):
     return chart, chart_id, format_kundali_context(chart)
 
 
-def answer(birth, question: str, history=None) -> dict:
-    """Run the full answer pipeline; returns an AskResponse-shaped dict."""
+def answer(birth, question: str, history=None, user_id=None) -> dict:
+    """Run the full answer pipeline; returns an AskResponse-shaped dict.
+
+    When `user_id` is set (logged-in), the real cost of the answer is metered:
+    the chart is claimed, the cost is computed from the pipeline's token usage,
+    and the credit-equivalent is charged (S176). Credit accounting is fail-open
+    like telemetry -- a metering failure never breaks an answer the user already
+    received; the gate that PREVENTS over-spend runs before this, in the
+    endpoint (has_credits)."""
     run_id = uuid.uuid4().hex[:16]  # minted BEFORE the try so crashes log too
     chart_id = None
     chart_facts = None
     result: dict = {}
+    cost_usd = None
+    balance = None
     try:
         chart, chart_id = _chart_and_id(birth)
         bd = chart.get("birth_details") or {}
@@ -53,14 +62,27 @@ def answer(birth, question: str, history=None) -> dict:
             question, chart_facts, chart=chart, history=history or [],
             expert=True, birth_time_confident=birth.birth_time_confident,
             display_tz=None)
+        cost_usd = cost.cost_from_usage(result.get("usage"), result.get("model"))
     finally:
         try:
             trace_log.log_trace(
                 run_id, question, result, chart_facts,
-                chart_id=chart_id or None, user_id=None,
+                chart_id=chart_id or None, user_id=user_id,
                 versions={"schema_version": fact_store.SCHEMA_VERSION})
         except Exception:  # noqa: BLE001 - telemetry is fail-open
             log.warning("log_trace failed", exc_info=True)
+        # Credit metering is also fail-open (never break a delivered answer).
+        if user_id:
+            try:
+                u = result.get("usage") or {}
+                balance = accounts.charge(
+                    user_id, cost_usd or 0.0, run_id=run_id,
+                    model=result.get("model"),
+                    prompt_tokens=u.get("prompt_tokens"),
+                    completion_tokens=u.get("completion_tokens"))
+                accounts.claim_chart(user_id, chart_id or "", label=None)
+            except Exception:  # noqa: BLE001 - metering is fail-open
+                log.warning("credit charge failed", exc_info=True)
     return {
         "answer": render_user_answer(result),
         "run_id": run_id,
@@ -68,10 +90,12 @@ def answer(birth, question: str, history=None) -> dict:
         "refused": bool(result.get("refused")),
         "declined": [list(d) if isinstance(d, (tuple, list)) else d
                      for d in (result.get("declined") or [])],
+        "cost_usd": cost_usd,
+        "balance": balance,
     }
 
 
-def friend_compatibility(you, friend) -> dict:
+def friend_compatibility(you, friend, user_id=None) -> dict:
     """Build a two-chart friendship reading; returns a FriendCompatResponse dict.
 
     Both charts go through the same validated calculate_chart path (so the
@@ -97,7 +121,7 @@ def friend_compatibility(you, friend) -> dict:
                 {"friend_compatibility": {
                     "headline": view.get("headline"),
                     "one_line": view.get("one_line")}},
-                None, chart_id=None, user_id=None,
+                None, chart_id=None, user_id=user_id,
                 versions={"schema_version": fact_store.SCHEMA_VERSION})
         except Exception:  # noqa: BLE001 - telemetry is fail-open
             log.warning("friend_compatibility log_trace failed", exc_info=True)

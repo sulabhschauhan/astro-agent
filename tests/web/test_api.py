@@ -1,13 +1,21 @@
-"""Offline, LLM-free tests for the web layer (S174 Phase 1)."""
+"""Offline, LLM-free tests for the web layer (S174 Phase 1, S176 auth/credits)."""
 import pytest
 from fastapi.testclient import TestClient
 
+from agent.astro import accounts
 from web import service
 from web.main import app
 
 BIRTH = {"name": "T", "dob": "1990-01-01", "tob": "10:00", "place": "Delhi, India"}
 CHART = {"meta": {"jd_ut": 1.0, "asc_lon_sidereal": 2.0},
          "birth_details": {"name": "T", "place": "Delhi", "dob": "d", "tob": "t"}}
+
+
+@pytest.fixture(autouse=True)
+def _auth_env(monkeypatch, tmp_path):
+    """Dev-login ON + a throwaway accounts DB for every test (no real data)."""
+    monkeypatch.setenv("ASTRO_DEV_LOGIN", "1")
+    monkeypatch.setenv("ASTRO_ACCOUNTS_DB", str(tmp_path / "accounts.sqlite"))
 
 
 @pytest.fixture
@@ -33,12 +41,62 @@ def calls(monkeypatch):
 
 
 @pytest.fixture
-def client():
+def anon_client():
+    """A client with no session (not logged in)."""
     return TestClient(app)
 
 
-def test_health(client):
-    assert client.get("/health").json() == {"status": "ok"}
+@pytest.fixture
+def client():
+    """A logged-in client (dev-login), carrying the session cookie."""
+    c = TestClient(app)
+    r = c.post("/api/auth/dev", json={"subject": "tester"})
+    assert r.status_code == 200 and r.json()["authenticated"]
+    return c
+
+
+def test_health(anon_client):
+    assert anon_client.get("/health").json() == {"status": "ok"}
+
+
+# ---- auth / credits (S176) --------------------------------------------------
+def test_ask_requires_login(anon_client, calls):
+    assert anon_client.post(
+        "/api/ask", json={"birth": BIRTH, "question": "q?"}).status_code == 401
+
+
+def test_chart_requires_login(anon_client, calls):
+    assert anon_client.post("/api/chart", json=BIRTH).status_code == 401
+
+
+def test_me_anon_vs_authed(anon_client, client):
+    assert anon_client.get("/api/me").json()["authenticated"] is False
+    me = client.get("/api/me").json()
+    assert me["authenticated"] is True and me["dev_login_enabled"] is True
+    assert me["balance"]["remaining_credits"] == accounts.FREE_GRANT_CREDITS
+
+
+def test_dev_login_disabled_in_prod(anon_client, monkeypatch):
+    monkeypatch.setenv("ASTRO_DEV_LOGIN", "0")
+    assert anon_client.post(
+        "/api/auth/dev", json={"subject": "x"}).status_code == 404
+
+
+def test_ask_charges_credits(client, calls):
+    # fake answer carries usage+model so a real cost is priced and charged
+    calls["result"] = {"answer": "hi", "usage": {"prompt_tokens": 100000,
+                       "completion_tokens": 3000, "cached_tokens": 0},
+                       "model": "gpt-6-luna"}
+    d = client.post("/api/ask", json={"birth": BIRTH, "question": "q"}).json()
+    assert d["cost_usd"] and d["cost_usd"] > 0
+    assert d["balance"]["used_credits"] > 0
+    assert d["balance"]["remaining_credits"] < accounts.FREE_GRANT_CREDITS
+
+
+def test_ask_out_of_credits_is_402(client, calls, monkeypatch):
+    monkeypatch.setattr(accounts, "has_credits", lambda *a, **k: False)
+    assert client.post(
+        "/api/ask", json={"birth": BIRTH, "question": "q"}).status_code == 402
 
 
 def test_ask_happy(client, calls):

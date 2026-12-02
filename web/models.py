@@ -26,6 +26,17 @@ class AskResponse(BaseModel):
     chart_id: Optional[str] = None
     refused: bool = False
     declined: list[Any] = Field(default_factory=list)
+    cost_usd: Optional[float] = None          # real cost of this answer (internal)
+    balance: Optional[dict[str, Any]] = None  # credit balance AFTER this answer
+
+
+class MeResponse(BaseModel):
+    """Auth + credit state for the SPA (GET /api/me)."""
+    authenticated: bool = False
+    user_id: Optional[str] = None
+    google_enabled: bool = False
+    dev_login_enabled: bool = False
+    balance: Optional[dict[str, Any]] = None
 
 
 class ChartRequest(BirthDetails):

@@ -25,6 +25,9 @@ ingestion/
 tests/
 probes/
 diagnostics/
+# ...but the credits layer (agent/astro/cost.py) reads the rate card at runtime,
+# so re-include just that one file.
+!diagnostics/model_rates.json
 scripts/
 
 # Gitignored data caches / heavy data -- never ship these (keep data/ephe + data/*.json)

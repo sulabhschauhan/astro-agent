@@ -35,6 +35,10 @@ RUN pip install --no-cache-dir -r requirements-web.txt
 COPY agent/ ./agent/
 COPY web/ ./web/
 COPY data/ ./data/
+# The credits layer (agent/astro/cost.py) reads the rate card at runtime;
+# diagnostics/ is otherwise excluded by .dockerignore (which re-includes this
+# one file).
+COPY diagnostics/model_rates.json ./diagnostics/model_rates.json
 COPY --from=ui /ui/dist ./web-ui/dist
 
 # ASTRO_EPHE_PATH is explicit insurance; ephemeris_config already defaults to
@@ -43,6 +47,15 @@ COPY --from=ui /ui/dist ./web-ui/dist
 ENV ASTRO_EPHE_PATH=/app/data/ephe \
     PYTHONPATH=/app \
     ASTRO_TRACE_BACKEND=sqlite
+# S176 auth/credits secrets are NOT baked in -- set them in the Railway dashboard:
+#   ASTRO_SESSION_SECRET  (REQUIRED in prod: a long random string; signs the
+#                          login cookie -- unset = ephemeral key, logins drop on
+#                          restart)
+#   ASTRO_SESSION_HTTPS_ONLY=1  (set in prod so the login cookie is Secure)
+#   GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET / OAUTH_REDIRECT_BASE  (real Google
+#                          login; without them the UI falls back to "coming soon")
+# ASTRO_DEV_LOGIN is deliberately LEFT UNSET here so the dev-login stub is OFF in
+# the image (it only turns on when ASTRO_DEV_LOGIN=1, for local testing).
 
 EXPOSE 8000
 # Railway injects $PORT; default to 8000 for a plain `docker run`.

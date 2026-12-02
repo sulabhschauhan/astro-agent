@@ -51,11 +51,17 @@ diagnostics/trace/
 # S174 Phase A -- SQLite telemetry sink (trace_log.py ASTRO_TRACE_BACKEND). Same
 # telemetry stream as diagnostics/trace/ above, just a concurrency-safe DB file;
 # contains the same pseudonymous chart_id + free-text question, so NEVER commit.
-# The -wal/-shm suffixes are SQLite's write-ahead-log sidecars. (accounts.sqlite
-# is deferred to the auth track and will get its own entry when that ships.)
+# The -wal/-shm suffixes are SQLite's write-ahead-log sidecars.
 data/telemetry.sqlite
 data/telemetry.sqlite-wal
 data/telemetry.sqlite-shm
+
+# S176 -- accounts + credits store (agent/astro/accounts.py). Holds user_ids,
+# provider subjects and credit balances; NEVER commit (separate DB from
+# telemetry, per LOGIN_DESIGN §8.11).
+data/accounts.sqlite
+data/accounts.sqlite-wal
+data/accounts.sqlite-shm
 
 # Kundli PDFs fetched by scripts/astrosage_kundli_fetcher.py (manual runs and
 # the frontend "Fetch Kundli Online" option) contain real birth data — same

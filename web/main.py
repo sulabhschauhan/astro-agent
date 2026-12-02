@@ -6,17 +6,25 @@ Run: uvicorn web.main:app --reload
 """
 from __future__ import annotations
 
+import logging
+import os
+import secrets
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.sessions import SessionMiddleware
 
-from web import service
+from agent.astro import accounts
+from web import auth, service
+from web.auth import current_user, require_user
 from web.models import (AskRequest, AskResponse, ChartRequest, ChartResponse,
                         FeedbackRequest, FriendCompatRequest,
-                        FriendCompatResponse, PlaceCandidate)
+                        FriendCompatResponse, MeResponse, PlaceCandidate)
+
+log = logging.getLogger(__name__)
 
 # Load OPENAI_API_KEY (and any other secrets) from the repo-root .env -- the
 # project's existing load_dotenv pattern -- so `uvicorn web.main:app` picks up
@@ -25,11 +33,39 @@ from web.models import (AskRequest, AskResponse, ChartRequest, ChartResponse,
 load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 app = FastAPI(title="Astro Agent API")
+
+# Signed-cookie sessions carry only `user_id` (S176 auth). The secret MUST be
+# set in production (ASTRO_SESSION_SECRET) so logins survive a restart; a random
+# per-process fallback keeps local dev working but logs a warning.
+_session_secret = os.environ.get("ASTRO_SESSION_SECRET")
+if not _session_secret:
+    _session_secret = secrets.token_urlsafe(32)
+    log.warning("ASTRO_SESSION_SECRET not set -- using an ephemeral key "
+                "(logins will not survive a restart).")
+# https_only should be ON in production (Railway serves HTTPS) so the cookie is
+# Secure; default OFF for local http dev. Set ASTRO_SESSION_HTTPS_ONLY=1 in prod.
+_https_only = os.environ.get("ASTRO_SESSION_HTTPS_ONLY", "0") == "1"
+app.add_middleware(SessionMiddleware, secret_key=_session_secret,
+                   same_site="lax", https_only=_https_only)
+
+# allow_credentials=True so the SPA can send the session cookie; cannot be used
+# with allow_origins=["*"], hence the explicit localhost regex.
 app.add_middleware(
     CORSMiddleware,
     allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
+    allow_credentials=True,
     allow_methods=["*"], allow_headers=["*"],
 )
+
+app.include_router(auth.router)
+
+
+@app.on_event("startup")
+def _startup():
+    try:
+        accounts.init_db()
+    except Exception:  # noqa: BLE001 -- never block startup on the accounts DB
+        log.warning("accounts.init_db failed", exc_info=True)
 
 
 @app.get("/health")
@@ -37,8 +73,16 @@ def health():
     return {"status": "ok"}
 
 
+@app.get("/api/me", response_model=MeResponse)
+def me(request: Request):
+    """Auth + credit state for the SPA (anonymous -> authenticated: false)."""
+    return auth.auth_status(current_user(request))
+
+
 @app.post("/api/chart", response_model=ChartResponse)
-def chart(req: ChartRequest):
+def chart(req: ChartRequest, user_id: str = Depends(require_user)):
+    """Compute the chart. Login-gated: this is the 'Calculate/Proceed' step
+    that reveals the reading experience (S176 flow)."""
     try:
         _, chart_id, kundali = service.compute_chart(req)
     except Exception as exc:  # noqa: BLE001
@@ -47,18 +91,28 @@ def chart(req: ChartRequest):
 
 
 @app.post("/api/ask", response_model=AskResponse)
-def ask(req: AskRequest):
+def ask(req: AskRequest, request: Request, user_id: str = Depends(require_user)):
+    """Answer a question. Login-gated AND credit-gated: the free grant caps
+    real spend at $1/user (shown as 10 credits). The cost is metered inside
+    service.answer after the pipeline runs (token usage is post-hoc), so a user
+    may overshoot by at most one question -- accepted (S176)."""
+    if not accounts.has_credits(user_id):
+        raise HTTPException(
+            status_code=402,
+            detail="Out of free credits. You've used your 10 free credits.")
     try:
-        return service.answer(req.birth, req.question, req.history)
+        return service.answer(req.birth, req.question, req.history,
+                              user_id=user_id)
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=500, detail=f"answer failed: {exc}")
 
 
 @app.post("/api/friendship", response_model=FriendCompatResponse)
-def friendship(req: FriendCompatRequest):
-    """Two-chart platonic friendship reading (reduced synastry, no score)."""
+def friendship(req: FriendCompatRequest, user_id: str = Depends(require_user)):
+    """Two-chart platonic friendship reading (reduced synastry, no score).
+    Login-gated but FREE (deterministic, no LLM cost -> no credit charge)."""
     try:
-        return service.friend_compatibility(req.you, req.friend)
+        return service.friend_compatibility(req.you, req.friend, user_id=user_id)
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=400, detail=f"friendship read failed: {exc}")
 
