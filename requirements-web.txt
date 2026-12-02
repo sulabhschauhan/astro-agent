@@ -19,6 +19,12 @@ tzdata==2024.2
 # LLM (lazy-imported at answer time, so not seen by the import probe)
 openai==1.52.0
 tiktoken==0.14.0
+# httpx/httpcore PINNED to the working local versions: openai 1.52.0 passes
+# proxies= to httpx.Client, which httpx>=0.28 removed. Without these pins pip
+# floats httpx to 0.29.x and every /api/ask dies with
+# "Client.__init__() got an unexpected keyword argument 'proxies'" (S176).
+httpx==0.27.2
+httpcore==1.0.6
 
 # Web layer
 fastapi==0.165.0

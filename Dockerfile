@@ -20,10 +20,9 @@ RUN npm run build
 
 # ---- Stage 2: Python runtime (API + static UI) ----
 FROM python:3.11-slim AS runtime
-# gcc/g++ only in case a C-extension (pyswisseph) has no manylinux wheel;
-# kept minimal. Remove if the build proves wheels are available.
-RUN apt-get update && apt-get install -y --no-install-recommends gcc g++ \
-    && rm -rf /var/lib/apt/lists/*
+# No build toolchain needed: every pinned dep (pyswisseph, numpy, tiktoken,
+# timezonefinder ...) ships a manylinux wheel, verified in the S176 build log,
+# so the former gcc/g++ apt layer was removed to slim the image + speed builds.
 WORKDIR /app
 
 COPY requirements-web.txt ./
