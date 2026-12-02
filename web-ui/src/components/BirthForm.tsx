@@ -80,7 +80,7 @@ export default function BirthForm({ onSubmit, loading, error, initial }: Props) 
       </div>
       <label>
         Place of birth
-        <div style={{ position: "relative" }}>
+        <div className="place-field">
           <input
             value={place}
             onChange={(e) => onPlaceChange(e.target.value)}
@@ -89,39 +89,10 @@ export default function BirthForm({ onSubmit, loading, error, initial }: Props) 
             required
           />
           {suggestions.length > 0 && (
-            <ul
-              style={{
-                listStyle: "none",
-                margin: "2px 0 0",
-                padding: 0,
-                position: "absolute",
-                zIndex: 10,
-                left: 0,
-                right: 0,
-                background: "#fff",
-                border: "1px solid #ccc",
-                borderRadius: 6,
-                boxShadow: "0 4px 12px rgba(0,0,0,0.12)",
-                maxHeight: 220,
-                overflowY: "auto",
-              }}
-            >
+            <ul className="place-suggest">
               {suggestions.map((c, i) => (
                 <li key={`${c.display_name}-${i}`}>
-                  <button
-                    type="button"
-                    onClick={() => pick(c)}
-                    style={{
-                      display: "block",
-                      width: "100%",
-                      textAlign: "left",
-                      padding: "8px 10px",
-                      background: "none",
-                      border: "none",
-                      cursor: "pointer",
-                      font: "inherit",
-                    }}
-                  >
+                  <button type="button" onClick={() => pick(c)}>
                     {c.display_name}
                   </button>
                 </li>
@@ -130,7 +101,7 @@ export default function BirthForm({ onSubmit, loading, error, initial }: Props) 
           )}
         </div>
       </label>
-      <p className="hint" style={{ marginTop: 4, fontSize: "0.85em", opacity: 0.75 }}>
+      <p className="hint">
         {searching
           ? "Searching locations…"
           : chosen

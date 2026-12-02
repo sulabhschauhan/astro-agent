@@ -34,3 +34,11 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline:3px s
 .ask input { flex:1; }
 .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
 @media (max-width:480px) { .bubble { max-width:100%; } }
+
+/* Place-of-birth autocomplete dropdown (S174). Explicit dark text so it never
+   inherits the global white button text -> white-on-white. */
+.place-field { position:relative; }
+.place-suggest { list-style:none; margin:2px 0 0; padding:0; position:absolute; z-index:10; left:0; right:0; background:#fff; border:1px solid var(--line); border-radius:6px; box-shadow:0 6px 16px rgba(0,0,0,.14); max-height:240px; overflow-y:auto; }
+.place-suggest li { margin:0; }
+.place-suggest button { display:block; width:100%; text-align:left; padding:9px 12px; background:#fff; color:var(--ink); border:none; border-radius:0; cursor:pointer; font:inherit; }
+.place-suggest button:hover, .place-suggest button:focus { background:#eef2f6; color:var(--ink); outline:none; }
