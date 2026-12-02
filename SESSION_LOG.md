@@ -2,6 +2,56 @@
 
 > ARCHIVES: Sessions 19-66 -> `SESSION_LOG_ARCHIVE_S19-S66.md` (split at S81); Sessions 67-104 -> `SESSION_LOG_ARCHIVE_S67-S104.md` (split at S105); Sessions 105-145 -> `SESSION_LOG_ARCHIVE_S105-S145.md` (split at S146, S151); Sessions 146-160 -> `SESSION_LOG_ARCHIVE_S146-S160.md` (split at S169). This live file holds head-matter + S161 onward.
 
+## S174 (2026-12-01 / -12-02) -- PRODUCTION WEB-APP PILOT BUILT: FastAPI + React over the UNCHANGED pipeline, Dockerized for Railway (SQLite pilot, auth deferred). S72 Streamlit-only lock LIFTED by Sulabh. Locked-Decisions D-review APPLIED; 14 login decisions RATIFIED; Phase A (SQLite telemetry) SHIPPED. All committed + pushed on wip/interpretive-pilot (b75a489..731977d).
+
+### What shipped (commits in order)
+- `b75a489` /init CLAUDE.md additions (Commands + Architecture sections).
+- `9bf96ee` docs/LOGIN_DESIGN_S174.md (auth/accounts/SQLite-T1/retention design, no code).
+- `d3e0f56` LOCKED_DECISIONS_AUDIT.md section D (D-review verdicts D1-D5).
+- `304b194` APPLIED the D-review to CLAUDE.md + docs/CLAUDE_MD_ARCHIVE_S174.md.
+- `22c4926` **Phase A: SQLite telemetry sink** behind trace_log (`ASTRO_TRACE_BACKEND`=jsonl|sqlite|both, default both; data/telemetry.sqlite; WAL+STRICT; iter_records_sqlite in trace_rollup; 8 tests). Fixes the Windows concurrent-append risk.
+- `06aa7bd` recorded the 14 ratified login decisions (LOGIN_DESIGN §8 + CLAUDE.md Carry-Forward).
+- `dc75d34` cleanups: strength.py D2 "2022-23 Saturn+Rahu-in-Aquarius" example corrected (empirically wrong); av_transit_scorer Rahu/Ketu -> dedicated "no Ashtakavarga" error.
+- `8bcbd30` prod-prep: requirements-full.txt (303 pins); env-configurable paths (ASTRO_EPHE_PATH / ASTRO_TESSERACT_CMD / ASTRO_POPPLER_PATH, Windows defaults kept); palm vision gpt-4o -> gpt-6-luna STOPGAP (palm_processor x3 / vlm_arm / palm_select; NOT tested; DeepSeek deferred until Sulabh buys credits).
+- `87fe4ef` plan amendment (SQLite pilot; prod-prep done).
+- `dda94f8`..`0d7ef85` bundled Swiss Ephemeris -> committed data/ephe, TRIMMED to the verified 3.5MB minimal set (sepl_18/24, semo_18/24, seleapsec.txt; 63 oracle tests pass); ephemeris_config default -> data/ephe (legacy PyJHora path kept as fallback); .gitattributes marks data/ephe + *.se1 binary. NOTE: 104MB remains in git HISTORY from dda94f8 (optional future `git filter-repo` cleanup).
+- `28d1b78` roadmap V1.1 item: RETIRE ChromaDB -> palm to deterministic tagged selection (palm_reading still uses ChromaDB RAG; astrology path is tagged, no RAG -- S166).
+- `176ae52` **Phase 1: FastAPI** (new web/ package: main.py, service.py, models.py). Endpoints /health, /api/chart, /api/ask, /api/feedback; wraps `agent.astro.pipeline.answer_question` UNCHANGED; user_id=None (auth later); run_id before try, log_trace in finally, telemetry fail-open; 7 offline tests (pipeline mocked).
+- `8dfdef3` **Phase 2: React (Vite+TS) UI** (new web-ui/). BirthForm / ChartPanel / Chat / FeedbackButtons; typed api.ts; honest refused/declined UX (no dark patterns); tiny built-in markdown; node_modules/dist gitignored.
+- `30d4846` web app loads repo-root .env so uvicorn picks up OPENAI_API_KEY.
+- `bf52e7c` **place autocomplete**: GET /api/places -> chart_calculator.geocode_place_candidates; debounced dropdown of standardized locations (mirrors Streamlit's picker; fixes free-text -> wrong-geocode). +2 tests (web suite 9/9).
+- `c6ad8c8` fix place-dropdown white-on-white (moved to .place-suggest CSS class, explicit dark text).
+- `731977d` **Phase 4: Dockerfile + deploy setup**. 2-stage (Node build web-ui -> dist; lean python:3.11-slim installs requirements-web.txt, copies agent/ web/ data/ + the UI bundle, runs uvicorn on $PORT); serves API + React from ONE container (web/main.py StaticFiles mount); requirements-web.txt (lean set derived from what web.main imports + lazy openai/tiktoken; no chromadb/streamlit/OCR); .dockerignore; DEPLOY.md (Railway steps). Production build uses VITE_API_BASE="" (same-origin relative API).
+
+### Decisions ratified by Sulabh
+- **PRODUCTION ARCHITECTURE (supersedes the S72 Streamlit-only lock -- Sulabh LIFTED S72):** React(Vite) SPA + FastAPI over the unchanged pipeline + SQLite (pilot) + Google OIDC (deferred until deploy) + Docker on Railway. Full plan: docs/PRODUCTION_PLAN_S174.md.
+- **Pilot DB = SQLite, NOT Postgres** (Postgres is the documented upgrade for real concurrent traffic).
+- **Hosting = Railway (managed PaaS), NOT a raw VPS** (Sulabh is new to ops). MEASURED footprint ~33MB -> Railway **Free (0.5GB)** is enough for the astrology pilot; limiters = Free's $1/mo credit + palm/ChromaDB RAM -> Hobby $5/mo later. Scale path: same image -> Cloud Run + Neon Postgres.
+- **14 login decisions RATIFIED** (LOGIN_DESIGN_S174 §8): stay anonymous + defer auth until deploy; NEVER email+password; OIDC-Google at deploy; provider-held email (OIDC sub, no raw email stored); separate accounts.sqlite + telemetry.sqlite; chart_id NOT ownable (claim only charts you created); retention T1-question-scrub @90d / T2 @30d / manual sweep; legacy JSONL archive-30d-then-delete after parity check; Phase A may ship ahead of auth (DONE).
+- **D-review APPLIED:** D1 three S65 T4 locks CONDENSED (dropped the dead "conversational Q&A OUT per S23" premise -- reversed by S141); D2 V1.5 Rule Engine MOVED to Carry-Forward; D3 P2 order RETIRED; D4 (S123 parks) + D5 (Streamlit-sole-surface) KEPT. Removed text -> docs/CLAUDE_MD_ARCHIVE_S174.md.
+
+### Competitor / positioning (research only; Sulabh researching separately -- NOT finalized)
+- AstroSage AI (self-reported): 80M downloads, 1.5M DAU, 250M AI Qs, ~90% margins, persona avatars + voice. Documented weaknesses = accuracy (wrong/identical charts), predatory billing, the industry "hallucinated planet" problem. OUR edge: the architecture already solves it (deterministic fact block, no hallucinated chart facts, honest silence, privacy). Proposed line: "the astrology AI you can trust -- computed, cited, private, honest." Market: ~$5-16B, split India/Vedic (AstroTalk ~$145M, consultation, accuracy-weak) vs West (Co-Star/CHANI/Nebula, vibes). Nobody owns "rigorous + private."
+
+### State of the pilot (what works / what is UNTESTED)
+- VERIFIED: /api/chart builds a full real chart from string dob/tob (geocoded "Mumbai, Maharashtra" -> Cancer asc, full positions) through the API. Web tests 9/9 (7 Phase-1 + 2 places). tsc + `npm run build` clean. 63 oracle tests on the minimal ephe set.
+- NOT DONE: a full **/api/ask real question end-to-end** (only chart validated; the paid answer call was never run -- Sulabh kept deferring it). The **Docker image was NOT built** (no Docker on the box yet). **Claude-in-Chrome visual test: BLOCKED on ALL sites** (example.com too) by the extension's OWN site-permission layer -- NOT localhost-specific; Chrome host-access is already "On all sites"; needs a one-time in-extension grant (hypothesis that it was localhost-only was FALSIFIED this session).
+
+### NEXT SESSION -- START HERE (handover)
+**Task: build + test the Docker container locally end-to-end, THEN deploy to Railway. Sulabh wants the 30-day Railway free window to start ONLY after the container is proven working.**
+1. Sulabh is rebooting to enable WSL2 / Virtual Machine Platform (Docker Desktop was installed + signed-in but errored "Virtual Machine Platform is not enabled"; fix = `wsl --install` in **admin** PowerShell + reboot). When he says **"docker ready"**: verify `docker --version` + `docker info`.
+2. Build: `docker build -t astro-web .` from repo root (first build downloads base images, builds React, pip-installs requirements-web.txt -- iterate on logs if a dep/path needs a nudge; can't pre-test, no local Docker this session).
+3. Run WITHOUT baking the key: `docker run --env-file .env -p 8000:8000 astro-web`. Then test the CONTAINER: curl /health; GET /api/places?q=London; POST /api/chart; open http://localhost:8000 (UI served from the container); and **ONE real POST /api/ask** (a few cents) -- the full end-to-end still owed.
+4. Fix whatever the container surfaces (the LEAN requirements-web.txt may miss a lazy import the answer path needs -> add it; reconcile against a Linux `pip freeze`).
+5. THEN Railway (DEPLOY.md): Sulabh connects the GitHub repo (branch wip/interpretive-pilot), sets OPENAI_API_KEY in Variables, deploys. Free tier is fine (measured footprint).
+6. Still pending: the Claude-in-Chrome in-extension site-permission (blocks ALL sites) -- resolve so the visual walkthrough works on the deployed URL.
+
+**Facts the next session needs:**
+- Branch wip/interpretive-pilot; everything pushed through `731977d`. The pipeline is UNCHANGED -- web/ is a thin skin, agent/ untouched; KEEP IT THAT WAY.
+- Local dev servers: backend `python -m uvicorn web.main:app --reload` (repo root, `PYTHONPATH` = repo root); frontend `cd web-ui && npm run dev` (:5173, calls :8000). Background shells get MEMORY-REAPED when idle -- prefer the user's own terminals.
+- COMMIT-MESSAGE GOTCHA: do NOT put backticks in `git commit -m "..."` (bash command-substitutes them -> mangled 3 commit bodies this session). Use `-F <file>` or plain quotes.
+- .env at repo root already has OPENAI_API_KEY (Streamlit + the web app both read it).
+
 ## S173 (2026-11-30) -- CLAUDE.md DE-BLOAT (159KB -> ~66KB, -59%) + LOCKED DECISIONS AUDIT (A+B+C) + logging-config + subagent/carry-forward conventions. Docs-only; all committed + pushed on wip/interpretive-pilot (72368f9..b4f2603). No code/behaviour change.
 
 ### De-bloat
