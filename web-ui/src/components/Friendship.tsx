@@ -1,0 +1,248 @@
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  friendshipCheck,
+  searchPlaces,
+  type BirthDetails,
+  type FriendCompatResponse,
+  type OverlaySignal,
+  type PlaceCandidate,
+  type Signal,
+  type Valence,
+} from "../api";
+
+const EMPTY: BirthDetails = {
+  name: "",
+  dob: "",
+  tob: "",
+  place: "",
+  birth_time_confident: false,
+};
+
+const msg = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong.");
+
+/** One person's birth fields, controlled by the parent. Includes the same
+ * backend-backed place autocomplete the main form uses. */
+function PersonFields({
+  title,
+  value,
+  onChange,
+}: {
+  title: string;
+  value: BirthDetails;
+  onChange: (b: BirthDetails) => void;
+}) {
+  const [suggestions, setSuggestions] = useState<PlaceCandidate[]>([]);
+  const [chosen, setChosen] = useState<boolean>(!!value.place);
+  const skipNext = useRef(false);
+
+  useEffect(() => {
+    if (skipNext.current) {
+      skipNext.current = false;
+      return;
+    }
+    const q = value.place.trim();
+    if (q.length < 3) {
+      setSuggestions([]);
+      return;
+    }
+    const t = setTimeout(async () => {
+      try {
+        setSuggestions(await searchPlaces(q));
+      } catch {
+        setSuggestions([]);
+      }
+    }, 350);
+    return () => clearTimeout(t);
+  }, [value.place]);
+
+  const set = (patch: Partial<BirthDetails>) => onChange({ ...value, ...patch });
+
+  const pick = (c: PlaceCandidate) => {
+    skipNext.current = true;
+    setChosen(true);
+    setSuggestions([]);
+    set({ place: c.display_name });
+  };
+
+  return (
+    <fieldset className="person-fields">
+      <legend>{title}</legend>
+      <label>
+        Name
+        <input value={value.name} onChange={(e) => set({ name: e.target.value })} required />
+      </label>
+      <div className="row">
+        <label>
+          Date of birth
+          <input type="date" value={value.dob} onChange={(e) => set({ dob: e.target.value })} required />
+        </label>
+        <label>
+          Time of birth
+          <input type="time" value={value.tob} onChange={(e) => set({ tob: e.target.value })} required />
+        </label>
+      </div>
+      <label>
+        Place of birth
+        <div className="place-field">
+          <input
+            value={value.place}
+            onChange={(e) => {
+              setChosen(false);
+              set({ place: e.target.value });
+            }}
+            placeholder="Start typing a city, then pick a match"
+            autoComplete="off"
+            required
+          />
+          {suggestions.length > 0 && (
+            <ul className="place-suggest">
+              {suggestions.map((c, i) => (
+                <li key={`${c.display_name}-${i}`}>
+                  <button type="button" onClick={() => pick(c)}>
+                    {c.display_name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </label>
+      <p className="hint">
+        {chosen ? "✓ Standardized location selected." : "Pick a suggested location for exact coordinates."}
+      </p>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={value.birth_time_confident}
+          onChange={(e) => set({ birth_time_confident: e.target.checked })}
+        />
+        Birth time known to the minute
+      </label>
+    </fieldset>
+  );
+}
+
+const VALENCE_WORD: Record<Valence, string> = {
+  strong: "Strong",
+  good: "Good",
+  mixed: "Mixed",
+  friction: "Needs effort",
+};
+
+function SignalCard({ s }: { s: Signal }) {
+  return (
+    <div className="signal">
+      <div className="signal-head">
+        <span className="signal-label">{s.label}</span>
+        <span className={`badge badge-${s.valence}`}>{VALENCE_WORD[s.valence]}</span>
+      </div>
+      <p>{s.meaning}</p>
+      {s.note && <p className="hint">{s.note}</p>}
+    </div>
+  );
+}
+
+function overlayText(o: OverlaySignal, nameA: string, nameB: string): string {
+  const owner = o.from === "a" ? nameA : nameB; // whose planet
+  const host = o.to === "a" ? nameA : nameB; // in whose chart
+  const ord = o.house === 11 ? "11th" : o.house === 3 ? "3rd" : `${o.house}th`;
+  return `${owner}'s ${o.planet} sits in ${host}'s ${ord} house — ${o.theme}.`;
+}
+
+export default function Friendship() {
+  const [you, setYou] = useState<BirthDetails>({ ...EMPTY });
+  const [friend, setFriend] = useState<BirthDetails>({ ...EMPTY });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<FriendCompatResponse | null>(null);
+
+  const ready =
+    you.name && you.dob && you.tob && you.place && friend.name && friend.dob && friend.tob && friend.place;
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!ready) return;
+    setLoading(true);
+    setError(null);
+    try {
+      setResult(await friendshipCheck({ you, friend }));
+    } catch (err) {
+      setError(msg(err));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const nameA = result?.people?.a?.name || "You";
+  const nameB = result?.people?.b?.name || "Your friend";
+
+  return (
+    <section className="friendship">
+      <form className="card" onSubmit={submit}>
+        <h2>Friendship compatibility</h2>
+        <p className="sub">
+          A platonic reading from both charts — mental rapport, temperament and the ways you land in
+          each other's world. It is deliberately different from a romantic match, and shows no score.
+        </p>
+        <div className="two-people">
+          <PersonFields title="You" value={you} onChange={setYou} />
+          <PersonFields title="Your friend" value={friend} onChange={setFriend} />
+        </div>
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit" disabled={loading || !ready}>
+          {loading ? "Reading the charts…" : "See our friendship"}
+        </button>
+      </form>
+
+      {result && (
+        <div className="card friend-result">
+          <p className="friend-headline">{result.headline}</p>
+          <p className="friend-oneline">{result.one_line}</p>
+
+          <h3>What's driving it</h3>
+          <div className="signals">
+            {result.core_signals.map((s) => (
+              <SignalCard key={s.koota} s={s} />
+            ))}
+          </div>
+
+          {result.secondary_signals.length > 0 && (
+            <>
+              <h3>Also worth noting</h3>
+              <div className="signals">
+                {result.secondary_signals.map((s) => (
+                  <SignalCard key={s.koota} s={s} />
+                ))}
+              </div>
+            </>
+          )}
+
+          {result.overlay_signals.length > 0 && (
+            <>
+              <h3>How you land in each other's world</h3>
+              <ul className="overlays">
+                {result.overlay_signals.map((o, i) => (
+                  <li key={i}>✦ {overlayText(o, nameA, nameB)}</li>
+                ))}
+              </ul>
+            </>
+          )}
+
+          {result.caveats.length > 0 && (
+            <div className="bubble cannot caveats">
+              {result.caveats.map((c, i) => (
+                <p key={i}>{c}</p>
+              ))}
+            </div>
+          )}
+
+          <p className="hint disclaimer">{result.disclaimer}</p>
+        </div>
+      )}
+    </section>
+  );
+}

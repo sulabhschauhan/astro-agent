@@ -3,7 +3,10 @@ import { ask, createChart, type BirthDetails, type HistoryTurn } from "./api";
 import BirthForm from "./components/BirthForm";
 import ChartPanel from "./components/ChartPanel";
 import Chat from "./components/Chat";
+import Friendship from "./components/Friendship";
 import type { ChatMessage } from "./components/Message";
+
+type Tab = "ask" | "friendship";
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong.");
 
@@ -21,6 +24,8 @@ export default function App() {
   const [askError, setAskError] = useState<string | null>(null);
   const nextId = useRef(1);
   const lastQ = useRef<string | null>(null);
+
+  const [tab, setTab] = useState<Tab>("ask");
 
   const submitBirth = async (b: BirthDetails) => {
     setChartLoading(true);
@@ -83,10 +88,34 @@ export default function App() {
         <h1>Astrologer</h1>
         <p className="sub">Vedic astrology answers grounded in your computed chart.</p>
       </header>
-      <BirthForm onSubmit={submitBirth} loading={chartLoading} error={chartError} initial={birth} />
-      {kundali && <ChartPanel kundali={kundali} />}
-      {birth && kundali && (
-        <Chat messages={messages} loading={asking} error={askError} onSend={send} onRetry={retry} />
+      <nav className="tabs" role="tablist">
+        <button
+          role="tab"
+          aria-selected={tab === "ask"}
+          className={tab === "ask" ? "tab active" : "tab"}
+          onClick={() => setTab("ask")}
+        >
+          Ask about your chart
+        </button>
+        <button
+          role="tab"
+          aria-selected={tab === "friendship"}
+          className={tab === "friendship" ? "tab active" : "tab"}
+          onClick={() => setTab("friendship")}
+        >
+          Friendship compatibility
+        </button>
+      </nav>
+      {tab === "ask" ? (
+        <>
+          <BirthForm onSubmit={submitBirth} loading={chartLoading} error={chartError} initial={birth} />
+          {kundali && <ChartPanel kundali={kundali} />}
+          {birth && kundali && (
+            <Chat messages={messages} loading={asking} error={askError} onSend={send} onRetry={retry} />
+          )}
+        </>
+      ) : (
+        <Friendship />
       )}
     </main>
   );

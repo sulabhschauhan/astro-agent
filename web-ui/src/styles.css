@@ -35,6 +35,37 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline:3px s
 .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
 @media (max-width:480px) { .bubble { max-width:100%; } }
 
+/* Tabs (S175) */
+.tabs { display:flex; gap:8px; border-bottom:1px solid var(--line); }
+.tab { background:transparent; color:var(--muted); border:none; border-bottom:2px solid transparent; border-radius:0; padding:8px 4px; margin-bottom:-1px; font-weight:600; }
+.tab:hover { color:var(--ink); }
+.tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+
+/* Friendship feature (S175) */
+.friendship { display:flex; flex-direction:column; gap:16px; }
+.two-people { display:flex; gap:16px; flex-wrap:wrap; }
+.person-fields { flex:1; min-width:260px; border:1px solid var(--line); border-radius:8px; padding:12px; margin:0; }
+.person-fields legend { font-weight:600; padding:0 6px; }
+.friend-result h3 { font-size:.95rem; margin:18px 0 8px; }
+.friend-headline { font-size:1.15rem; font-weight:600; margin:0 0 4px; }
+.friend-oneline { color:var(--accent); font-weight:600; margin:0 0 4px; }
+.signals { display:flex; gap:12px; flex-wrap:wrap; }
+.signal { flex:1; min-width:220px; border:1px solid var(--line); border-radius:8px; padding:12px; }
+.signal p { margin:6px 0 0; font-size:.92rem; }
+.signal-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.signal-label { font-weight:600; }
+.badge { font-size:.72rem; font-weight:700; padding:2px 8px; border-radius:999px; white-space:nowrap; }
+.badge-strong { background:#e6f4ea; color:#1e7a3c; }
+.badge-good { background:#e7f0f8; color:#2f5d8a; }
+.badge-mixed { background:#fff7e6; color:#8a5a00; }
+.badge-friction { background:#fbe9e7; color:#a12626; }
+.overlays { margin:0; padding-left:4px; list-style:none; }
+.overlays li { margin:6px 0; font-size:.92rem; }
+.caveats { margin:16px 0 0; }
+.caveats p { margin:0 0 6px; }
+.caveats p:last-child { margin-bottom:0; }
+.disclaimer { margin-top:14px; font-size:.82rem; }
+
 /* Place-of-birth autocomplete dropdown (S174). Explicit dark text so it never
    inherits the global white button text -> white-on-white. */
 .place-field { position:relative; }

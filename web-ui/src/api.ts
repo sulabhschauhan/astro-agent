@@ -46,6 +46,50 @@ export interface PlaceCandidate {
   lon: number;
 }
 
+export interface FriendCompatRequest {
+  you: BirthDetails;
+  friend: BirthDetails;
+}
+
+export type Valence = "strong" | "good" | "mixed" | "friction";
+
+export interface Signal {
+  koota: string;
+  label: string;
+  tier: "core" | "secondary";
+  valence: Valence;
+  meaning: string;
+  note?: string;
+}
+
+export interface OverlaySignal {
+  from: "a" | "b";
+  to: "a" | "b";
+  planet: string;
+  house: number;
+  theme: string;
+}
+
+export interface Person {
+  name: string;
+  moon_sign: string;
+  nakshatra: string;
+  ascendant: string;
+  time_confident: boolean;
+}
+
+export interface FriendCompatResponse {
+  headline: string;
+  one_line: string;
+  core_signals: Signal[];
+  secondary_signals: Signal[];
+  overlay_signals: OverlaySignal[];
+  caveats: string[];
+  disclaimer: string;
+  people: { a?: Person; b?: Person };
+  run_id: string;
+}
+
 export class ApiError extends Error {
   status: number;
   constructor(message: string, status: number) {
@@ -85,3 +129,5 @@ export const sendFeedback = (r: FeedbackRequest) =>
   request<{ ok: boolean }>("/api/feedback", r);
 export const searchPlaces = (q: string) =>
   request<PlaceCandidate[]>(`/api/places?q=${encodeURIComponent(q)}`);
+export const friendshipCheck = (r: FriendCompatRequest) =>
+  request<FriendCompatResponse>("/api/friendship", r);
