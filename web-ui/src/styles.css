@@ -72,3 +72,21 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline:3px s
 .place-suggest li { margin:0; }
 .place-suggest button { display:block; width:100%; text-align:left; padding:9px 12px; background:#fff; color:var(--ink); border:none; border-radius:0; cursor:pointer; font:inherit; }
 .place-suggest button:hover, .place-suggest button:focus { background:#eef2f6; color:var(--ink); outline:none; }
+
+/* ---- Auth header + login modal + credits (S176) ---- */
+.app-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.auth-box { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+.credits { font-size:.85rem; color:var(--accent); font-weight:600; background:#e7f0f8; border-radius:999px; padding:4px 12px; white-space:nowrap; }
+.btn { font:inherit; border-radius:6px; padding:8px 16px; cursor:pointer; border:1px solid var(--accent); }
+.btn-primary { background:var(--accent); color:#fff; }
+.btn-ghost { background:#fff; color:var(--accent); }
+.btn-google { display:block; text-align:center; text-decoration:none; background:#fff; color:var(--ink); border:1px solid var(--line); margin:6px 0; padding:10px 16px; font-weight:600; }
+.btn-google:hover { background:#f2f5f8; }
+.btn-dev { display:block; width:100%; background:#fff; color:var(--muted); border:1px dashed var(--line); margin:6px 0; }
+
+.modal-backdrop { position:fixed; inset:0; background:rgba(16,24,32,.45); display:flex; align-items:center; justify-content:center; padding:16px; z-index:50; }
+.modal { position:relative; background:var(--card); border-radius:12px; padding:24px; max-width:380px; width:100%; box-shadow:0 12px 40px rgba(0,0,0,.25); }
+.modal h2 { margin:0 0 4px; }
+.modal-close { position:absolute; top:8px; right:10px; background:transparent; border:none; color:var(--muted); font-size:1.5rem; line-height:1; padding:4px 8px; cursor:pointer; }
+.modal .notice { background:var(--warnbg); border:1px solid #f0d49a; color:var(--warn); border-radius:8px; padding:10px 12px; }
+.modal .fine { color:var(--muted); font-size:.78rem; margin-top:12px; }

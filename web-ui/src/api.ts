@@ -26,12 +26,31 @@ export interface AskRequest {
   history: HistoryTurn[];
 }
 
+export interface Balance {
+  granted_credits: number;
+  used_credits: number;
+  remaining_credits: number;
+  real_cost_usd_used: number;
+  free_cap_usd: number;
+  usd_per_credit: number;
+}
+
 export interface AskResponse {
   answer: string;
   run_id: string;
   chart_id: string;
   refused: boolean;
   declined: string;
+  cost_usd?: number | null;
+  balance?: Balance | null;
+}
+
+export interface MeResponse {
+  authenticated: boolean;
+  user_id: string | null;
+  google_enabled: boolean;
+  dev_login_enabled: boolean;
+  balance: Balance | null;
 }
 
 export interface FeedbackRequest {
@@ -104,6 +123,7 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
       method: body === undefined ? "GET" : "POST",
       headers: body === undefined ? undefined : { "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
+      credentials: "include", // send/receive the session cookie (S176 auth)
     });
   } catch {
     throw new ApiError(`Could not reach the server at ${API_BASE}. Is it running?`, 0);
@@ -130,3 +150,14 @@ export const searchPlaces = (q: string) =>
   request<PlaceCandidate[]>(`/api/places?q=${encodeURIComponent(q)}`);
 export const friendshipCheck = (r: FriendCompatRequest) =>
   request<FriendCompatResponse>("/api/friendship", r);
+
+// ---- auth (S176) ----
+export const getMe = () => request<MeResponse>("/api/me");
+export const devLogin = (subject = "dev-user") =>
+  request<{ authenticated: boolean; user_id: string; balance: Balance }>(
+    "/api/auth/dev",
+    { subject },
+  );
+export const logout = () => request<{ authenticated: boolean }>("/api/auth/logout", {});
+// Google login is a full-page redirect (OAuth), not a fetch.
+export const googleLoginUrl = () => `${API_BASE}/api/auth/login`;

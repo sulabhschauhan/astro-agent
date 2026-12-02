@@ -149,7 +149,13 @@ function overlayText(o: OverlaySignal, nameA: string, nameB: string): string {
   return `${owner}'s ${o.planet} sits in ${host}'s ${ord} house — ${o.theme}.`;
 }
 
-export default function Friendship() {
+export default function Friendship({
+  authed,
+  onNeedLogin,
+}: {
+  authed: boolean;
+  onNeedLogin: () => void;
+}) {
   const [you, setYou] = useState<BirthDetails>({ ...EMPTY });
   const [friend, setFriend] = useState<BirthDetails>({ ...EMPTY });
   const [loading, setLoading] = useState(false);
@@ -162,6 +168,10 @@ export default function Friendship() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!ready) return;
+    if (!authed) {
+      onNeedLogin(); // login-gated (S176); friendship itself is free
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
