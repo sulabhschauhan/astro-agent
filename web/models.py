@@ -67,6 +67,5 @@ class FriendCompatResponse(BaseModel):
     secondary_signals: list[Any] = Field(default_factory=list)
     overlay_signals: list[Any] = Field(default_factory=list)
     caveats: list[str] = Field(default_factory=list)
-    disclaimer: str = ""
     people: dict[str, Any] = Field(default_factory=dict)
     run_id: str

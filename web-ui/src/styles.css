@@ -64,7 +64,6 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline:3px s
 .caveats { margin:16px 0 0; }
 .caveats p { margin:0 0 6px; }
 .caveats p:last-child { margin-bottom:0; }
-.disclaimer { margin-top:14px; font-size:.82rem; }
 
 /* Place-of-birth autocomplete dropdown (S174). Explicit dark text so it never
    inherits the global white button text -> white-on-white. */

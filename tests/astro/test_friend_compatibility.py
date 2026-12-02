@@ -145,11 +145,11 @@ def test_deterministic_for_fixed_inputs():
     assert build_friend_compatibility(a, b) == build_friend_compatibility(a, b)
 
 
-def test_render_has_headline_one_line_and_disclaimer():
+def test_render_has_headline_and_one_line():
     facts = build_friend_compatibility(_sulabh_chart(), _surbhi_chart())
     view = render_friend_compatibility(facts)
     assert view["headline"] and isinstance(view["headline"], str)
     assert view["one_line"] and isinstance(view["one_line"], str)
-    assert view["disclaimer"]
+    assert "disclaimer" not in view  # the reflective-not-fact line was removed
     for s in facts["core_signals"]:
         assert s["valence"] in ("strong", "good", "mixed", "friction")

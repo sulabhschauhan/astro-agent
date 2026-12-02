@@ -85,7 +85,6 @@ export interface FriendCompatResponse {
   secondary_signals: Signal[];
   overlay_signals: OverlaySignal[];
   caveats: string[];
-  disclaimer: string;
   people: { a?: Person; b?: Person };
   run_id: string;
 }

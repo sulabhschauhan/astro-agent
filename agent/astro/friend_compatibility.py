@@ -312,11 +312,6 @@ def build_friend_compatibility(
                 "needs a confident birth time for both people."
             ),
         },
-        "disclaimer": (
-            "A constructed friendship reading -- there is no classical 36-point "
-            "friendship match, so this is a reduced, platonic synastry computed "
-            "from your charts, offered for reflection rather than as fact."
-        ),
     }
 
 
@@ -386,6 +381,5 @@ def render_friend_compatibility(facts: dict) -> dict:
         "secondary_signals": secondary,
         "overlay_signals": overlays,
         "caveats": caveats,
-        "disclaimer": facts.get("disclaimer", ""),
         "people": facts.get("people", {}),
     }

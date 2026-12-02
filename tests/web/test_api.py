@@ -99,7 +99,6 @@ _FRIEND_VIEW = {
     "overlay_signals": [{"from": "a", "to": "b", "planet": "Moon", "house": 11,
                          "theme": "friends, gains and shared aspirations"}],
     "caveats": [],
-    "disclaimer": "A constructed friendship reading.",
     "people": {"a": {"name": "T"}, "b": {"name": "U"}},
 }
 

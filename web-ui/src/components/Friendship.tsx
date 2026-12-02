@@ -239,8 +239,6 @@ export default function Friendship() {
               ))}
             </div>
           )}
-
-          <p className="hint disclaimer">{result.disclaimer}</p>
         </div>
       )}
     </section>
