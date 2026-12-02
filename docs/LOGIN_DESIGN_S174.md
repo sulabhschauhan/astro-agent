@@ -1,6 +1,6 @@
 # LOGIN / ACCOUNTS / SQLITE T1 / RETENTION -- DESIGN PROPOSAL (S174)
 
-STATUS: RATIFIED S174 — Sulabh's 14 verdicts recorded in Section 8. **Phase A (SQLite telemetry sink) is BUILT + shipped** (wip/interpretive-pilot: trace_log `ASTRO_TRACE_BACKEND`, data/telemetry.sqlite, 8 tests). Accounts/auth (Phases C/D) are DEFERRED until a real multi-user deployment; stay anonymous with `user_id=None` meanwhile.
+STATUS: RATIFIED S174 — Sulabh's 14 verdicts in Section 8. **Phase A (SQLite telemetry sink) shipped S174.** **Phase C (accounts + auth) shipped S176** — Sulabh lifted the defer-lock; built as Google OIDC (Authlib) on FastAPI+React (NOT the Streamlit `st.login` this doc assumed) + a dev-login stub, PLUS an S176 credits layer (one-time 10-credit / $1-real free cap per user; abstract "credits" unit). The §8 *decisions* all held; only the mechanism changed. Details: SESSION_LOG S176 + the S176 Locked Decision in CLAUDE.md. STILL DEFERRED: Phase B (JSONL→SQLite backfill) and Phase D (retention sweeps), until real traffic; plus Sulabh's Google Cloud OAuth client to activate real login.
 DECISION THIS SERVES: Phase A ships now, unconditionally, independent of any auth decision — it alone fixes the Windows concurrent-append risk. Phases B-D wait behind an actual deployment target.
 TOKEN CEILING: n/a (docs-only).
 Layer ownership (Working Style #8): accounts = a NEW Data-layer store plus a UI gate in `frontend/app.py`; SQLite T1 = Data layer, behind the unchanged `trace_log` public API; retention = an ops script. Nothing touches Retrieval/Prompt/pipeline.

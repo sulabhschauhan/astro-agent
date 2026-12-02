@@ -2,7 +2,7 @@
 
 > ARCHIVES: Sessions 19-66 -> `SESSION_LOG_ARCHIVE_S19-S66.md` (split at S81); Sessions 67-104 -> `SESSION_LOG_ARCHIVE_S67-S104.md` (split at S105); Sessions 105-145 -> `SESSION_LOG_ARCHIVE_S105-S145.md` (split at S146, S151); Sessions 146-160 -> `SESSION_LOG_ARCHIVE_S146-S160.md` (split at S169). This live file holds head-matter + S161 onward.
 
-## S176 (2026-12-03) -- DOCKER CONTAINER BUILT + PROVEN LOCALLY END-TO-END (BIOS VT-x fix worked). Two production fixes landed; image slimmed 955MB->598MB. Committed + pushed on wip/interpretive-pilot (e81e767..1370ce5). Railway deploy is now Sulabh's step (DEPLOY.md).
+## S176 (2026-12-03) -- DOCKER CONTAINER BUILT + PROVEN LOCALLY END-TO-END (BIOS VT-x fix worked), THEN LOGIN + CREDITS SHIPPED (Google OIDC + dev-login stub + per-user free cap). Committed + pushed on wip/interpretive-pilot (e81e767..cd33360). Railway deploy is Sulabh's step; he also owes a Google Cloud OAuth client for real login.
 
 ### What happened
 - **BIOS blocker CLEARED:** `docker version` showed the Linux Engine running (Docker Desktop 4.101.0, 29.10.1); `docker info` clean (8 CPUs, 7.4GiB, no errors). The S175 Intel VT-x enable worked -- NOT re-diagnosed, per the handover.
@@ -14,11 +14,28 @@
 - **Rebuilt + re-ran /api/ask (with Sulabh's explicit permission for ONE paid call): HTTP 200** in ~17s. Coherent career reading correctly grounded in the computed chart (Sun+Mercury 10th, Mercury debilitated, Jupiter in gains, Mars exalted, Venus own sign), refused=False, declined=[], run_id minted, chart_id matched the earlier /api/chart. ~1-13c on gpt-6-luna.
 - Slimmed image re-verified (health/chart/friendship 200, httpx 0.27.2). DEPLOY.md updated (no longer says "not built locally"; Claude-in-Chrome localhost-only claim corrected).
 
-### Commit
-- `1370ce5` S176: make the Docker build production-ready (httpx pin + drop gcc/g++). Pipeline UNCHANGED -- web/ + requirements + Dockerfile only.
+### LOGIN + CREDITS (S176, Sulabh lifted the S172/S174 "defer auth" lock)
+Decisions ratified this session (4-question pass): **(1)** show an abstract **"10 free credits"** unit, NOT dollars (honest, brand-safe) -- internally 1 credit = $0.10 REAL cost, so the free grant caps real OpenAI spend at **$1.00/user**; the 1:10 is the retail ratio, kept out of the UI as a dollar claim. **(2)** ONE-TIME lifetime grant (no reset). **(3)** LOGIN REQUIRED TO ASK (only way to meter a per-user cap) -- but the landing stays the birth form with a top-right Login/Signup button; the gate fires at the **Calculate/Proceed** step, then the login window appears, then the reading proceeds. **(4)** a **dev-login stub** (OFF in prod via ASTRO_DEV_LOGIN) so the whole flow is testable before Google creds exist.
+- **Re-based off Streamlit:** LOGIN_DESIGN_S174 assumed `st.login`; we are on FastAPI+React now, so auth is a server-side Google OIDC code flow (Authlib) + a signed-cookie session carrying only `user_id`. All the S174 §8 *decisions* still hold (OIDC-Google, provider-held `sub`, NO email stored, separate accounts.sqlite, nullable surrogate).
+- **New backend:** `agent/astro/cost.py` (production USD-per-call from model_rates.json; lifted from the scripts/ validator; fails OPEN to None on unknown model -> un-priced = free, never mis-charged); `agent/astro/accounts.py` (separate `data/accounts.sqlite`: users / user_identifiers / credits / **credit_ledger = per-user usage log** / user_charts; one-time grant, idempotent lookup never re-grants, atomic charge, has_credits gate, chart-claim created-only); `web/auth.py` (OIDC + dev stub + session + `require_user`/`current_user`); `web/main.py` (SessionMiddleware, CORS credentials, `/api/me`, login-gates on chart/ask/friendship, 402 when out of credits); `web/service.answer` meters+charges after the pipeline (fail-open). Typical luna answer = **$0.0115 real -> ~0.1 credits**, so 10 credits ~= 100-200 questions.
+- **New frontend:** `/api/me` on load; top-right auth (Login/Signup vs "N credits · Log out"); gate-on-Calculate with pending-birth stash that resumes across the Google redirect (sessionStorage); `LoginGate.tsx` modal (Google + dev + honest "being set up"); Friendship tab gated too (free, but behind login); credits badge refreshes from each answer.
+- **Deploy plumbing:** ship model_rates.json into the image (.dockerignore exception + Dockerfile COPY); authlib+itsdangerous pinned; accounts.sqlite gitignored; new prod env vars documented in the Dockerfile (ASTRO_SESSION_SECRET, ASTRO_SESSION_HTTPS_ONLY=1, GOOGLE_CLIENT_ID/SECRET, OAUTH_REDIRECT_BASE).
+- **Tests:** 30 offline pass (accounts economics+cap, cost rate-card+tiers, web gating 401/402, dev-login, /api/me, charge-after-answer). Live cookie flow verified over real HTTP.
 
-### NEXT SESSION -- Railway deploy (Sulabh's action, then verify)
-The container is fully proven locally; nothing left to build. **Railway is now Sulabh's step** (his account, outward-facing -- DEPLOY.md "Your steps"): New project -> Deploy from GitHub repo -> pick astro-agent + branch `wip/interpretive-pilot` -> Railway auto-detects the Dockerfile -> set `OPENAI_API_KEY` in Variables -> deploy -> get the public URL. Then next session: open the URL, confirm the birth form loads, run one /api/ask on the live URL, and do the visual walkthrough (Claude-in-Chrome needs the one-time in-extension site grant, or use headless Playwright + system Chrome). Optional: Railway Volume at `/app/data` to persist SQLite telemetry across redeploys. Watch spend (Free $1/mo credit covers a light pilot; Hobby $5/mo under traffic). Still owed (non-blocking): a container-visual of the Friendship tab; a fuller requirements-web.txt reconcile against a Linux `pip freeze`.
+### Verification (Docker)
+Built 3 images this session: 955MB (first) -> **598MB** (dropped gcc/g++, all wheels) -> **623MB** (authlib added). Container smoke-tested each time; the final auth/credits image passes: /health, /api/me (anon), /api/ask anon->401, dev-login->10 credits, /api/chart 200, /api/friendship 200, UI auth code bundled, model_rates.json shipped, cost pricing loads in-container. A real paid /api/ask returned 200 (coherent chart-grounded career reading) on the pre-auth image.
+
+### Commits
+- `1370ce5` Docker production-ready (httpx pin + drop gcc/g++).
+- `bb6d790` S176 docs (SESSION_LOG/CLAUDE.md/DEPLOY.md for the Docker work).
+- `b4fd99f` login + credits BACKEND (auth, accounts, cost, web wiring, 30 tests).
+- `cd33360` login + credits REACT UI.
+
+### NEXT SESSION -- Railway deploy (Sulabh's action) + Google OAuth setup
+The container is fully proven locally incl. login/credits; nothing left to build. **Sulabh owes two things, both his account / outward-facing:**
+1. **Google Cloud OAuth client** (for real login): create an OAuth 2.0 Client ID (Web) in Google Cloud Console; authorized redirect URI = `<deployed-url>/api/auth/callback` (and `http://localhost:8000/api/auth/callback` for local). Put `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `OAUTH_REDIRECT_BASE` in Railway Variables. Until then the login modal shows an honest "being set up" (dev-login is prod-OFF).
+2. **Railway deploy** (DEPLOY.md "Your steps"): New project -> Deploy from GitHub repo -> astro-agent, branch `wip/interpretive-pilot` -> set Variables: `OPENAI_API_KEY`, `ASTRO_SESSION_SECRET` (long random), `ASTRO_SESSION_HTTPS_ONLY=1`, plus the three Google vars -> deploy. Optional Railway Volume at `/app/data` so accounts.sqlite + telemetry survive redeploys (WITHOUT it, every redeploy wipes accounts + credit balances -- fine for a throwaway pilot, NOT once real users have credits).
+Then verify on the live URL: birth form loads, Calculate -> Google login -> chart, one /api/ask (credits decrement), visual walkthrough. Still owed (non-blocking): container-visual of the UI; a fuller requirements-web.txt reconcile vs a Linux `pip freeze`; the 104MB in git history from dda94f8 (optional `git filter-repo`).
 
 ## S175 (2026-12-03) -- FRIENDSHIP COMPATIBILITY FEATURE SHIPPED END-TO-END (calc + API + React UI), as a reduced platonic synastry with NO composite number. Research + full agent-roster pass + decision preceded the build. All committed + pushed on wip/interpretive-pilot (271248e..9150ed8). Docker/Railway deploy still pending (BIOS virtualization blocker, below).
 
