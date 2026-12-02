@@ -2,6 +2,24 @@
 
 > ARCHIVES: Sessions 19-66 -> `SESSION_LOG_ARCHIVE_S19-S66.md` (split at S81); Sessions 67-104 -> `SESSION_LOG_ARCHIVE_S67-S104.md` (split at S105); Sessions 105-145 -> `SESSION_LOG_ARCHIVE_S105-S145.md` (split at S146, S151); Sessions 146-160 -> `SESSION_LOG_ARCHIVE_S146-S160.md` (split at S169). This live file holds head-matter + S161 onward.
 
+## S176 (2026-12-03) -- DOCKER CONTAINER BUILT + PROVEN LOCALLY END-TO-END (BIOS VT-x fix worked). Two production fixes landed; image slimmed 955MB->598MB. Committed + pushed on wip/interpretive-pilot (e81e767..1370ce5). Railway deploy is now Sulabh's step (DEPLOY.md).
+
+### What happened
+- **BIOS blocker CLEARED:** `docker version` showed the Linux Engine running (Docker Desktop 4.101.0, 29.10.1); `docker info` clean (8 CPUs, 7.4GiB, no errors). The S175 Intel VT-x enable worked -- NOT re-diagnosed, per the handover.
+- **First real build:** `docker build -t astro-web .` succeeded (exit 0). First image 955MB.
+- **Ran + smoke-tested the CONTAINER** (`docker run -d --env-file .env -p 8000:8000`): /health 200, /api/places?q=London 200 (3 geocoded candidates -- geopy+network OK in container), /api/chart 200 (full real Mumbai chart, bundled .se1 ephemeris found & working), /api/friendship 200 (deterministic, NO score field, Yoni/Nadi absent -- S175 feature proven through the full stack), GET / 200 (React index served). All logs clean.
+- **/api/ask FAILED first (HTTP 500):** `Client.__init__() got an unexpected keyword argument 'proxies'`. Root cause: the lean requirements-web.txt let pip float **httpx to 0.29.0**, which dropped the `proxies=` arg that **openai 1.52.0** still passes to httpx.Client. Local/full-manifest env uses httpx 0.27.2. (The failure was at client construction, BEFORE any OpenAI call -- no spend on the failed attempt.)
+- **FIX 1 (requirements-web.txt):** pinned `httpx==0.27.2` + `httpcore==1.0.6` to the working versions.
+- **FIX 2 (Dockerfile):** dropped the gcc/g++ apt layer -- the build log proved every pinned dep (pyswisseph, numpy, tiktoken, timezonefinder ...) ships a manylinux wheel, so no build toolchain is needed. **Image 955MB -> 598MB.**
+- **Rebuilt + re-ran /api/ask (with Sulabh's explicit permission for ONE paid call): HTTP 200** in ~17s. Coherent career reading correctly grounded in the computed chart (Sun+Mercury 10th, Mercury debilitated, Jupiter in gains, Mars exalted, Venus own sign), refused=False, declined=[], run_id minted, chart_id matched the earlier /api/chart. ~1-13c on gpt-6-luna.
+- Slimmed image re-verified (health/chart/friendship 200, httpx 0.27.2). DEPLOY.md updated (no longer says "not built locally"; Claude-in-Chrome localhost-only claim corrected).
+
+### Commit
+- `1370ce5` S176: make the Docker build production-ready (httpx pin + drop gcc/g++). Pipeline UNCHANGED -- web/ + requirements + Dockerfile only.
+
+### NEXT SESSION -- Railway deploy (Sulabh's action, then verify)
+The container is fully proven locally; nothing left to build. **Railway is now Sulabh's step** (his account, outward-facing -- DEPLOY.md "Your steps"): New project -> Deploy from GitHub repo -> pick astro-agent + branch `wip/interpretive-pilot` -> Railway auto-detects the Dockerfile -> set `OPENAI_API_KEY` in Variables -> deploy -> get the public URL. Then next session: open the URL, confirm the birth form loads, run one /api/ask on the live URL, and do the visual walkthrough (Claude-in-Chrome needs the one-time in-extension site grant, or use headless Playwright + system Chrome). Optional: Railway Volume at `/app/data` to persist SQLite telemetry across redeploys. Watch spend (Free $1/mo credit covers a light pilot; Hobby $5/mo under traffic). Still owed (non-blocking): a container-visual of the Friendship tab; a fuller requirements-web.txt reconcile against a Linux `pip freeze`.
+
 ## S175 (2026-12-03) -- FRIENDSHIP COMPATIBILITY FEATURE SHIPPED END-TO-END (calc + API + React UI), as a reduced platonic synastry with NO composite number. Research + full agent-roster pass + decision preceded the build. All committed + pushed on wip/interpretive-pilot (271248e..9150ed8). Docker/Railway deploy still pending (BIOS virtualization blocker, below).
 
 ### What shipped (commits in order)

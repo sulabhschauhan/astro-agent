@@ -3,9 +3,12 @@
 One Docker image serves both the FastAPI API and the built React UI. SQLite only
 (no Postgres yet); Google login deferred. Target host: **Railway**.
 
-> Not built locally (no Docker on the dev box). The first real build runs on
-> Railway — expect to iterate once on the build logs if a dependency or path
-> needs a nudge. That is normal.
+> Built + proven locally on S176 (2026-12-03): `docker build` succeeds and the
+> container serves /health, /api/places, /api/chart, /api/friendship, the React
+> UI, and a real paid /api/ask end-to-end. Image is 598 MB. Two fixes landed
+> that first build (commit 1370ce5): httpx pinned to 0.27.2 (openai 1.52.0 vs
+> httpx 0.29 `proxies` break) and the gcc/g++ apt layer dropped (all wheels).
+> Railway should build the same Dockerfile cleanly.
 
 ## What's in the repo for this
 - `Dockerfile` — 2 stages: Node builds `web-ui/` → `dist/`; a lean Python image
@@ -32,8 +35,9 @@ One Docker image serves both the FastAPI API and the built React UI. SQLite only
    that's fine. To persist them, add a Railway **Volume** mounted at `/app/data`.
 
 ## After it's live
-- The Claude-in-Chrome visual walkthrough will work on the real URL (it only
-  blocks `localhost`).
+- The Claude-in-Chrome visual walkthrough needs a one-time in-extension
+  site-permission grant (S174 found it blocks ALL sites, not just `localhost`).
+  Headless Playwright + system Chrome is the working fallback for screenshots.
 - First-request cold start is a few seconds (scale-to-zero on the free tier).
 - Watch spend: each question is ~1–13¢ on gpt-6-luna. Free tier's $1/mo credit
   covers a light pilot; move to Hobby ($5/mo) under sustained traffic.
