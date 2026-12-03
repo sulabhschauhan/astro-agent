@@ -20,6 +20,22 @@ const EMPTY: BirthDetails = {
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong.");
 
+// Both friendship forms are stashed across a Google login redirect so they are
+// restored (and the tab is re-selected) on return -- mirrors the Ask form's
+// PENDING_KEY (S176/S177).
+export const FRIEND_PENDING_KEY = "astro_pending_friendship";
+
+type FriendStash = { you: BirthDetails; friend: BirthDetails };
+
+function readFriendStash(): FriendStash | null {
+  try {
+    const raw = sessionStorage.getItem(FRIEND_PENDING_KEY);
+    return raw ? (JSON.parse(raw) as FriendStash) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** One person's birth fields, controlled by the parent. Includes the same
  * backend-backed place autocomplete the main form uses. */
 function PersonFields({
@@ -158,13 +174,19 @@ export default function Friendship({
   onNeedLogin: () => void;
   selfBirth: BirthDetails | null;
 }) {
-  const [you, setYou] = useState<BirthDetails>(selfBirth ? { ...selfBirth } : { ...EMPTY });
-  const [friend, setFriend] = useState<BirthDetails>({ ...EMPTY });
+  // Restore both forms from a pre-login stash (FRIEND_PENDING_KEY) so they
+  // survive the Google redirect; otherwise seed "You" from the saved profile.
+  const [you, setYou] = useState<BirthDetails>(
+    () => readFriendStash()?.you ?? (selfBirth ? { ...selfBirth } : { ...EMPTY }),
+  );
+  const [friend, setFriend] = useState<BirthDetails>(() => readFriendStash()?.friend ?? { ...EMPTY });
 
   // Pre-fill "You" with the user's own saved details once they arrive (after the
   // /api/me fetch or a login), but only while the user hasn't typed their own --
-  // never clobber in-progress edits (S176). "Friend" always starts blank.
-  const youTouched = useRef(false);
+  // never clobber in-progress edits (S176). "Friend" always starts blank. If a
+  // stash was restored, treat "You" as already touched so the profile can't
+  // clobber the restored values.
+  const youTouched = useRef(readFriendStash() !== null);
   useEffect(() => {
     if (selfBirth && !youTouched.current && !you.name && !you.dob && !you.place) {
       setYou({ ...selfBirth });
@@ -177,13 +199,7 @@ export default function Friendship({
   const ready =
     you.name && you.dob && you.tob && you.place && friend.name && friend.dob && friend.tob && friend.place;
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!ready) return;
-    if (!authed) {
-      onNeedLogin(); // login-gated (S176); friendship itself is free
-      return;
-    }
+  const runCheck = async () => {
     setLoading(true);
     setError(null);
     try {
@@ -194,6 +210,29 @@ export default function Friendship({
       setLoading(false);
     }
   };
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!ready) return;
+    if (!authed) {
+      // Stash both forms so they survive the Google login redirect, then gate.
+      sessionStorage.setItem(FRIEND_PENDING_KEY, JSON.stringify({ you, friend }));
+      onNeedLogin(); // login-gated (S176); friendship itself is free
+      return;
+    }
+    await runCheck();
+  };
+
+  // After returning from a login redirect mid-friendship, auto-resume once we are
+  // authenticated (friendship is a free deterministic call -- no credits spent).
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (resumed.current || !authed) return;
+    if (!readFriendStash()) return;
+    resumed.current = true;
+    sessionStorage.removeItem(FRIEND_PENDING_KEY);
+    void runCheck();
+  }, [authed]);
 
   const nameA = result?.people?.a?.name || "You";
   const nameB = result?.people?.b?.name || "Your friend";

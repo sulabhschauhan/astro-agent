@@ -11,7 +11,7 @@ import {
 import BirthForm from "./components/BirthForm";
 import ChartPanel from "./components/ChartPanel";
 import Chat from "./components/Chat";
-import Friendship from "./components/Friendship";
+import Friendship, { FRIEND_PENDING_KEY } from "./components/Friendship";
 import LoginGate from "./components/LoginGate";
 import type { ChatMessage } from "./components/Message";
 
@@ -65,6 +65,9 @@ export default function App() {
   // On load: who are we? And if we just came back from a Google login with a
   // pending birth, resume it.
   useEffect(() => {
+    // Came back from a login redirect mid-friendship? Land on that tab so the
+    // restored forms (and their auto-resume) are visible.
+    if (sessionStorage.getItem(FRIEND_PENDING_KEY)) setTab("friendship");
     void (async () => {
       let m: MeResponse | null = null;
       try {
