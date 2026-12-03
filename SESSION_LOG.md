@@ -2,6 +2,33 @@
 
 > ARCHIVES: Sessions 19-66 -> `SESSION_LOG_ARCHIVE_S19-S66.md` (split at S81); Sessions 67-104 -> `SESSION_LOG_ARCHIVE_S67-S104.md` (split at S105); Sessions 105-145 -> `SESSION_LOG_ARCHIVE_S105-S145.md` (split at S146, S151); Sessions 146-160 -> `SESSION_LOG_ARCHIVE_S146-S160.md` (split at S169). This live file holds head-matter + S161 onward.
 
+## S178 (2026-12-03) -- UI/UX + FEATURE BUILD ARC: competitive-analysis-driven redesign. Design-token system + dark theme, FREE pre-login NATURE REVEAL (gate moved to Q&A-only, Friendship un-gated + auto-fill), TODAY tab (daily card + days-ahead + events), editorial one-page layout, single PALETTE-REFERENCE (twilight). PUSHED LIVE on wip/interpretive-pilot (f0fede3..4b97310, 11 commits). Plan: docs/UI_UX_BUILD_PLAN_S178.md. NEXT = finalize webpage design/layout + palette exploration.
+
+### Context / method
+From Sulabh's S177 steer (UI/UX + feature planning) + two competitive-analysis files (deep teardown PDF: Astrotalk/Nebula/Co-Star/The Pattern/QI KIND + 11-item roadmap; docx: UI direction + 8-prompt queue). Did fresh research (iOS web push 2026 -> PWA floor/native ceiling; value-first onboarding; build-our-own kundli SVG) + a full 8-agent roster pass, then restructured both inputs into ONE 5-phase plan (docs/UI_UX_BUILD_PLAN_S178.md). Sulabh ratified 4 gates via AskUserQuestion.
+
+### Decisions ratified (Sulabh)
+- **GATE #1 Receipts / S141 -> KEEP CITATIONS INTERNAL** (Phase 2 OFF; pipeline untouched). The tappable-citation moat is deliberately left unplayed for now; flagged for revisit.
+- **GATE #2 Priority -> retention levers** (free reveal, Today, People share) over polish breadth.
+- **GATE #3 Visual -> dark-first** (started manuscript indigo+saffron; SWAPPED S178.4 to twilight purple). **NOT finalized -- palette exploration is next session.**
+- **GATE #4 Gate boundary -> free reveal + Friendship FREE; gate ONLY /api/ask.**
+- **MONETIZATION: build everything FREE for the pilot**; free/paid is a label to flip later (objective = CUG testing). Eventual: free = daily nudge; paid = decision-timing + events. Honest signal-reality (recorded in plan): dasha + Sade Sati are the HEAVY signals; the daily Moon read is real but LOW-amplitude weather; NEVER predict events (exact astronomy + attributed classical association only).
+- **3.3 People/Maitri share card + invite loop -> DEFERRED to backlog, gated on AFTER closed-user-group (CUG) testing.**
+- Richer LLM "nature" voice -> backlog.
+
+### What shipped (11 commits, pushed f0fede3..4b97310) -- pipeline UNCHANGED throughout
+- **Design-token layer + 4 fonts** (Fraunces/Inter/IBM Plex Mono/Noto Serif Devanagari) + full component restyle to tokens (dark theme).
+- **FREE pre-login reveal** (`agent/astro/nature_teaser.py`, no LLM): composed ONLY from computed facts (Moon nakshatra+lord+pada, Moon sign, Lagna-lord placement, per-graha placements) + the sourced GANA table -- never fabricated (Validation-Source). S178.2 -> 7 AstroSage-style titled SECTIONS anchored to real placements, personalised with first name. S178.3 -> editorial one-page layout (warm "What the stars say about you" hero, jargon DEMOTED to a caption, sections in one panel with hairlines, chart details in a collapsible). `POST /api/teaser` (un-authed, rate-limited). Gate moved to `/api/ask` ONLY; `/api/friendship` UN-GATED; Friendship "You" auto-fills from the main-page birth.
+- **TODAY tab** (`agent/astro/today_facts.py`, no LLM): deterministic daily "weather for your chart" -- ONE gochara snapshot/day -> Moon house-from-lagna (plain life-area) + Chandrashtama + Tara (sourced) + Sade Sati. Daily card (plain takeaway + gentle do/ease, jargon only in optional "why") + days-ahead strip + events (dasha change / Sade Sati / low days). `POST /api/today` (un-authed, client sends LOCAL date). Editorial layout (S178.3). Disclaimer reworded ("changes each day" -- fixed the "never changes" confusion Sulabh caught).
+- **S178.4 PALETTE REFERENCE**: `:root` reworked so ALL colour (incl. alpha washes, via rgb-triplets + named `--accent-wash`/`--hero-wash`/`--scrim` tokens) derives from 4 source colours -> re-theming = edit 4 lines. Applied twilight (Pictures/Screenshots/Color Pallette.jpeg: Mountain #020104 / Sky #572663 / Cloud #B15B60 / Star #AB7EB6). Non-brand colour layers (valence chips, Google white button) intentionally left out of the palette.
+- Tests: 41 web/unit pass (nature teaser sections anchored+personalised, today engine determinism/weather-not-forecast/graceful, un-gated access). tsc+vite clean every step. New: tests/test_nature_teaser.py, tests/test_today_facts.py; web tests extended.
+
+### Pilot / deploy
+Pushed -> Railway auto-deploys live at **https://astrouniverse.up.railway.app**. The new free-reveal flow + Today + twilight theme go live. **STILL OWED** (the S177 deferred live-testing batch): confirm credits+profile survive a redeploy (the /app/appdata volume), full login->chart->ask->credits->re-login->auto-populate flow. CUG testing in Sulabh's circle is the purpose.
+
+### NEXT SESSION -- START HERE
+**FIRST: webpage DESIGN + LAYOUT polish + PALETTE EXPLORATION** -- the visual direction is NOT locked (twilight is one candidate). Trying several palettes to finalize is now trivial: edit the 4 `--c-*` source colours in the PALETTE REFERENCE block at the top of `web-ui/src/styles.css`. Then more UI/UX layout work. **Visual-check tooling was BLOCKED this session** (no Playwright installed; Claude-in-Chrome in-extension site grant blocks all sites) -> Sulabh was the eyes; worth getting a screenshot path working (install Playwright chromium, or headless system Chrome). Deferred/backlog (do NOT start without the gate): People/Maitri share (after CUG), richer LLM reveal voice, chart SVG rebuild (Phase 0.3), PWA/push (Phase 4), premium depth modules (Phase 5). Plan = docs/UI_UX_BUILD_PLAN_S178.md; living backlog = docs/PILOT_BACKLOG.md; durable direction = memory project_s178_uiux_direction.
+
 ## S177 (2026-12-03) -- POST-DEPLOY HARDENING ON THE LIVE PILOT: friendship-redirect fix, Google consent PUBLISHED, palm ChromaDB->deterministic migration (offline-complete), Railway persistence VOLUME live, PRIVACY + ToS pages shipped. All on wip/interpretive-pilot (ebc98cc..d3800c3). NEXT SESSION = UI/UX + feature planning (handover below). Living backlog: docs/PILOT_BACKLOG.md.
 
 ### What shipped (commits in order)
