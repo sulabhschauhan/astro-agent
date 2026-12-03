@@ -17,9 +17,12 @@ active deploy push and the loose ends we hit along the way.
   broken-local-chromadb pain). We do NOT chase a chromadb env to run the revert tests — it's on its way out.
 
 ## Open
-- [ ] **Privacy Policy + Terms of Service pages** — real pages served from the app. Google's OAuth
-  branding currently points privacy/ToS links at the app root as a placeholder; basic `openid email`
-  scopes aren't verified so publishing worked, but real pages are needed before sharing the URL widely.
+- [ ] **Privacy / ToS — finish the TODOs** — the pages are SHIPPED (`82147e5`): served at `/privacy`
+  and `/terms`, footer-linked, content verified against code. REMAINING (Sulabh): (1) fill 3 placeholders
+  in the HTML — support email, contact, `[JURISDICTION — TODO]`; (2) in the Google consent screen set the
+  privacy + ToS links to `https://astrouniverse.up.railway.app/privacy` and `/terms`; (3) optional: a
+  lawyer/you skim the liability/age/no-warranty boilerplate. (The pages honestly disclose the fact_cache
+  birth-PII file + Nominatim geocoding — change those practices instead if you'd rather not disclose them.)
 - [ ] **Live testing batch (deferred — do it all in ONE session, spend LLM credits once):**
   (a) **Railway persistence** — the volume at `/app/appdata` + `ASTRO_ACCOUNTS_DB` /
   `ASTRO_TRACE_SQLITE_PATH` are SET UP; confirm credits + birth profile survive a redeploy.
