@@ -183,7 +183,10 @@ only in an optional "why"; (b) **days-ahead strip** — good/steady/gentle/low p
 view); (c) **events** — dasha change, active Sade Sati, upcoming low days. Un-authed `POST /api/today`
 (rate-limited; client sends LOCAL date). Today tab in the UI (`Today.tsx`). Tone QI-KIND; low-day note is
 caring, never fear or upsell. 41 web/unit tests pass; real end-to-end 200 anonymous. `tsc`+`vite` clean.
-Build order: `3.1 ✅ → 3.3 People/Maitri share + invite loop (next)`.
+Build order: `3.1 ✅`. **3.3 People/Maitri share + invite loop → DEFERRED to PILOT_BACKLOG,
+gated on the closed-user-group (CUG) testing round** (Sulabh, S178: test what's built first).
+**This arc is now feature-complete for CUG testing** — dark manuscript theme + free sectioned
+reveal + Today tab + free Friendship. Next action = push live (CUG needs the deployed URL).
 
 ### Phase 1.1 — SHIPPED (S178)
 Free pre-login reveal built end-to-end. `agent/astro/nature_teaser.py` (deterministic, no LLM;

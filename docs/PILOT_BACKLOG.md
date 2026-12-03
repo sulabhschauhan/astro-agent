@@ -36,6 +36,11 @@ active deploy push and the loose ends we hit along the way.
   `requirements-web.txt` reconcile vs a Linux `pip freeze`.
 
 ## Deferred (until real traffic / later)
+- [ ] **People / Maitri share card + invite loop (S178 Phase 3.3).** Turn the existing Friendship
+  tab into a shareable IG-story / WhatsApp-status card (both nakshatra glyphs, number-free) + a
+  two-sided invite loop ("invite 2 friends → unlock X"). The main viral/graph feature. **GATED:
+  build only AFTER the closed-user-group (CUG) testing round** — Sulabh's call (S178): test what's
+  built with his circle first, then build the viral layer.
 - [ ] **Richer "nature" voice for the free reveal (S178 Phase 1.1 follow-up).** The reveal currently
   uses a DETERMINISTIC, modest, tendency-framed voice (composed from computed facts + the sourced
   gana table — free + abuse-safe). A warmer, "creepily accurate" second-person voice (The Pattern
