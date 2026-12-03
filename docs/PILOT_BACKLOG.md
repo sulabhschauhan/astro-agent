@@ -6,24 +6,26 @@ The deep/long-term roadmap lives in **CLAUDE.md → Carry-Forward / Open Items**
 active deploy push and the loose ends we hit along the way.
 
 ## In progress
-- [ ] **Railway Volume at `/app/data`** — persist `accounts.sqlite` (credit balances + saved birth
-  profiles) and `telemetry.sqlite` across redeploys/restarts. **LOAD-BEARING: must exist before the URL
-  is shared with anyone real** (without it, every redeploy wipes all user data).
-- [ ] **Palm: ChromaDB → deterministic tagged selection** — OFFLINE-COMPLETE + committed (`7d16410`).
-  Default retrieval now reads `data/cheiro_feature_tags.json` (page-scoped, no embeddings, byte-for-byte
-  reproducible); ChromaDB kept as `ASTRO_PALM_DETERMINISTIC=0` revert; `palm_reading` now imports WITHOUT
-  chromadb. New test 20/20; index rebuilds identical. REMAINING: ONE live run to confirm reading quality
-  on the deterministic payload (offline can't exercise the LLM). THEN fully retire ChromaDB — delete the
-  revert path, delete the 3 legacy chromadb-dependent palm tests, and drop `chromadb` from deps entirely
-  (also ends the broken-local-chromadb pain). We do NOT chase a chromadb env to run the revert tests —
-  that path is on its way out.
+- [ ] **Palm: ChromaDB → deterministic tagged selection** — OFFLINE WORK COMPLETE + committed
+  (`7d16410`). Default retrieval reads `data/cheiro_feature_tags.json` (page-scoped, no embeddings,
+  byte-for-byte reproducible); ChromaDB kept as `ASTRO_PALM_DETERMINISTIC=0` revert; `palm_reading`
+  imports WITHOUT chromadb. Validated non-LLM: index rebuilds identical, shape parity, and **every
+  non-null feature keeps ≥1 support-gate-passing chunk** (15/16; markings = honest 0) → readings won't
+  come up empty. Tests 21/21. REMAINING is ONLY LLM-gated: ONE live run to confirm reading quality on
+  the deterministic payload (in the deferred live batch). THEN fully retire ChromaDB — delete the revert
+  path, the 3 legacy chromadb-dependent palm tests, and drop `chromadb` from deps (also ends the
+  broken-local-chromadb pain). We do NOT chase a chromadb env to run the revert tests — it's on its way out.
 
 ## Open
 - [ ] **Privacy Policy + Terms of Service pages** — real pages served from the app. Google's OAuth
   branding currently points privacy/ToS links at the app root as a placeholder; basic `openid email`
   scopes aren't verified so publishing worked, but real pages are needed before sharing the URL widely.
-- [ ] **Full live end-to-end re-verify** on the latest deploy: login → chart → ask (credits tick ~0.1)
-  → log out → log back in → **birth details auto-populate** → Friendship "You" side pre-filled.
+- [ ] **Live testing batch (deferred — do it all in ONE session, spend LLM credits once):**
+  (a) **Railway persistence** — the volume at `/app/appdata` + `ASTRO_ACCOUNTS_DB` /
+  `ASTRO_TRACE_SQLITE_PATH` are SET UP; confirm credits + birth profile survive a redeploy.
+  (b) **Full web flow** — login → chart → ask (credits tick ~0.1) → log out → log back in →
+  birth details auto-populate → Friendship "You" pre-filled.
+  (c) **Palm deterministic reading** — one live palm run to confirm reading quality on the new payload.
 - [ ] **Container-visual walkthrough** of the live UI (needs the Claude-in-Chrome in-extension site
   grant, or headless Playwright + system Chrome as fallback).
 - [ ] **Housekeeping:** merge `wip/interpretive-pilot` → `main` (Railway tracks the wip branch, so not

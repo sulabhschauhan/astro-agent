@@ -189,3 +189,21 @@ def test_selected_chunks_clear_the_support_gate():
     assert supported, "expected >=1 life-line chunk to name its needle"
     for c in supported:
         assert pr._chunk_supports_feature(c, "life line") is True
+
+
+def test_every_nonnull_feature_keeps_a_gate_passing_chunk():
+    # The reading-not-empty guarantee (S177): a page-scoped selection is only
+    # useful if its chunks survive the support gate. For EVERY feature that has
+    # any page-scoped chunks, at least one must pass _chunk_supports_feature --
+    # otherwise that feature would silently read empty. Features with a null
+    # page range (e.g. 'markings/other features') legitimately have zero chunks
+    # and are exempt. Catches an index/needle drift that would empty a reading.
+    emptied = []
+    for feature in pr._FEATURE_REGISTRY:
+        chunks, _ = pr._select_deterministic(feature)
+        nonempty = [c for c in chunks if c.get("text", "").strip()]
+        if not nonempty:
+            continue  # null-range feature -> honest empty, exempt
+        if not any(pr._chunk_supports_feature(c, feature) for c in nonempty):
+            emptied.append(feature)
+    assert not emptied, f"features whose page-scoped chunks all fail the gate: {emptied}"
