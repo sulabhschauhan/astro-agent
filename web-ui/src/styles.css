@@ -1,20 +1,46 @@
 /* ============================================================================
-   DESIGN-SYSTEM TOKEN LAYER (S178, docx Prompt 1)
-   Manuscript / temple-astronomy heritage, dark-first. Palette is CENTRALISED
-   here: a brand redirect is an edit to these ~9 values, not a component sweep.
-   Existing component variables (--bg/--card/--ink/--warn/--warnbg/--err) are
-   REMAPPED onto the new tokens at the bottom so every current .tsx keeps working
-   with zero class changes. Full component restyle = Phase 0.2 (docx Prompt 2).
+   DESIGN-SYSTEM TOKEN LAYER (S178)  —  dark-first.
+
+   >>> TO RE-THEME, EDIT ONLY THE "PALETTE REFERENCE" BLOCK BELOW. <<<
+   Every colour in the app (including translucent washes and the hero gradient)
+   derives from the 4 source colours. Each source has a HEX and an RGB TRIPLET;
+   the triplet lets alpha washes reuse the SAME source via `rgb(var(--x-rgb)/a)`,
+   so no component ever hardcodes a colour. Change the 4 lines, done.
+
+   Current theme: twilight (ref: Pictures/Screenshots/Color Pallette.jpeg).
    ========================================================================== */
 :root {
-  /* Base / surface */
-  --ink-900:#0E1024; --ink-800:#15172E; --surface-cream:#F4EDE1; --surface-card:#1A1C34; --line:#2A2D4A;
+  /* ===================== PALETTE REFERENCE (edit here) ===================== */
+  --c-mountain:#020104;  --c-mountain-rgb:2 1 4;        /* darkest base      */
+  --c-sky:#572663;       --c-sky-rgb:87 38 99;          /* deep twilight purple */
+  --c-cloud:#B15B60;     --c-cloud-rgb:177 91 96;       /* dusty rose — accent  */
+  --c-star:#AB7EB6;      --c-star-rgb:171 126 182;      /* lavender — soft accent */
+
+  /* Dark surfaces: the base, plus two lifts toward the sky purple. Tweak only
+     if a new palette needs different surface depth. */
+  --ink-900:var(--c-mountain);  /* app background      */
+  --ink-800:#140A18;            /* inputs, bubbles, insets */
+  --surface-card:#1A0F22;       /* card surface        */
+  --surface-cream:#F4EDE1;      /* light reading surface (reserved) */
+  --line:#352742;               /* borders on dark     */
+
   /* Text on dark */
-  --text:#ECE7DA; --muted:#9A9DBD;
-  /* Accent (use sparingly) */
-  --accent:#E2552B; --accent-soft:#E8A33D;
-  /* Graha semantic — CHART/CHIP use only, never UI chrome */
-  --g-sun:#C97B3C; --g-moon:#E9E4D6; --g-mars:#C0392B; --g-mercury:#2E8B57; --g-jupiter:#D4A017; --g-venus:#E8C6C6; --g-saturn:#1E2A44; --g-rahu:#6B6B78; --g-ketu:#8A8276;
+  --text:#ECE6F2; --muted:#A594B0;
+
+  /* Semantic accents -> source colours */
+  --accent:var(--c-cloud);      --accent-rgb:var(--c-cloud-rgb);
+  --accent-soft:var(--c-star);
+  --brand:var(--c-sky);         --brand-rgb:var(--c-sky-rgb);
+
+  /* Derived translucent washes (components use THESE, never raw rgba) */
+  --accent-wash:rgb(var(--accent-rgb) / .14);
+  --accent-edge:rgb(var(--accent-rgb) / .32);
+  --hero-wash:rgb(var(--brand-rgb) / .22);
+  --scrim:rgb(var(--c-mountain-rgb) / .62);
+  /* ======================= end palette reference ========================== */
+
+  /* Graha semantic — CHART/CHIP data colour only, never UI chrome (not the brand) */
+  --g-sun:#C97B3C; --g-moon:#E9E4D6; --g-mars:#C0392B; --g-mercury:#4FA37B; --g-jupiter:#D4A017; --g-venus:#E8C6C6; --g-saturn:#6B5B8A; --g-rahu:#6B6B78; --g-ketu:#8A8276;
   /* Type */
   --font-display:'Fraunces',Georgia,serif;
   --font-ui:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
@@ -24,15 +50,10 @@
   --fs-verdict:1.6rem; --radius:12px; --space:16px;
   --dur-slow:600ms; --dur-med:280ms; --ease:cubic-bezier(.2,.7,.2,1);
 
-  /* ---- Back-compat remap (existing components, unchanged) ---- */
-  --bg:var(--ink-900);        /* was #f6f7f9 */
-  --card:var(--surface-card); /* was #fff   */
-  --ink:var(--text);          /* was #1f2933 */
-  /* --muted / --line / --accent already redefined above (were #667085 / #d9dee5 / #2f5d8a) */
-  /* No clean dark mapping — kept + NOTED (self-contained light inset box, stays legible on dark): */
-  --warn:#8a5a00; --warnbg:#fff7e6;
-  /* Remapped for dark-theme legibility: old #a12626 fails contrast on --ink-900 */
-  --err:#ff6b6b;
+  /* ---- Back-compat remap (legacy component vars -> tokens) ---- */
+  --bg:var(--ink-900); --card:var(--surface-card); --ink:var(--text);
+  --warn:#8a5a00; --warnbg:#fff7e6;   /* self-contained light inset box, stays legible */
+  --err:#ff6b6b;                      /* dark-theme-legible error red */
 }
 * { box-sizing: border-box; }
 body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 var(--font-ui); }
@@ -113,7 +134,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 /* ---- Auth header + login modal + credits (S176) ---- */
 .app-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; }
 .auth-box { display:flex; align-items:center; gap:10px; flex-shrink:0; }
-.credits { font-size:.85rem; color:var(--accent-soft); font-weight:600; background:rgba(226,85,43,.14); border:1px solid rgba(226,85,43,.3); border-radius:999px; padding:4px 12px; white-space:nowrap; }
+.credits { font-size:.85rem; color:var(--accent-soft); font-weight:600; background:var(--accent-wash); border:1px solid var(--accent-edge); border-radius:999px; padding:4px 12px; white-space:nowrap; }
 .btn { font:inherit; border-radius:6px; padding:8px 16px; cursor:pointer; border:1px solid var(--accent); }
 .btn-primary { background:var(--accent); color:#fff; }
 .btn-ghost { background:transparent; color:var(--accent-soft); border-color:var(--line); }
@@ -124,7 +145,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 .btn-dev { display:block; width:100%; background:transparent; color:var(--muted); border:1px dashed var(--line); margin:6px 0; }
 .btn-dev:hover { color:var(--text); }
 
-.modal-backdrop { position:fixed; inset:0; background:rgba(16,24,32,.45); display:flex; align-items:center; justify-content:center; padding:16px; z-index:50; }
+.modal-backdrop { position:fixed; inset:0; background:var(--scrim); display:flex; align-items:center; justify-content:center; padding:16px; z-index:50; }
 .modal { position:relative; background:var(--card); border-radius:12px; padding:24px; max-width:380px; width:100%; box-shadow:0 12px 40px rgba(0,0,0,.25); }
 .modal h2 { margin:0 0 4px; }
 .modal-close { position:absolute; top:8px; right:10px; background:transparent; border:none; color:var(--muted); font-size:1.5rem; line-height:1; padding:4px 8px; cursor:pointer; }
@@ -138,7 +159,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 /* ---- Free pre-login nature reveal (S178; editorial one-page layout S178.3) ---- */
 .reveal { display:flex; flex-direction:column; gap:16px; }
 /* Hero: a warm title leads; the jargon identity is demoted to a caption. */
-.reveal-hero { border-color:var(--accent-soft); background:linear-gradient(180deg, rgba(226,85,43,.06), transparent 70%); }
+.reveal-hero { border-color:var(--accent-soft); background:linear-gradient(180deg, var(--hero-wash), transparent 70%); }
 .reveal-eyebrow { margin:0 0 6px; font-size:.72rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--accent-soft); }
 .reveal-title { margin:0; font-family:var(--font-display); font-weight:600; font-size:1.8rem; line-height:1.15; color:var(--text); }
 .reveal-identity { margin:10px 0 0; color:var(--muted); font-size:.9rem; font-family:var(--font-mono); }
