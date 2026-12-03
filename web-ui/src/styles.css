@@ -135,6 +135,16 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 .legal-footer { text-align:center; font-size:.8rem; color:var(--muted); margin-top:8px; }
 .legal-footer a { color:var(--muted); }
 
+/* ---- Free pre-login nature reveal (S178, Phase 1.1) ---- */
+.reveal { display:flex; flex-direction:column; gap:12px; border-color:var(--accent-soft); box-shadow:0 0 0 1px rgba(232,163,61,.12); }
+.reveal-headline { margin:0; color:var(--text); }
+.reveal-chips { display:flex; gap:8px; flex-wrap:wrap; }
+.reveal-chip { font-size:.78rem; font-weight:600; color:var(--accent-soft); background:rgba(226,85,43,.1); border:1px solid rgba(226,85,43,.28); border-radius:999px; padding:3px 11px; white-space:nowrap; }
+.reveal-nature { display:flex; flex-direction:column; gap:8px; }
+.reveal-nature p { margin:0; line-height:1.6; }
+.reveal-dasha { margin:0; color:var(--accent-soft); font-weight:600; }
+.reveal-fine { margin:4px 0 0; color:var(--muted); font-size:.8rem; line-height:1.5; }
+
 /* ---- Design-system utilities (S178, Prompt 1) ---- */
 .verdict { font-family:var(--font-display); font-size:var(--fs-verdict); line-height:1.2; }
 @media (prefers-reduced-motion: reduce) {

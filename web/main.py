@@ -9,6 +9,8 @@ from __future__ import annotations
 import logging
 import os
 import secrets
+import time
+from collections import defaultdict, deque
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -23,7 +25,8 @@ from web import auth, service
 from web.auth import current_user, require_user
 from web.models import (AskRequest, AskResponse, ChartRequest, ChartResponse,
                         FeedbackRequest, FriendCompatRequest,
-                        FriendCompatResponse, MeResponse, PlaceCandidate)
+                        FriendCompatResponse, MeResponse, PlaceCandidate,
+                        TeaserRequest, TeaserResponse)
 
 log = logging.getLogger(__name__)
 
@@ -91,6 +94,43 @@ def chart(req: ChartRequest, user_id: str = Depends(require_user)):
     return {"chart_id": chart_id or None, "kundali": kundali}
 
 
+# --- Free pre-login reveal (S178) -------------------------------------------
+# Deterministic, no LLM -> no spend. The only abuse surface is the geocode +
+# chart compute, so a light in-memory per-IP sliding window guards it. Memory
+# only (resets on redeploy/per-worker) -- fine for a pilot; not a security
+# control, just a courtesy throttle on an un-authed compute endpoint.
+_TEASER_HITS: dict[str, deque] = defaultdict(deque)
+_TEASER_WINDOW_S = 300
+_TEASER_MAX = 20
+
+
+def _teaser_rate_ok(ip: str) -> bool:
+    now = time.time()
+    dq = _TEASER_HITS[ip]
+    while dq and now - dq[0] > _TEASER_WINDOW_S:
+        dq.popleft()
+    if len(dq) >= _TEASER_MAX:
+        return False
+    dq.append(now)
+    return True
+
+
+@app.post("/api/teaser", response_model=TeaserResponse)
+def teaser(req: TeaserRequest, request: Request):
+    """Free, PRE-LOGIN 'nature & behaviour' reveal (S178). NOT login-gated:
+    anyone can compute their chart + a deterministic temperament read before
+    signing up (the value-first hook). No LLM -> no credit charge. If the caller
+    happens to be logged in, their birth is saved as their profile."""
+    ip = (request.client.host if request.client else "") or "anon"
+    if not _teaser_rate_ok(ip):
+        raise HTTPException(status_code=429,
+                            detail="Too many reveals just now -- please wait a moment.")
+    try:
+        return service.nature_teaser(req, user_id=current_user(request))
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=400, detail=f"reveal failed: {exc}")
+
+
 @app.post("/api/ask", response_model=AskResponse)
 def ask(req: AskRequest, request: Request, user_id: str = Depends(require_user)):
     """Answer a question. Login-gated AND credit-gated: the free grant caps
@@ -109,11 +149,14 @@ def ask(req: AskRequest, request: Request, user_id: str = Depends(require_user))
 
 
 @app.post("/api/friendship", response_model=FriendCompatResponse)
-def friendship(req: FriendCompatRequest, user_id: str = Depends(require_user)):
+def friendship(req: FriendCompatRequest, request: Request):
     """Two-chart platonic friendship reading (reduced synastry, no score).
-    Login-gated but FREE (deterministic, no LLM cost -> no credit charge)."""
+    FREE and NO LONGER login-gated (S178 GATE #4): deterministic, no LLM cost,
+    and the viral graph-builder -- so it's open to anonymous visitors. If the
+    caller is logged in, user_id is threaded through for telemetry only."""
     try:
-        return service.friend_compatibility(req.you, req.friend, user_id=user_id)
+        return service.friend_compatibility(
+            req.you, req.friend, user_id=current_user(request))
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=400, detail=f"friendship read failed: {exc}")
 

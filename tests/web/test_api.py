@@ -208,6 +208,54 @@ def test_friendship_validation_422(client):
     assert client.post("/api/friendship", json={"you": BIRTH}).status_code == 422
 
 
+# ---- free pre-login reveal (S178) -------------------------------------------
+RICH_CHART = {
+    "meta": {"jd_ut": 1.0, "asc_lon_sidereal": 2.0},
+    "birth_details": {"name": "T", "place": "Delhi", "dob": "d", "tob": "t"},
+    "lagna_chart": {"ascendant": "Sagittarius", "ascendant_lord": "Jupiter",
+                    "rasi": "Scorpio", "nakshatra": "Vishakha",
+                    "nakshatra_pada": 4, "nakshatra_lord": "Jupiter"},
+    "planetary_positions": {"Jupiter": {"house": 5, "sign": "Aries", "dignity": "x"}},
+    "dasha": {"current_mahadasha": {"lord": "Ketu", "start": "a", "end": "b"},
+              "current_antardasha": {"lord": "Venus", "start": "c",
+                                     "end": "28 Feb 2027"}},
+}
+
+
+def test_teaser_is_free_for_anonymous(anon_client, calls, monkeypatch):
+    """S178: the reveal is NOT login-gated -- an anonymous visitor gets 200."""
+    monkeypatch.setattr(service, "calculate_chart", lambda *a, **k: RICH_CHART)
+    r = anon_client.post("/api/teaser", json=BIRTH)
+    assert r.status_code == 200
+    d = r.json()
+    assert d["headline"] == "Vishakha Moon · Sagittarius rising"
+    assert d["signature"]["gana"] == "Rakshasa"          # sourced GANA table
+    assert any("Vishakha" in s for s in d["nature"])     # anchored, not Barnum
+    assert d["dasha_line"] and "Ketu" in d["dasha_line"]
+    assert d["disclaimer"] and d["kundali"] == "KUNDALI"
+    assert "score" not in d and "total" not in d         # never a number
+
+
+def test_teaser_survives_sparse_chart(anon_client, calls):
+    """A chart missing lagna_chart/dasha must not crash -- fields just drop."""
+    r = anon_client.post("/api/teaser", json=BIRTH)  # calls -> minimal CHART
+    assert r.status_code == 200
+    d = r.json()
+    assert d["nature"] == [] and d["headline"] is None and d["kundali"] == "KUNDALI"
+
+
+def test_teaser_bad_chart_is_400(anon_client, monkeypatch):
+    def boom(*a, **k):
+        raise ValueError("unknown place")
+    monkeypatch.setattr(service, "calculate_chart", boom)
+    assert anon_client.post("/api/teaser", json=BIRTH).status_code == 400
+
+
+def test_friendship_is_free_for_anonymous(anon_client, fcalls):
+    """S178 GATE #4: friendship un-gated -- anonymous visitor gets 200."""
+    assert anon_client.post("/api/friendship", json=FRIEND_BODY).status_code == 200
+
+
 def test_places_short_query_is_empty(client, monkeypatch):
     # < 3 chars short-circuits to [] without hitting the geocoder
     called = {"n": 0}

@@ -160,9 +160,18 @@ conflicts with no lock → **always first**. *After* the foundation, the **reten
   `/api/ask` only. Friendship is the viral graph-builder and is deterministic (abuse-safe).
 
 ### Resulting build order (this arc)
-`0.1 tokens ✅ → 0.2 restyle ✅ → 1.1 free reveal + gate move + un-gate Friendship → 3.1 Today card →
+`0.1 tokens ✅ → 0.2 restyle ✅ → 1.1 free reveal + gate move + un-gate Friendship ✅ → 3.1 Today card →
 3.3 People share + invite loop`. Then (later): 0.3 chart SVG rebuild, Phase 4 PWA, Phase 5 depth.
 Receipts (2.1) parked by GATE #1.
+
+### Phase 1.1 — SHIPPED (S178)
+Free pre-login reveal built end-to-end. `agent/astro/nature_teaser.py` (deterministic, no LLM;
+composed from computed nakshatra+lord+pada, Moon sign, Lagna-lord placement + the sourced
+`GANA_BY_NAKSHATRA` table — never fabricated personality paragraphs; tendency-framed, QI-KIND).
+New un-authed `POST /api/teaser` (light per-IP rate limit; saves profile if the caller is logged in).
+Gate moved to `/api/ask` only; `/api/friendship` **un-gated** (GATE #4). Frontend: `RevealPanel.tsx`,
+reveal-on-submit flow, question stashed across the Google redirect, Friendship auth props removed.
+Tests: 33 web/unit pass + real end-to-end `/api/teaser` 200 anonymous. `tsc`+`vite` clean.
 
 ---
 

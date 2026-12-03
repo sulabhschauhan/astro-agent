@@ -13,6 +13,7 @@ from agent.astro import accounts, cost, fact_store, trace_log
 from agent.astro.answer_view import render_user_answer
 from agent.astro.friend_compatibility import (build_friend_compatibility,
                                               render_friend_compatibility)
+from agent.astro.nature_teaser import build_nature_teaser
 from agent.astro.pipeline import answer_question
 from agent.astro.static_facts import build_static_facts
 from agent.chart_calculator import (calculate_chart, format_kundali_context,
@@ -43,6 +44,36 @@ def compute_chart(birth, user_id=None):
         except Exception:  # noqa: BLE001 - profile save is best-effort
             log.warning("save_profile failed", exc_info=True)
     return chart, chart_id, format_kundali_context(chart)
+
+
+def nature_teaser(birth, user_id=None) -> dict:
+    """Free, PRE-LOGIN 'nature & behaviour' reveal (S178). Deterministic, no LLM
+    -> free to serve and abuse-safe. Returns a TeaserResponse-shaped dict.
+
+    If a user IS logged in, their birth is saved as their profile (same
+    convenience as compute_chart, fail-open). Raises on a structurally unusable
+    chart so the HTTP layer can 400 it. Telemetry is fail-open."""
+    run_id = uuid.uuid4().hex[:16]
+    chart, chart_id = _chart_and_id(birth)
+    view = build_nature_teaser(chart)
+    view["chart_id"] = chart_id or None
+    view["kundali"] = format_kundali_context(chart)
+    if user_id:
+        try:
+            accounts.save_profile(
+                user_id, birth.name, birth.dob, birth.tob, birth.place,
+                birth.birth_time_confident)
+        except Exception:  # noqa: BLE001 - profile save is best-effort
+            log.warning("teaser save_profile failed", exc_info=True)
+    try:
+        trace_log.log_trace(
+            run_id, "[nature_teaser]",
+            {"nature_teaser": {"headline": view.get("headline")}},
+            None, chart_id=chart_id or None, user_id=user_id,
+            versions={"schema_version": fact_store.SCHEMA_VERSION})
+    except Exception:  # noqa: BLE001 - telemetry is fail-open
+        log.warning("teaser log_trace failed", exc_info=True)
+    return view
 
 
 def answer(birth, question: str, history=None, user_id=None) -> dict:

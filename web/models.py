@@ -49,6 +49,22 @@ class ChartResponse(BaseModel):
     kundali: str
 
 
+class TeaserRequest(BirthDetails):
+    pass
+
+
+class TeaserResponse(BaseModel):
+    """Free, pre-login 'nature & behaviour' reveal (S178). Deterministic, no LLM."""
+    chart_id: Optional[str] = None
+    kundali: str
+    headline: Optional[str] = None
+    signature: dict[str, Any] = Field(default_factory=dict)
+    nature: list[str] = Field(default_factory=list)
+    dasha_line: Optional[str] = None
+    dasha: dict[str, Any] = Field(default_factory=dict)
+    disclaimer: str = ""
+
+
 class FeedbackRequest(BaseModel):
     run_id: str
     rating: str       # "up" | "down"

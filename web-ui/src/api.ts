@@ -15,6 +15,34 @@ export interface ChartResponse {
   kundali: string;
 }
 
+export interface NatureSignature {
+  ascendant?: string | null;
+  ascendant_lord?: string | null;
+  moon_sign?: string | null;
+  nakshatra?: string | null;
+  pada?: number | null;
+  nakshatra_lord?: string | null;
+  gana?: string | null;
+}
+
+export interface DashaPeriod {
+  lord?: string;
+  start?: string;
+  end?: string;
+}
+
+// Free, pre-login nature reveal (S178).
+export interface TeaserResponse {
+  chart_id: string | null;
+  kundali: string;
+  headline: string | null;
+  signature: NatureSignature;
+  nature: string[];
+  dasha_line: string | null;
+  dasha: { mahadasha?: DashaPeriod; antardasha?: DashaPeriod };
+  disclaimer: string;
+}
+
 export interface HistoryTurn {
   role: "user" | "assistant";
   content: string;
@@ -144,6 +172,7 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
 
 export const health = () => request<{ status: string }>("/health");
 export const createChart = (b: BirthDetails) => request<ChartResponse>("/api/chart", b);
+export const natureTeaser = (b: BirthDetails) => request<TeaserResponse>("/api/teaser", b);
 export const ask = (r: AskRequest) => request<AskResponse>("/api/ask", r);
 export const sendFeedback = (r: FeedbackRequest) =>
   request<{ ok: boolean }>("/api/feedback", r);
