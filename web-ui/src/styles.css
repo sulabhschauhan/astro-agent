@@ -37,26 +37,27 @@
 * { box-sizing: border-box; }
 body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 var(--font-ui); }
 .app { max-width:760px; margin:0 auto; padding:24px 16px 64px; display:flex; flex-direction:column; gap:16px; }
-h1 { margin:0; font-size:1.6rem; }
+h1 { margin:0; font-family:var(--font-display); font-weight:600; font-size:1.7rem; letter-spacing:.2px; }
 h2 { margin:0 0 12px; font-size:1.1rem; }
 .sub, .hint { color:var(--muted); margin:4px 0; }
 .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; }
 label { display:flex; flex-direction:column; gap:4px; font-size:.9rem; margin-bottom:12px; flex:1; }
 label.check { flex-direction:row; align-items:center; gap:8px; }
-input:not([type=checkbox]) { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; color:inherit; }
+input:not([type=checkbox]) { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:var(--ink-800); color:var(--text); }
+input::placeholder { color:var(--muted); }
 .row { display:flex; gap:12px; flex-wrap:wrap; }
 .row label { min-width:140px; }
 button { font:inherit; padding:8px 16px; border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:6px; cursor:pointer; }
 button:disabled { opacity:.55; cursor:default; }
-button:focus-visible, input:focus-visible, summary:focus-visible { outline:3px solid #9cc3e8; outline-offset:2px; }
+button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible { outline:2px solid var(--accent-soft); outline-offset:2px; }
 .error { color:var(--err); }
 .error button { margin-left:8px; padding:2px 10px; }
 .chart-panel summary { cursor:pointer; font-weight:600; }
-.chart-panel pre { white-space:pre-wrap; overflow:auto; font-size:.82rem; max-height:420px; }
+.chart-panel pre { white-space:pre-wrap; overflow:auto; font-family:var(--font-mono); font-size:.8rem; line-height:1.5; max-height:420px; background:var(--ink-800); border:1px solid var(--line); border-radius:8px; padding:12px; margin-top:10px; }
 .messages { display:flex; flex-direction:column; gap:12px; max-height:60vh; overflow-y:auto; margin-bottom:12px; }
 .msg { display:flex; }
 .msg.user { justify-content:flex-end; }
-.bubble { max-width:90%; padding:10px 14px; border-radius:12px; background:#eef2f6; }
+.bubble { max-width:90%; padding:10px 14px; border-radius:12px; background:var(--ink-800); border:1px solid var(--line); }
 .msg.user .bubble { background:var(--accent); color:#fff; white-space:pre-wrap; }
 .bubble p { margin:0 0 8px; }
 .bubble ul { margin:0 0 8px; padding-left:20px; }
@@ -64,7 +65,8 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline:3px s
 .bubble.cannot { background:var(--warnbg); border:1px solid #f0d49a; color:var(--warn); }
 .cannot-title { font-weight:600; }
 .feedback, .feedback-done { display:flex; align-items:center; gap:8px; font-size:.85rem; color:var(--muted); margin-top:8px; }
-.feedback button { background:#fff; color:inherit; border:1px solid var(--line); padding:2px 10px; }
+.feedback button { background:transparent; color:var(--muted); border:1px solid var(--line); padding:2px 10px; }
+.feedback button:hover { color:var(--text); border-color:var(--accent-soft); }
 .ask { display:flex; gap:8px; }
 .ask input { flex:1; }
 .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
@@ -103,21 +105,24 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline:3px s
 /* Place-of-birth autocomplete dropdown (S174). Explicit dark text so it never
    inherits the global white button text -> white-on-white. */
 .place-field { position:relative; }
-.place-suggest { list-style:none; margin:2px 0 0; padding:0; position:absolute; z-index:10; left:0; right:0; background:#fff; border:1px solid var(--line); border-radius:6px; box-shadow:0 6px 16px rgba(0,0,0,.14); max-height:240px; overflow-y:auto; }
+.place-suggest { list-style:none; margin:2px 0 0; padding:0; position:absolute; z-index:10; left:0; right:0; background:var(--surface-card); border:1px solid var(--line); border-radius:6px; box-shadow:0 10px 28px rgba(0,0,0,.45); max-height:240px; overflow-y:auto; }
 .place-suggest li { margin:0; }
-.place-suggest button { display:block; width:100%; text-align:left; padding:9px 12px; background:#fff; color:var(--ink); border:none; border-radius:0; cursor:pointer; font:inherit; }
-.place-suggest button:hover, .place-suggest button:focus { background:#eef2f6; color:var(--ink); outline:none; }
+.place-suggest button { display:block; width:100%; text-align:left; padding:9px 12px; background:transparent; color:var(--text); border:none; border-radius:0; cursor:pointer; font:inherit; }
+.place-suggest button:hover, .place-suggest button:focus { background:var(--ink-800); color:var(--text); outline:none; }
 
 /* ---- Auth header + login modal + credits (S176) ---- */
 .app-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; }
 .auth-box { display:flex; align-items:center; gap:10px; flex-shrink:0; }
-.credits { font-size:.85rem; color:var(--accent); font-weight:600; background:#e7f0f8; border-radius:999px; padding:4px 12px; white-space:nowrap; }
+.credits { font-size:.85rem; color:var(--accent-soft); font-weight:600; background:rgba(226,85,43,.14); border:1px solid rgba(226,85,43,.3); border-radius:999px; padding:4px 12px; white-space:nowrap; }
 .btn { font:inherit; border-radius:6px; padding:8px 16px; cursor:pointer; border:1px solid var(--accent); }
 .btn-primary { background:var(--accent); color:#fff; }
-.btn-ghost { background:#fff; color:var(--accent); }
-.btn-google { display:block; text-align:center; text-decoration:none; background:#fff; color:var(--ink); border:1px solid var(--line); margin:6px 0; padding:10px 16px; font-weight:600; }
-.btn-google:hover { background:#f2f5f8; }
-.btn-dev { display:block; width:100%; background:#fff; color:var(--muted); border:1px dashed var(--line); margin:6px 0; }
+.btn-ghost { background:transparent; color:var(--accent-soft); border-color:var(--line); }
+.btn-ghost:hover { border-color:var(--accent-soft); color:var(--text); }
+/* Google button keeps its conventional white face; fixed dark ink (not --ink, now light). */
+.btn-google { display:block; text-align:center; text-decoration:none; background:#fff; color:#15172E; border:1px solid var(--line); margin:6px 0; padding:10px 16px; font-weight:600; border-radius:6px; }
+.btn-google:hover { background:#ece7da; }
+.btn-dev { display:block; width:100%; background:transparent; color:var(--muted); border:1px dashed var(--line); margin:6px 0; }
+.btn-dev:hover { color:var(--text); }
 
 .modal-backdrop { position:fixed; inset:0; background:rgba(16,24,32,.45); display:flex; align-items:center; justify-content:center; padding:16px; z-index:50; }
 .modal { position:relative; background:var(--card); border-radius:12px; padding:24px; max-width:380px; width:100%; box-shadow:0 12px 40px rgba(0,0,0,.25); }

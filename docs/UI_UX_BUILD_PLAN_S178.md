@@ -146,19 +146,23 @@ conflicts with no lock → **always first**. *After* the foundation, the **reten
 
 ---
 
-## 6. Decision gates (Sulabh's calls — these block their phases)
+## 6. Decision gates — RATIFIED by Sulabh (S178)
 
-- **GATE #1 — Receipts / S141 (Phase 2).** Expose doctrine citations to the user answer? Options:
-  (a) **Extend** S141 — surface shloka/rule chips + gist + the user's own placement, guard all
-  internals (recommended; it's the moat, but it is pipeline work); (b) **Defer** — ship polish +
-  retention first, revisit; (c) **Keep internal** — citations stay backend-only.
-- **GATE #2 — Build priority after the foundation.** Retention levers first (Free reveal + Today +
-  Ask memory) vs breadth (People+share, PWA) vs depth (receipts, premium modules). Recommendation:
-  **Free reveal + Today first** (both deterministic, safe, and the measured KPI movers).
-- **GATE #3 — Visual direction.** Proceed with manuscript indigo + saffron, dark-first (recommended,
-  it's the handed-over direction), or review palette options before the component restyle.
-- **GATE #4 — Free/gated boundary.** After the free reveal: is **Friendship free** (the viral hook,
-  per research) with only LLM Q&A metered? (Recommended: yes — friendship is the graph-builder.)
+- **GATE #1 — Receipts / S141 → KEEP CITATIONS INTERNAL.** Phase 2 (receipts) is **OFF**. S141 is
+  untouched; no interpreter/pipeline change. May revisit later, but not in this arc.
+- **GATE #2 — Build priority → the three retention levers:** (1) **Free pre-login reveal + move the
+  gate**, (2) **Today tab + daily card**, (3) **People / Maitri share card + invite loop**. Chart
+  rebuild (0.3) was NOT prioritised → drops to a later slot (raw `<pre>` stays, now styled on dark).
+- **GATE #3 — Visual direction → PROCEED, manuscript indigo + saffron, dark-first.** Foundation
+  0.1 + 0.2 built on this.
+- **GATE #4 — Free/gated boundary → Free: reveal + Friendship; gate ONLY Q&A.** When the gate moves
+  (Phase 1.1), **un-gate `/api/friendship`** (remove `require_user`); keep `require_user` on
+  `/api/ask` only. Friendship is the viral graph-builder and is deterministic (abuse-safe).
+
+### Resulting build order (this arc)
+`0.1 tokens ✅ → 0.2 restyle ✅ → 1.1 free reveal + gate move + un-gate Friendship → 3.1 Today card →
+3.3 People share + invite loop`. Then (later): 0.3 chart SVG rebuild, Phase 4 PWA, Phase 5 depth.
+Receipts (2.1) parked by GATE #1.
 
 ---
 
