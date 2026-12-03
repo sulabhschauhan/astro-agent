@@ -30,9 +30,18 @@ One Docker image serves both the FastAPI API and the built React UI. SQLite only
 5. Railway builds, starts the container (it injects `$PORT`, which the app uses),
    and gives you a **public URL**. Open it — the birth form should load, and
    asking a question hits the real pipeline.
-6. **(Optional) persistence:** the container filesystem resets on each redeploy,
-   so the SQLite telemetry + per-chart caches are wiped on deploy. For a pilot
-   that's fine. To persist them, add a Railway **Volume** mounted at `/app/data`.
+6. **Persistence (REQUIRED once the URL is shared — S177):** the container
+   filesystem resets on each redeploy, so `accounts.sqlite` (credit balances +
+   saved birth profiles) and `telemetry.sqlite` are wiped on deploy.
+   **Do NOT mount a volume over `/app/data`** — that path holds baked, read-only
+   app data (ephemeris, corpus, `model_rates.json`); a volume would shadow it and
+   break charts. Instead:
+   - Add a Railway **Volume** on the service, **mount path `/app/appdata`**.
+   - Add two Railway **Variables** so the writable DBs land on the volume:
+     - `ASTRO_ACCOUNTS_DB=/app/appdata/accounts.sqlite`
+     - `ASTRO_TRACE_SQLITE_PATH=/app/appdata/telemetry.sqlite`
+   - Redeploy. Verify: log in → spend a credit → redeploy → confirm the balance
+     (and your auto-populated birth details) survive.
 
 ## After it's live
 - The Claude-in-Chrome visual walkthrough needs a one-time in-extension

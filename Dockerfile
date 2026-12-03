@@ -56,6 +56,15 @@ ENV ASTRO_EPHE_PATH=/app/data/ephe \
 #                          login; without them the UI falls back to "coming soon")
 # ASTRO_DEV_LOGIN is deliberately LEFT UNSET here so the dev-login stub is OFF in
 # the image (it only turns on when ASTRO_DEV_LOGIN=1, for local testing).
+#
+# PERSISTENCE (S177): /app/data is BAKED, read-only app data (ephemeris, corpus,
+# model_rates) -- do NOT mount a volume over it or the ephemeris disappears and
+# charts break. Instead mount a persistent volume at a SEPARATE path (/app/appdata)
+# and point the two writable SQLite DBs there via the Railway dashboard:
+#   ASTRO_ACCOUNTS_DB=/app/appdata/accounts.sqlite        (credits + birth profiles)
+#   ASTRO_TRACE_SQLITE_PATH=/app/appdata/telemetry.sqlite (telemetry)
+# Both default to /app/data/*.sqlite (ephemeral) when unset -- fine locally, but a
+# redeploy wipes them in prod without the volume + these overrides.
 
 EXPOSE 8000
 # Railway injects $PORT; default to 8000 for a plain `docker run`.
