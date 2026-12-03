@@ -250,7 +250,7 @@ export default function App() {
       {tab === "today" && (
         <Today birth={birth ?? me?.profile ?? null} onNeedBirth={() => setTab("ask")} />
       )}
-      {tab === "friendship" && <Friendship selfBirth={me?.profile ?? null} />}
+      {tab === "friendship" && <Friendship selfBirth={birth ?? me?.profile ?? null} />}
 
       {showLogin && (
         <LoginGate me={me} onClose={() => setShowLogin(false)} onLoggedIn={onLoggedIn} />
