@@ -145,6 +145,40 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 .reveal-dasha { margin:0; color:var(--accent-soft); font-weight:600; }
 .reveal-fine { margin:4px 0 0; color:var(--muted); font-size:.8rem; line-height:1.5; }
 
+/* ---- Today tab (S178, Phase 3.1) ---- */
+.today { display:flex; flex-direction:column; gap:16px; }
+.today-card { display:flex; flex-direction:column; gap:10px; border-color:var(--accent-soft); }
+.today-headline { margin:0; color:var(--text); }
+.today-body { margin:0; line-height:1.6; }
+.today-actions { list-style:none; margin:4px 0 0; padding:0; display:flex; flex-direction:column; gap:6px; }
+.today-actions li { display:flex; gap:8px; align-items:baseline; font-size:.95rem; }
+.today-actions .do span { color:var(--g-mercury); font-weight:700; }
+.today-actions .ease span { color:var(--accent-soft); font-weight:700; }
+.today-actions .ease { color:var(--muted); }
+.today-dasha { margin:2px 0 0; color:var(--accent-soft); font-weight:600; font-size:.92rem; }
+.today-why { font-size:.85rem; color:var(--muted); }
+.today-why summary { cursor:pointer; }
+.today-why p { font-family:var(--font-mono); font-size:.8rem; margin:6px 0 0; color:var(--muted); }
+.today-ahead h3, .today-events h3 { font-size:.95rem; margin:0 0 10px; }
+.day-strip { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; }
+.day-chip { flex:0 0 auto; width:96px; display:flex; flex-direction:column; gap:4px; align-items:flex-start; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--ink-800); }
+.day-dow { font-weight:700; font-size:.82rem; }
+.day-dot { width:10px; height:10px; border-radius:50%; background:var(--muted); }
+.day-q { font-size:.72rem; font-weight:600; color:var(--muted); }
+.day-note { font-size:.74rem; color:var(--muted); line-height:1.3; }
+.q-good .day-dot { background:var(--g-mercury); }
+.q-good .day-q { color:var(--g-mercury); }
+.q-steady .day-dot { background:var(--muted); }
+.q-tender .day-dot { background:var(--accent-soft); }
+.q-tender .day-q { color:var(--accent-soft); }
+.q-low .day-dot { background:var(--g-mars); }
+.q-low .day-q { color:var(--g-mars); }
+.events { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+.events .event { font-size:.92rem; line-height:1.5; padding-left:14px; border-left:2px solid var(--line); }
+.event-dasha { border-left-color:var(--accent-soft); }
+.event-sade_sati { border-left-color:var(--g-saturn); }
+.event-low_day { border-left-color:var(--g-mars); }
+
 /* ---- Design-system utilities (S178, Prompt 1) ---- */
 .verdict { font-family:var(--font-display); font-size:var(--fs-verdict); line-height:1.2; }
 @media (prefers-reduced-motion: reduce) {

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import uuid
+from datetime import date
 
 from agent.astro import accounts, cost, fact_store, trace_log
 from agent.astro.answer_view import render_user_answer
@@ -15,6 +16,7 @@ from agent.astro.friend_compatibility import (build_friend_compatibility,
                                               render_friend_compatibility)
 from agent.astro.nature_teaser import build_nature_teaser
 from agent.astro.pipeline import answer_question
+from agent.astro.today_facts import build_today_view
 from agent.astro.static_facts import build_static_facts
 from agent.chart_calculator import (calculate_chart, format_kundali_context,
                                     geocode_place_candidates)
@@ -73,6 +75,41 @@ def nature_teaser(birth, user_id=None) -> dict:
             versions={"schema_version": fact_store.SCHEMA_VERSION})
     except Exception:  # noqa: BLE001 - telemetry is fail-open
         log.warning("teaser log_trace failed", exc_info=True)
+    return view
+
+
+def today(birth, as_of: str | None = None, user_id=None) -> dict:
+    """Deterministic daily 'weather for your chart' (S178). No LLM. `as_of` is
+    the client's LOCAL date (so the civil day is theirs); default server today.
+    Saves the profile if the caller is logged in. Raises if the chart can't
+    support a Today view so the HTTP layer can 400 it. Telemetry fail-open."""
+    run_id = uuid.uuid4().hex[:16]
+    chart, chart_id = _chart_and_id(birth)
+    d = None
+    if as_of:
+        try:
+            d = date.fromisoformat(as_of)
+        except ValueError:
+            d = None
+    view = build_today_view(chart, as_of=d)
+    if not view:
+        raise ValueError("today view unavailable for this chart")
+    view["chart_id"] = chart_id or None
+    if user_id:
+        try:
+            accounts.save_profile(
+                user_id, birth.name, birth.dob, birth.tob, birth.place,
+                birth.birth_time_confident)
+        except Exception:  # noqa: BLE001 - best-effort
+            log.warning("today save_profile failed", exc_info=True)
+    try:
+        trace_log.log_trace(
+            run_id, "[today]",
+            {"today": {"quality": (view.get("card") or {}).get("headline")}},
+            None, chart_id=chart_id or None, user_id=user_id,
+            versions={"schema_version": fact_store.SCHEMA_VERSION})
+    except Exception:  # noqa: BLE001 - telemetry is fail-open
+        log.warning("today log_trace failed", exc_info=True)
     return view
 
 

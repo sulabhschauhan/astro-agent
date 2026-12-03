@@ -256,6 +256,33 @@ def test_friendship_is_free_for_anonymous(anon_client, fcalls):
     assert anon_client.post("/api/friendship", json=FRIEND_BODY).status_code == 200
 
 
+# ---- Today / daily card (S178 Phase 3.1) ------------------------------------
+TODAY_CHART = {
+    "meta": {"asc_lon_sidereal": 250.0},
+    "planetary_positions": {"Moon": {"longitude": 220.0}},
+    "dasha": {"current_mahadasha": {"lord": "Ketu", "end": "2027"},
+              "current_antardasha": {"lord": "Venus", "end": "28 Feb 2027"},
+              "next_5_antardashas": [{"lord": "Sun"}]},
+}
+TODAY_BODY = {**BIRTH, "as_of": "2026-12-03"}
+
+
+def test_today_is_free_for_anonymous(anon_client, calls, monkeypatch):
+    """Daily card is NOT login-gated -- deterministic, no LLM, no forecast."""
+    monkeypatch.setattr(service, "calculate_chart", lambda *a, **k: TODAY_CHART)
+    r = anon_client.post("/api/today", json=TODAY_BODY)
+    assert r.status_code == 200
+    d = r.json()
+    assert d["date"] == "2026-12-03" and d["card"]["headline"]
+    assert len(d["days_ahead"]) == 10
+    assert "weather" in d["disclaimer"].lower()
+
+
+def test_today_bad_chart_is_400(anon_client, calls):
+    """The minimal `calls` CHART lacks Moon longitude -> no Today view -> 400."""
+    assert anon_client.post("/api/today", json=TODAY_BODY).status_code == 400
+
+
 def test_places_short_query_is_empty(client, monkeypatch):
     # < 3 chars short-circuits to [] without hitting the geocoder
     called = {"n": 0}

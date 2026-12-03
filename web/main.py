@@ -26,7 +26,8 @@ from web.auth import current_user, require_user
 from web.models import (AskRequest, AskResponse, ChartRequest, ChartResponse,
                         FeedbackRequest, FriendCompatRequest,
                         FriendCompatResponse, MeResponse, PlaceCandidate,
-                        TeaserRequest, TeaserResponse)
+                        TeaserRequest, TeaserResponse, TodayRequest,
+                        TodayResponse)
 
 log = logging.getLogger(__name__)
 
@@ -129,6 +130,21 @@ def teaser(req: TeaserRequest, request: Request):
         return service.nature_teaser(req, user_id=current_user(request))
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=400, detail=f"reveal failed: {exc}")
+
+
+@app.post("/api/today", response_model=TodayResponse)
+def today(req: TodayRequest, request: Request):
+    """Daily 'weather for your chart' (S178 Phase 3.1). NOT login-gated:
+    deterministic, no LLM, no forecast of events. Rate-limited like the reveal.
+    Saves the profile if the caller is logged in."""
+    ip = (request.client.host if request.client else "") or "anon"
+    if not _teaser_rate_ok(ip):
+        raise HTTPException(status_code=429,
+                            detail="Too many requests just now -- please wait a moment.")
+    try:
+        return service.today(req, as_of=req.as_of, user_id=current_user(request))
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=400, detail=f"today failed: {exc}")
 
 
 @app.post("/api/ask", response_model=AskResponse)

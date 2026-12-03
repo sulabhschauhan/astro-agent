@@ -65,6 +65,20 @@ class TeaserResponse(BaseModel):
     disclaimer: str = ""
 
 
+class TodayRequest(BirthDetails):
+    as_of: Optional[str] = None  # client's LOCAL date 'YYYY-MM-DD'; default server today
+
+
+class TodayResponse(BaseModel):
+    """Deterministic daily 'weather for your chart' (S178). No LLM, no forecast."""
+    chart_id: Optional[str] = None
+    date: str
+    card: dict[str, Any] = Field(default_factory=dict)
+    days_ahead: list[dict[str, Any]] = Field(default_factory=list)
+    events: list[dict[str, Any]] = Field(default_factory=list)
+    disclaimer: str = ""
+
+
 class FeedbackRequest(BaseModel):
     run_id: str
     rating: str       # "up" | "down"

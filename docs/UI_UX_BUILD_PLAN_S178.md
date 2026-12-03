@@ -164,6 +164,27 @@ conflicts with no lock → **always first**. *After* the foundation, the **reten
 3.3 People share + invite loop`. Then (later): 0.3 chart SVG rebuild, Phase 4 PWA, Phase 5 depth.
 Receipts (2.1) parked by GATE #1.
 
+### Monetization posture (S178, ratified): BUILD EVERYTHING FREE FOR THE PILOT
+Objective right now = **pilot user testing in Sulabh's circle**, so free/paid is a **label we flip
+later**, not plumbing to build now. All features ship accessible; no paywall, no subscription yet.
+When we do tier: **free = the plain daily nudge** (an honest, chart-specific, daily-changing habit
+hook); **paid = decision-timing + event alerts** (the consequential, slower signals). **Signal-reality
+honesty (informs the eventual paid tier):** the heavy signals the tradition actually bets on are
+**dasha + Sade Sati / Saturn-Jupiter transits** (consequential, slow) and a proper **day-picker**; the
+**daily Moon** read is real but **low-amplitude weather**. We never predict events — we state exact
+astronomy + attributed classical association. Richer LLM "nature" voice → PILOT_BACKLOG (deferred).
+
+### Phase 3.1 — SHIPPED (S178): the Today tab
+`agent/astro/today_facts.py` — deterministic daily engine, NO LLM, NO forecast. One `compute_gochara`
+snapshot per day carries the Moon's house-from-lagna (plain life-area), house-from-moon (Chandrashtama /
+Chandrabala), nakshatra (Tara vs janma, via the sourced TARA table), + Saturn/Jupiter (Sade Sati phase).
+Composes three layers: (a) **daily card** — plain-English takeaway + gentle do/ease + dasha line, jargon
+only in an optional "why"; (b) **days-ahead strip** — good/steady/gentle/low per day (the decision-timing
+view); (c) **events** — dasha change, active Sade Sati, upcoming low days. Un-authed `POST /api/today`
+(rate-limited; client sends LOCAL date). Today tab in the UI (`Today.tsx`). Tone QI-KIND; low-day note is
+caring, never fear or upsell. 41 web/unit tests pass; real end-to-end 200 anonymous. `tsc`+`vite` clean.
+Build order: `3.1 ✅ → 3.3 People/Maitri share + invite loop (next)`.
+
 ### Phase 1.1 — SHIPPED (S178)
 Free pre-login reveal built end-to-end. `agent/astro/nature_teaser.py` (deterministic, no LLM;
 composed from computed nakshatra+lord+pada, Moon sign, Lagna-lord placement + the sourced

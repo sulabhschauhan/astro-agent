@@ -173,6 +173,39 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
 export const health = () => request<{ status: string }>("/health");
 export const createChart = (b: BirthDetails) => request<ChartResponse>("/api/chart", b);
 export const natureTeaser = (b: BirthDetails) => request<TeaserResponse>("/api/teaser", b);
+
+// Today / daily card (S178 Phase 3.1).
+export type DayQuality = "good" | "steady" | "tender" | "low";
+export interface TodayCard {
+  headline: string;
+  body: string;
+  do: string;
+  ease?: string | null;
+  dasha_line?: string | null;
+  why: string;
+}
+export interface DayAhead {
+  date: string;
+  weekday: string;
+  quality: DayQuality;
+  area: string;
+  note: string;
+}
+export interface TodayEvent {
+  kind: string;
+  when?: string | null;
+  text: string;
+}
+export interface TodayResponse {
+  chart_id: string | null;
+  date: string;
+  card: TodayCard;
+  days_ahead: DayAhead[];
+  events: TodayEvent[];
+  disclaimer: string;
+}
+export const today = (b: BirthDetails, as_of?: string) =>
+  request<TodayResponse>("/api/today", { ...b, as_of });
 export const ask = (r: AskRequest) => request<AskResponse>("/api/ask", r);
 export const sendFeedback = (r: FeedbackRequest) =>
   request<{ ok: boolean }>("/api/feedback", r);

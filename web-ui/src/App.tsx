@@ -15,9 +15,10 @@ import Chat from "./components/Chat";
 import Friendship from "./components/Friendship";
 import LoginGate from "./components/LoginGate";
 import RevealPanel from "./components/RevealPanel";
+import Today from "./components/Today";
 import type { ChatMessage } from "./components/Message";
 
-type Tab = "ask" | "friendship";
+type Tab = "ask" | "today" | "friendship";
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong.");
 
@@ -215,6 +216,14 @@ export default function App() {
         </button>
         <button
           role="tab"
+          aria-selected={tab === "today"}
+          className={tab === "today" ? "tab active" : "tab"}
+          onClick={() => setTab("today")}
+        >
+          Today
+        </button>
+        <button
+          role="tab"
           aria-selected={tab === "friendship"}
           className={tab === "friendship" ? "tab active" : "tab"}
           onClick={() => setTab("friendship")}
@@ -223,7 +232,7 @@ export default function App() {
         </button>
       </nav>
 
-      {tab === "ask" ? (
+      {tab === "ask" && (
         <>
           <BirthForm
             onSubmit={submitBirth}
@@ -237,9 +246,11 @@ export default function App() {
             <Chat messages={messages} loading={asking} error={askError} onSend={send} onRetry={retry} />
           )}
         </>
-      ) : (
-        <Friendship selfBirth={me?.profile ?? null} />
       )}
+      {tab === "today" && (
+        <Today birth={birth ?? me?.profile ?? null} onNeedBirth={() => setTab("ask")} />
+      )}
+      {tab === "friendship" && <Friendship selfBirth={me?.profile ?? null} />}
 
       {showLogin && (
         <LoginGate me={me} onClose={() => setShowLogin(false)} onLoggedIn={onLoggedIn} />
