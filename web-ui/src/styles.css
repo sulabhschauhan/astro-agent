@@ -1,6 +1,41 @@
-:root { --bg:#f6f7f9; --card:#fff; --ink:#1f2933; --muted:#667085; --line:#d9dee5; --accent:#2f5d8a; --warn:#8a5a00; --warnbg:#fff7e6; --err:#a12626; }
+/* ============================================================================
+   DESIGN-SYSTEM TOKEN LAYER (S178, docx Prompt 1)
+   Manuscript / temple-astronomy heritage, dark-first. Palette is CENTRALISED
+   here: a brand redirect is an edit to these ~9 values, not a component sweep.
+   Existing component variables (--bg/--card/--ink/--warn/--warnbg/--err) are
+   REMAPPED onto the new tokens at the bottom so every current .tsx keeps working
+   with zero class changes. Full component restyle = Phase 0.2 (docx Prompt 2).
+   ========================================================================== */
+:root {
+  /* Base / surface */
+  --ink-900:#0E1024; --ink-800:#15172E; --surface-cream:#F4EDE1; --surface-card:#1A1C34; --line:#2A2D4A;
+  /* Text on dark */
+  --text:#ECE7DA; --muted:#9A9DBD;
+  /* Accent (use sparingly) */
+  --accent:#E2552B; --accent-soft:#E8A33D;
+  /* Graha semantic — CHART/CHIP use only, never UI chrome */
+  --g-sun:#C97B3C; --g-moon:#E9E4D6; --g-mars:#C0392B; --g-mercury:#2E8B57; --g-jupiter:#D4A017; --g-venus:#E8C6C6; --g-saturn:#1E2A44; --g-rahu:#6B6B78; --g-ketu:#8A8276;
+  /* Type */
+  --font-display:'Fraunces',Georgia,serif;
+  --font-ui:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,monospace;
+  --font-deva:'Noto Serif Devanagari',serif;
+  /* Scale / space / motion */
+  --fs-verdict:1.6rem; --radius:12px; --space:16px;
+  --dur-slow:600ms; --dur-med:280ms; --ease:cubic-bezier(.2,.7,.2,1);
+
+  /* ---- Back-compat remap (existing components, unchanged) ---- */
+  --bg:var(--ink-900);        /* was #f6f7f9 */
+  --card:var(--surface-card); /* was #fff   */
+  --ink:var(--text);          /* was #1f2933 */
+  /* --muted / --line / --accent already redefined above (were #667085 / #d9dee5 / #2f5d8a) */
+  /* No clean dark mapping — kept + NOTED (self-contained light inset box, stays legible on dark): */
+  --warn:#8a5a00; --warnbg:#fff7e6;
+  /* Remapped for dark-theme legibility: old #a12626 fails contrast on --ink-900 */
+  --err:#ff6b6b;
+}
 * { box-sizing: border-box; }
-body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 var(--font-ui); }
 .app { max-width:760px; margin:0 auto; padding:24px 16px 64px; display:flex; flex-direction:column; gap:16px; }
 h1 { margin:0; font-size:1.6rem; }
 h2 { margin:0 0 12px; font-size:1.1rem; }
@@ -94,3 +129,9 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline:3px s
 /* ---- Legal footer (S177) ---- */
 .legal-footer { text-align:center; font-size:.8rem; color:var(--muted); margin-top:8px; }
 .legal-footer a { color:var(--muted); }
+
+/* ---- Design-system utilities (S178, Prompt 1) ---- */
+.verdict { font-family:var(--font-display); font-size:var(--fs-verdict); line-height:1.2; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important; }
+}
