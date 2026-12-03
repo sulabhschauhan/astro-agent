@@ -132,15 +132,17 @@ const VALENCE_WORD: Record<Valence, string> = {
   friction: "Needs effort",
 };
 
-function SignalCard({ s }: { s: Signal }) {
+function SignalRow({ s }: { s: Signal }) {
   return (
-    <div className="signal">
-      <div className="signal-head">
-        <span className="signal-label">{s.label}</span>
-        <span className={`badge badge-${s.valence}`}>{VALENCE_WORD[s.valence]}</span>
+    <div className="sig">
+      <div className="sl">
+        {s.label}
+        <small>
+          {s.meaning}
+          {s.note ? ` — ${s.note}` : ""}
+        </small>
       </div>
-      <p>{s.meaning}</p>
-      {s.note && <p className="hint">{s.note}</p>}
+      <span className={`badge badge-${s.valence}`}>{VALENCE_WORD[s.valence]}</span>
     </div>
   );
 }
@@ -224,37 +226,32 @@ export default function Friendship({ selfBirth }: { selfBirth: BirthDetails | nu
       </form>
 
       {result && (
-        <div className="card friend-result">
-          <p className="friend-headline">{result.headline}</p>
-          <p className="friend-oneline">{result.one_line}</p>
+        <div className="friend-result">
+          <div className="card ident friend-ident">
+            <div className="avatars">
+              <div className="av">{(nameA[0] || "?").toUpperCase()}</div>
+              <div className="av">{(nameB[0] || "?").toUpperCase()}</div>
+            </div>
+            <p className="lbl">Maitri · {nameA} &amp; {nameB}</p>
+            <div className="arche">{result.one_line}</div>
+            <p className="muted-line">{result.headline}</p>
+          </div>
 
-          <h3>What's driving it</h3>
-          <div className="signals">
-            {result.core_signals.map((s) => (
-              <SignalCard key={s.koota} s={s} />
+          <div className="card">
+            {[...result.core_signals, ...result.secondary_signals].map((s) => (
+              <SignalRow key={s.koota} s={s} />
             ))}
           </div>
 
-          {result.secondary_signals.length > 0 && (
-            <>
-              <h3>Also worth noting</h3>
-              <div className="signals">
-                {result.secondary_signals.map((s) => (
-                  <SignalCard key={s.koota} s={s} />
-                ))}
-              </div>
-            </>
-          )}
-
           {result.overlay_signals.length > 0 && (
-            <>
-              <h3>How you land in each other's world</h3>
+            <div className="card">
+              <p className="lbl">How you land in each other's world</p>
               <ul className="overlays">
                 {result.overlay_signals.map((o, i) => (
                   <li key={i}>✦ {overlayText(o, nameA, nameB)}</li>
                 ))}
               </ul>
-            </>
+            </div>
           )}
 
           {result.caveats.length > 0 && (
@@ -264,6 +261,9 @@ export default function Friendship({ selfBirth }: { selfBirth: BirthDetails | nu
               ))}
             </div>
           )}
+
+          {/* Method chip: the friendship's classical source (not per-user data). */}
+          <span className="chip mono method-chip">BPHS · Graha Maitri</span>
         </div>
       )}
     </section>

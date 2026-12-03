@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { today, type BirthDetails, type DayQuality, type TodayResponse } from "../api";
+import { today, type BirthDetails, type TodayResponse } from "../api";
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong.");
 
@@ -9,13 +9,6 @@ const localDate = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
     d.getDate(),
   ).padStart(2, "0")}`;
-};
-
-const QUALITY_LABEL: Record<DayQuality, string> = {
-  good: "Good",
-  steady: "Steady",
-  tender: "Gentle",
-  low: "Low",
 };
 
 /**
@@ -81,62 +74,55 @@ export default function Today({
   }
 
   return (
-    <section className="reveal">
-      <header className="card reveal-hero">
-        <p className="reveal-eyebrow">Today · {niceDate}</p>
-        <h2 className="reveal-title">{card.headline}</h2>
-        <p className="today-body">{card.body}</p>
-        <ul className="today-actions">
-          <li className="do">
-            <span aria-hidden="true">✓</span> {card.do}
-          </li>
-          {card.ease && (
-            <li className="ease">
-              <span aria-hidden="true">→</span> Ease off: {card.ease}
-            </li>
-          )}
-        </ul>
+    <section className="today">
+      <div className="card ident">
+        <p className="lbl">Today · {niceDate}</p>
+        <p className="verdict">{card.headline}</p>
+        <p className="txt">{card.body}</p>
+        <div className="act">
+          <span className="tick">✓</span> {card.do}
+        </div>
+        {card.ease && (
+          <div className="act ease-act">
+            <span className="tick">→</span> Ease off: {card.ease}
+          </div>
+        )}
         {card.dasha_line && <p className="today-dasha">{card.dasha_line}</p>}
         <details className="today-why">
           <summary>Why this reading?</summary>
           <p>{card.why}</p>
         </details>
-        <p className="reveal-fine">{data.disclaimer}</p>
-      </header>
+      </div>
 
-      {(days_ahead.length > 0 || events.length > 0) && (
-        <div className="card reveal-reading">
-          {days_ahead.length > 0 && (
-            <section className="reveal-section">
-              <h3>The days ahead</h3>
-              <div className="day-strip">
-                {days_ahead.map((d) => (
-                  <div className={`day-chip q-${d.quality}`} key={d.date} title={d.note}>
-                    <span className="day-dow">{d.weekday}</span>
-                    <span className="day-dot" aria-hidden="true" />
-                    <span className="day-q">{QUALITY_LABEL[d.quality]}</span>
-                    <span className="day-note">{d.note}</span>
-                  </div>
-                ))}
+      {days_ahead.length > 0 && (
+        <>
+          <p className="lbl today-ahead-label">The days ahead</p>
+          <div className="week">
+            {days_ahead.map((d) => (
+              <div className="day" key={d.date} title={d.note}>
+                <div className="dn">{d.weekday.toUpperCase()}</div>
+                <div className={`dd q-${d.quality}`} aria-hidden="true" />
+                <div className="dl">{d.area}</div>
               </div>
-              <p className="hint">A planning view, not a promise — it changes as the sky moves.</p>
-            </section>
-          )}
+            ))}
+          </div>
+        </>
+      )}
 
-          {events.length > 0 && (
-            <section className="reveal-section">
-              <h3>Worth knowing</h3>
-              <ul className="events">
-                {events.map((e, i) => (
-                  <li key={i} className={`event event-${e.kind}`}>
-                    {e.text}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+      {events.length > 0 && (
+        <div className="card">
+          <p className="lbl">Worth knowing</p>
+          <ul className="events">
+            {events.map((e, i) => (
+              <li key={i} className={`event event-${e.kind}`}>
+                {e.text}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
+
+      <p className="muted-line today-disc">{data.disclaimer}</p>
     </section>
   );
 }

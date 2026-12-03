@@ -140,6 +140,21 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 .caveats p { margin:0 0 6px; }
 .caveats p:last-child { margin-bottom:0; }
 
+/* ---- Friendship result (S179 mockup: rose via [data-tab=friend]) ---- */
+.friend-result { display:flex; flex-direction:column; gap:12px; }
+.friend-ident { text-align:center; }
+.avatars { display:flex; align-items:center; justify-content:center; margin-bottom:8px; }
+.av { width:44px; height:44px; border-radius:50%; background:var(--accent-wash); border:2px solid var(--surface); display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-weight:600; color:var(--accent-deep); }
+.av:nth-child(2) { margin-left:-12px; }
+.arche { font-family:var(--font-display); font-weight:600; font-size:1.25rem; margin-top:4px; color:var(--ink); }
+.sig { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 0; border-bottom:1px solid var(--line); }
+.sig:last-child { border-bottom:none; }
+.sig .sl { font-size:.84rem; color:var(--ink); }
+.sig .sl small { display:block; color:var(--muted); font-size:.74rem; margin-top:2px; line-height:1.4; }
+.chip { display:inline-flex; align-items:center; gap:5px; font-size:.68rem; font-weight:600; color:var(--accent-deep); background:var(--accent-wash); border:1px solid var(--accent-edge); border-radius:999px; padding:4px 10px; }
+.chip.mono { font-family:var(--font-mono); font-weight:500; }
+.method-chip { align-self:flex-start; }
+
 /* Place-of-birth autocomplete dropdown (S174). Explicit dark text so it never
    inherits the global white button text -> white-on-white. */
 .place-field { position:relative; }
@@ -173,20 +188,8 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 .legal-footer { text-align:center; font-size:.8rem; color:var(--muted); margin-top:8px; }
 .legal-footer a { color:var(--muted); }
 
-/* ---- Free pre-login nature reveal (S178; editorial one-page layout S178.3) ---- */
-.reveal { display:flex; flex-direction:column; gap:16px; }
-/* Hero: a warm title leads; the jargon identity is demoted to a caption. */
-.reveal-hero { border-color:var(--accent-soft); background:linear-gradient(180deg, var(--hero-wash), transparent 70%); }
-.reveal-eyebrow { margin:0 0 6px; font-size:.72rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--accent-soft); }
-.reveal-title { margin:0; font-family:var(--font-display); font-weight:600; font-size:1.8rem; line-height:1.15; color:var(--text); }
-.reveal-identity { margin:10px 0 0; color:var(--muted); font-size:.9rem; font-family:var(--font-mono); }
-.reveal-fine { margin:14px 0 0; color:var(--muted); font-size:.8rem; line-height:1.5; }
-/* One cohesive reading panel: sub-headed sections divided by hairlines (not cells). */
-.reveal-reading { padding:0; overflow:hidden; }
-.reveal-section { padding:18px 20px; border-top:1px solid var(--line); }
-.reveal-section:first-child { border-top:none; }
-.reveal-section h3 { margin:0 0 8px; font-size:.8rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--accent-soft); }
-.reveal-section p { margin:0; line-height:1.7; }
+/* ---- Reveal container + "chart behind this" technical panel ---- */
+.reveal { display:flex; flex-direction:column; gap:12px; }
 .reveal-chart summary { cursor:pointer; font-weight:600; color:var(--muted); }
 .chart-grid { margin:12px 0 0; display:flex; flex-direction:column; gap:0; }
 .chart-row { display:flex; justify-content:space-between; gap:12px; border-bottom:1px solid var(--line); padding:7px 0; }
@@ -215,33 +218,32 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 .trait .tv { font-size:.82rem; line-height:1.5; color:var(--ink); }
 @media (max-width:560px){ .grid2 { grid-template-columns:1fr; } }
 
-/* ---- Today tab (S178.3: reuses .reveal-hero / .reveal-reading / .reveal-section) ---- */
-.today-body { margin:10px 0 0; line-height:1.65; }
-.today-actions { list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:6px; }
-.today-actions li { display:flex; gap:8px; align-items:baseline; font-size:.95rem; }
-.today-actions .do span { color:var(--g-mercury); font-weight:700; }
-.today-actions .ease span { color:var(--accent-soft); font-weight:700; }
-.today-actions .ease { color:var(--muted); }
-.today-dasha { margin:12px 0 0; color:var(--accent-soft); font-weight:600; font-size:.92rem; }
-.today-why { margin:12px 0 0; font-size:.85rem; color:var(--muted); }
+/* ---- Today tab (S179 mockup: coral via [data-tab=today]) ---- */
+.today { display:flex; flex-direction:column; gap:12px; }
+.verdict { font-family:var(--font-display); font-weight:600; font-size:1.4rem; line-height:1.14; margin:4px 0 8px; color:var(--ink); }
+.ident .txt { font-size:.86rem; line-height:1.55; color:var(--ink); margin:0; }
+.act { display:flex; align-items:baseline; gap:8px; font-size:.85rem; margin-top:10px; line-height:1.5; color:var(--ink); }
+.tick { color:var(--accent); font-weight:700; flex:0 0 auto; }
+.ease-act { color:var(--muted); }
+.ease-act .tick { color:var(--accent-deep); }
+.today-dasha { margin:12px 0 0; color:var(--accent-deep); font-weight:600; font-size:.9rem; }
+.today-why { margin:12px 0 0; font-size:.82rem; color:var(--muted); }
 .today-why summary { cursor:pointer; }
-.today-why p { font-family:var(--font-mono); font-size:.8rem; margin:6px 0 0; color:var(--muted); }
-.day-strip { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin-top:4px; }
-.day-chip { flex:0 0 auto; width:96px; display:flex; flex-direction:column; gap:4px; align-items:flex-start; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--ink-800); }
-.day-dow { font-weight:700; font-size:.82rem; }
-.day-dot { width:10px; height:10px; border-radius:50%; background:var(--muted); }
-.day-q { font-size:.72rem; font-weight:600; color:var(--muted); }
-.day-note { font-size:.74rem; color:var(--muted); line-height:1.3; }
-.q-good .day-dot { background:var(--g-mercury); }
-.q-good .day-q { color:var(--g-mercury); }
-.q-steady .day-dot { background:var(--muted); }
-.q-tender .day-dot { background:var(--accent-soft); }
-.q-tender .day-q { color:var(--accent-soft); }
-.q-low .day-dot { background:var(--g-mars); }
-.q-low .day-q { color:var(--g-mars); }
+.today-why p { font-family:var(--font-mono); font-size:.78rem; margin:6px 0 0; color:var(--muted); }
+.today-ahead-label { margin:4px 4px 0; }
+.week { display:flex; gap:6px; overflow-x:auto; padding-bottom:3px; }
+.day { flex:0 0 auto; width:54px; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:8px 4px; text-align:center; }
+.day .dn { font-size:.62rem; font-weight:700; color:var(--muted); }
+.day .dd { width:8px; height:8px; border-radius:50%; margin:6px auto; background:var(--muted); }
+.day .dl { font-size:.58rem; color:var(--muted); }
+.day .dd.q-good { background:#2E7D46; }
+.day .dd.q-steady { background:var(--muted); }
+.day .dd.q-tender { background:var(--gold); }
+.day .dd.q-low { background:var(--g-mars); }
+.today-disc { padding:0 2px; }
 .events { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
-.events .event { font-size:.92rem; line-height:1.5; padding-left:14px; border-left:2px solid var(--line); }
-.event-dasha { border-left-color:var(--accent-soft); }
+.events .event { font-size:.88rem; line-height:1.5; padding-left:14px; border-left:2px solid var(--line); color:var(--ink); }
+.event-dasha { border-left-color:var(--accent); }
 .event-sade_sati { border-left-color:var(--g-saturn); }
 .event-low_day { border-left-color:var(--g-mars); }
 
