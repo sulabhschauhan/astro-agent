@@ -155,22 +155,18 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 .chart-row dt { color:var(--muted); font-size:.85rem; margin:0; }
 .chart-row dd { margin:0; font-family:var(--font-mono); font-size:.85rem; color:var(--text); text-align:right; }
 
-/* ---- Today tab (S178, Phase 3.1) ---- */
-.today { display:flex; flex-direction:column; gap:16px; }
-.today-card { display:flex; flex-direction:column; gap:10px; border-color:var(--accent-soft); }
-.today-headline { margin:0; color:var(--text); }
-.today-body { margin:0; line-height:1.6; }
-.today-actions { list-style:none; margin:4px 0 0; padding:0; display:flex; flex-direction:column; gap:6px; }
+/* ---- Today tab (S178.3: reuses .reveal-hero / .reveal-reading / .reveal-section) ---- */
+.today-body { margin:10px 0 0; line-height:1.65; }
+.today-actions { list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:6px; }
 .today-actions li { display:flex; gap:8px; align-items:baseline; font-size:.95rem; }
 .today-actions .do span { color:var(--g-mercury); font-weight:700; }
 .today-actions .ease span { color:var(--accent-soft); font-weight:700; }
 .today-actions .ease { color:var(--muted); }
-.today-dasha { margin:2px 0 0; color:var(--accent-soft); font-weight:600; font-size:.92rem; }
-.today-why { font-size:.85rem; color:var(--muted); }
+.today-dasha { margin:12px 0 0; color:var(--accent-soft); font-weight:600; font-size:.92rem; }
+.today-why { margin:12px 0 0; font-size:.85rem; color:var(--muted); }
 .today-why summary { cursor:pointer; }
 .today-why p { font-family:var(--font-mono); font-size:.8rem; margin:6px 0 0; color:var(--muted); }
-.today-ahead h3, .today-events h3 { font-size:.95rem; margin:0 0 10px; }
-.day-strip { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; }
+.day-strip { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin-top:4px; }
 .day-chip { flex:0 0 auto; width:96px; display:flex; flex-direction:column; gap:4px; align-items:flex-start; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--ink-800); }
 .day-dow { font-weight:700; font-size:.82rem; }
 .day-dot { width:10px; height:10px; border-radius:50%; background:var(--muted); }

@@ -69,11 +69,22 @@ export default function Today({
   if (!data) return null;
 
   const { card, days_ahead, events } = data;
+  let niceDate = data.date;
+  try {
+    niceDate = new Date(data.date + "T00:00:00").toLocaleDateString(undefined, {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    });
+  } catch {
+    /* keep the ISO date */
+  }
 
   return (
-    <section className="today">
-      <article className="card today-card">
-        <p className="verdict today-headline">{card.headline}</p>
+    <section className="reveal">
+      <header className="card reveal-hero">
+        <p className="reveal-eyebrow">Today · {niceDate}</p>
+        <h2 className="reveal-title">{card.headline}</h2>
         <p className="today-body">{card.body}</p>
         <ul className="today-actions">
           <li className="do">
@@ -91,38 +102,40 @@ export default function Today({
           <p>{card.why}</p>
         </details>
         <p className="reveal-fine">{data.disclaimer}</p>
-      </article>
+      </header>
 
-      {days_ahead.length > 0 && (
-        <article className="card today-ahead">
-          <h3>The days ahead</h3>
-          <div className="day-strip">
-            {days_ahead.map((d) => (
-              <div className={`day-chip q-${d.quality}`} key={d.date} title={d.note}>
-                <span className="day-dow">{d.weekday}</span>
-                <span className="day-dot" aria-hidden="true" />
-                <span className="day-q">{QUALITY_LABEL[d.quality]}</span>
-                <span className="day-note">{d.note}</span>
+      {(days_ahead.length > 0 || events.length > 0) && (
+        <div className="card reveal-reading">
+          {days_ahead.length > 0 && (
+            <section className="reveal-section">
+              <h3>The days ahead</h3>
+              <div className="day-strip">
+                {days_ahead.map((d) => (
+                  <div className={`day-chip q-${d.quality}`} key={d.date} title={d.note}>
+                    <span className="day-dow">{d.weekday}</span>
+                    <span className="day-dot" aria-hidden="true" />
+                    <span className="day-q">{QUALITY_LABEL[d.quality]}</span>
+                    <span className="day-note">{d.note}</span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-          <p className="hint">
-            A planning view, not a promise — the same chart and dates always read the same.
-          </p>
-        </article>
-      )}
+              <p className="hint">A planning view, not a promise — it changes as the sky moves.</p>
+            </section>
+          )}
 
-      {events.length > 0 && (
-        <article className="card today-events">
-          <h3>Worth knowing</h3>
-          <ul className="events">
-            {events.map((e, i) => (
-              <li key={i} className={`event event-${e.kind}`}>
-                {e.text}
-              </li>
-            ))}
-          </ul>
-        </article>
+          {events.length > 0 && (
+            <section className="reveal-section">
+              <h3>Worth knowing</h3>
+              <ul className="events">
+                {events.map((e, i) => (
+                  <li key={i} className={`event event-${e.kind}`}>
+                    {e.text}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
       )}
     </section>
   );
