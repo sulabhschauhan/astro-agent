@@ -1,21 +1,42 @@
 import type { TeaserResponse } from "../api";
 
 /**
- * The free, pre-login "nature & behaviour" reveal (S178; editorial layout S178.3).
- * Reads as ONE page, not a stack of notebook cells: a warm hero title ("What the
- * stars say about you"), the jargon identity line DEMOTED to a caption, then the
- * sections as sub-headed paragraphs inside a single reading panel, and the
- * technical chart details tucked into a collapsible at the end. The deep, sourced
- * reading is the gated Ask tab; this is the value-first teaser.
+ * Free pre-login "nature & behaviour" reveal (S179 mockup layout): ident hero →
+ * nakshatra share card → "your chapter" (filled accent) → traits (2-col grid with
+ * graha dots) → "chart behind this" (collapsible). Binds to real teaser props;
+ * no illustrative data. The deep, sourced reading is the gated Ask tab.
+ *
+ * NOTE (S179): the North-Indian kundali SVG + "show the math" drawer are NOT built
+ * here — the teaser payload carries `signature` + a formatted `kundali` string but
+ * NOT structured planet/house positions the SVG needs. Per the restyle brief we
+ * keep the existing chart block (the collapsible details grid) and flag it.
  */
+const GRAHA_BY_TITLE: Record<string, string> = {
+  Character: "--g-moon",
+  "How you come across": "--g-sun",
+  "Your mind": "--g-mercury",
+  "Drive & energy": "--g-mars",
+  "Love & connection": "--g-venus",
+  "Purpose & direction": "--g-jupiter",
+};
+
 export default function RevealPanel({ teaser }: { teaser: TeaserResponse }) {
   const sig = teaser.signature || {};
 
-  // Jargon identity -> a small caption under the warm title, never the headline.
-  const idBits: string[] = [];
-  if (sig.nakshatra) idBits.push(`${sig.nakshatra} Moon`);
-  if (sig.ascendant) idBits.push(`${sig.ascendant} rising`);
-  if (sig.gana) idBits.push(`${sig.gana} nature`);
+  const idline = [
+    sig.nakshatra && `${sig.nakshatra} Moon`,
+    sig.ascendant && `${sig.ascendant} rising`,
+    sig.gana && `${sig.gana} nature`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  const scSub = [sig.moon_sign && `Moon in ${sig.moon_sign}`, sig.nakshatra_lord && `ruled by ${sig.nakshatra_lord}`]
+    .filter(Boolean)
+    .join(" · ");
+
+  const chapter = teaser.sections.find((s) => s.title === "Right now");
+  const traits = teaser.sections.filter((s) => s.title !== "Right now");
 
   const chartRows: Array<[string, string]> = [];
   if (sig.nakshatra)
@@ -31,22 +52,52 @@ export default function RevealPanel({ teaser }: { teaser: TeaserResponse }) {
     chartRows.push(["Current period", ad ? `${md}–${ad}` : md]);
   }
 
+  const shareCard = async () => {
+    const text = `My nakshatra: ${sig.nakshatra}${idline ? ` — ${idline}` : ""}. Read your own chart, free, at AstroUniverse.`;
+    try {
+      if (navigator.share) await navigator.share({ text });
+      else await navigator.clipboard?.writeText(text);
+    } catch {
+      /* user cancelled or unsupported */
+    }
+  };
+
   return (
     <div className="reveal">
-      <header className="card reveal-hero">
-        <p className="reveal-eyebrow">Your nature</p>
-        <h2 className="reveal-title">What the stars say about you</h2>
-        {idBits.length > 0 && <p className="reveal-identity">{idBits.join("  ·  ")}</p>}
-        <p className="reveal-fine">{teaser.disclaimer}</p>
-      </header>
+      <div className="card ident">
+        <p className="lbl">Your nature</p>
+        <h2 className="h-big">What the stars say about you</h2>
+        {idline && <p className="idline">{idline}</p>}
+        <p className="muted-line">{teaser.disclaimer}</p>
+      </div>
 
-      {teaser.sections.length > 0 && (
-        <div className="card reveal-reading">
-          {teaser.sections.map((s) => (
-            <section className="reveal-section" key={s.title}>
-              <h3>{s.title}</h3>
-              <p>{s.body}</p>
-            </section>
+      {sig.nakshatra && (
+        <div className="sharecard">
+          <span className="glyph" aria-hidden="true">✶</span>
+          <div className="sc-label">My nakshatra</div>
+          <div className="sc-nk">{sig.nakshatra}</div>
+          {scSub && <div className="sc-sub">{scSub}</div>}
+          <button type="button" className="sc-btn" onClick={shareCard}>↗ Share card</button>
+        </div>
+      )}
+
+      {chapter && (
+        <div className="card chapter">
+          <p className="lbl">Right now · your chapter</p>
+          <p className="txt">{chapter.body}</p>
+        </div>
+      )}
+
+      {traits.length > 0 && (
+        <div className="grid2">
+          {traits.map((s) => (
+            <div className="trait" key={s.title}>
+              <div className="tl">
+                <span className="gdot" style={{ background: `var(${GRAHA_BY_TITLE[s.title] ?? "--accent"})` }} />
+                {s.title}
+              </div>
+              <div className="tv">{s.body}</div>
+            </div>
           ))}
         </div>
       )}
@@ -62,10 +113,7 @@ export default function RevealPanel({ teaser }: { teaser: TeaserResponse }) {
               </div>
             ))}
           </dl>
-          <p className="hint">
-            The computed details the reading is drawn from — the astrology, kept separate
-            from the plain read above.
-          </p>
+          <p className="hint">The computed details the reading is drawn from.</p>
         </details>
       )}
     </div>
