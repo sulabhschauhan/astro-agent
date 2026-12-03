@@ -77,7 +77,7 @@ export default function BirthForm({ onSubmit, loading, error, initial }: Props) 
 
   return (
     <form className="card birth-form" onSubmit={submit}>
-      <h2>Birth details</h2>
+      <p className="lbl">Start free</p>
       <label>
         Name
         <input value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" />
@@ -132,8 +132,9 @@ export default function BirthForm({ onSubmit, loading, error, initial }: Props) 
         </p>
       )}
       <button type="submit" disabled={loading}>
-        {loading ? "Calculating chart…" : error ? "Retry" : "Calculate chart"}
+        {loading ? "Revealing your chart…" : error ? "Retry" : "Reveal my nature →"}
       </button>
+      <p className="form-note">Free. No login to see your reading.</p>
     </form>
   );
 }

@@ -184,10 +184,7 @@ export default function App() {
   return (
     <main className="app" data-tab={tabSlug}>
       <header className="app-header">
-        <div>
-          <h1>Astrologer</h1>
-          <p className="sub">Vedic astrology answers grounded in your computed chart.</p>
-        </div>
+        <h1 className="wordmark">Astro<b>Universe</b></h1>
         <div className="auth-box">
           {me?.authenticated ? (
             <>
@@ -237,6 +234,20 @@ export default function App() {
 
       {tab === "ask" && (
         <>
+          {!teaser && (
+            <section className="hero">
+              <p className="kicker">Vedic · sidereal · sourced</p>
+              <h2 className="hero-hook">The chart you were born under — read honestly.</h2>
+              <p className="hero-sub">
+                Real astronomy, classical texts, no fear-selling. Not a horoscope generator.
+              </p>
+              <div className="proof">
+                <span><b>BPHS</b> grounded</span>
+                <span><b>JHora</b> accurate</span>
+                <span><b>No</b> fixed fate</span>
+              </div>
+            </section>
+          )}
           <BirthForm
             onSubmit={submitBirth}
             loading={chartLoading}
