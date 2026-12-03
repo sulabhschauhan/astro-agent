@@ -12,9 +12,11 @@ active deploy push and the loose ends we hit along the way.
 - [ ] **Palm: ChromaDB → deterministic tagged selection** — OFFLINE-COMPLETE + committed (`7d16410`).
   Default retrieval now reads `data/cheiro_feature_tags.json` (page-scoped, no embeddings, byte-for-byte
   reproducible); ChromaDB kept as `ASTRO_PALM_DETERMINISTIC=0` revert; `palm_reading` now imports WITHOUT
-  chromadb. New test 20/20; index rebuilds identical. REMAINING: (a) ONE live run to confirm reading
-  quality on the deterministic payload (offline can't exercise the LLM); (b) the 3 legacy palm test
-  modules need a chromadb-working env/CI to run (chromadb is broken in the local env — pre-existing).
+  chromadb. New test 20/20; index rebuilds identical. REMAINING: ONE live run to confirm reading quality
+  on the deterministic payload (offline can't exercise the LLM). THEN fully retire ChromaDB — delete the
+  revert path, delete the 3 legacy chromadb-dependent palm tests, and drop `chromadb` from deps entirely
+  (also ends the broken-local-chromadb pain). We do NOT chase a chromadb env to run the revert tests —
+  that path is on its way out.
 
 ## Open
 - [ ] **Privacy Policy + Terms of Service pages** — real pages served from the app. Google's OAuth
