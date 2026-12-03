@@ -1,60 +1,64 @@
 /* ============================================================================
-   DESIGN-SYSTEM TOKEN LAYER (S178)  —  dark-first.
+   DESIGN-SYSTEM TOKEN LAYER (S178 → S179 light theme)
 
    >>> TO RE-THEME, EDIT ONLY THE "PALETTE REFERENCE" BLOCK BELOW. <<<
-   Every colour in the app (including translucent washes and the hero gradient)
-   derives from the 4 source colours. Each source has a HEX and an RGB TRIPLET;
-   the triplet lets alpha washes reuse the SAME source via `rgb(var(--x-rgb)/a)`,
-   so no component ever hardcodes a colour. Change the 4 lines, done.
+   Warm-cream base shared by every tab; each tab carries ONE accent (teal /
+   coral / rose) via the [data-tab] map — the single place a tab is re-themed.
+   Translucent washes derive from the accent's RGB triplet, so no component ever
+   hardcodes a hue. Legacy S178 token names are remapped at the bottom so every
+   existing component keeps working unchanged.
 
-   Current theme: twilight (ref: Pictures/Screenshots/Color Pallette.jpeg).
+   Visual target: docs/ui_reference/AstroUniverse — Full UI Mockup (all screens).html
    ========================================================================== */
 :root {
   /* ===================== PALETTE REFERENCE (edit here) ===================== */
-  --c-mountain:#020104;  --c-mountain-rgb:2 1 4;        /* darkest base      */
-  --c-sky:#572663;       --c-sky-rgb:87 38 99;          /* deep twilight purple */
-  --c-cloud:#B15B60;     --c-cloud-rgb:177 91 96;       /* dusty rose — accent  */
-  --c-star:#AB7EB6;      --c-star-rgb:171 126 182;      /* lavender — soft accent */
+  /* Global neutrals (shared by every tab) */
+  --base:#FBF4E4; --surface:#FFFFFF; --ink:#2E2A26; --ink-rgb:46 42 38;
+  --muted:#8A817A; --line:#ECE2D5; --gold:#E6B566;
+  /* Accent families — teal = Nature/Ask, coral = Today, rose = Friendship */
+  --teal:#3F9E95; --teal-rgb:63 158 149; --teal-deep:#2E7E76;
+  --coral:#E07A5A; --coral-rgb:224 122 90; --coral-deep:#C25A3C;
+  --rose:#CE6F88; --rose-rgb:206 111 136; --rose-deep:#AE4F6A;
 
-  /* Dark surfaces: the base, plus two lifts toward the sky purple. Tweak only
-     if a new palette needs different surface depth. */
-  --ink-900:var(--c-mountain);  /* app background      */
-  --ink-800:#140A18;            /* inputs, bubbles, insets */
-  --surface-card:#1A0F22;       /* card surface        */
-  --surface-cream:#F4EDE1;      /* light reading surface (reserved) */
-  --line:#352742;               /* borders on dark     */
-
-  /* Text on dark */
-  --text:#ECE6F2; --muted:#A594B0;
-
-  /* Semantic accents -> source colours */
-  --accent:var(--c-cloud);      --accent-rgb:var(--c-cloud-rgb);
-  --accent-soft:var(--c-star);
-  --brand:var(--c-sky);         --brand-rgb:var(--c-sky-rgb);
-
-  /* Derived translucent washes (components use THESE, never raw rgba) */
-  --accent-wash:rgb(var(--accent-rgb) / .14);
-  --accent-edge:rgb(var(--accent-rgb) / .32);
-  --hero-wash:rgb(var(--brand-rgb) / .22);
-  --scrim:rgb(var(--c-mountain-rgb) / .62);
+  /* Default accent (teal) so the shell/header has one; [data-tab] overrides per tab */
+  --accent:var(--teal); --accent-rgb:var(--teal-rgb); --accent-deep:var(--teal-deep);
+  --accent-wash:rgb(var(--accent-rgb) / .12);
+  --accent-edge:rgb(var(--accent-rgb) / .30);
+  --accent-glow:rgb(var(--accent-rgb) / .18);
   /* ======================= end palette reference ========================== */
 
-  /* Graha semantic — CHART/CHIP data colour only, never UI chrome (not the brand) */
-  --g-sun:#C97B3C; --g-moon:#E9E4D6; --g-mars:#C0392B; --g-mercury:#4FA37B; --g-jupiter:#D4A017; --g-venus:#E8C6C6; --g-saturn:#6B5B8A; --g-rahu:#6B6B78; --g-ketu:#8A8276;
-  /* Type */
+  /* Graha data colours (chart/chip only, never UI chrome) */
+  --g-sun:#C97B3C; --g-moon:#8792A8; --g-mars:#C0392B; --g-mercury:#2E8B57; --g-jupiter:#D4A017; --g-venus:#C77C8E; --g-saturn:#5B6372; --g-rahu:#6B6B78; --g-ketu:#8A8276;
+
+  /* Type (S178 fonts kept) + mockup aliases */
   --font-display:'Fraunces',Georgia,serif;
   --font-ui:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --font-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,monospace;
   --font-deva:'Noto Serif Devanagari',serif;
+  --serif:var(--font-display); --ui:var(--font-ui); --mono:var(--font-mono);
   /* Scale / space / motion */
-  --fs-verdict:1.6rem; --radius:12px; --space:16px;
+  --fs-verdict:1.4rem; --radius:14px; --space:16px;
   --dur-slow:600ms; --dur-med:280ms; --ease:cubic-bezier(.2,.7,.2,1);
 
-  /* ---- Back-compat remap (legacy component vars -> tokens) ---- */
-  --bg:var(--ink-900); --card:var(--surface-card); --ink:var(--text);
-  --warn:#8a5a00; --warnbg:#fff7e6;   /* self-contained light inset box, stays legible */
-  --err:#ff6b6b;                      /* dark-theme-legible error red */
+  /* ---- Back-compat: legacy S178 dark tokens -> light neutrals (components unchanged) ---- */
+  --ink-900:var(--base);          /* app background */
+  --ink-800:#F3EAD9;              /* inputs, insets, bubbles */
+  --surface-card:var(--surface);  /* cards */
+  --surface-cream:var(--base);
+  --text:var(--ink);
+  --bg:var(--base); --card:var(--surface);
+  --accent-soft:var(--accent);    /* "soft accent" -> the tab accent (labels/headings) */
+  --brand:var(--accent); --brand-rgb:var(--accent-rgb);
+  --hero-wash:var(--accent-wash);
+  --scrim:rgb(var(--ink-rgb) / .42);
+  --warn:#9a6a00; --warnbg:#FBF0DC;   /* self-contained light inset box */
+  --err:#C25A3C;                      /* light-theme error */
 }
+/* ---- TAB → ACCENT MAP (the single place a tab is re-themed) ---- */
+[data-tab="nature"]{--accent:var(--teal);--accent-rgb:var(--teal-rgb);--accent-deep:var(--teal-deep)}
+[data-tab="today"] {--accent:var(--coral);--accent-rgb:var(--coral-rgb);--accent-deep:var(--coral-deep)}
+[data-tab="friend"]{--accent:var(--rose);--accent-rgb:var(--rose-rgb);--accent-deep:var(--rose-deep)}
+[data-tab]{--accent-wash:rgb(var(--accent-rgb)/.12);--accent-edge:rgb(var(--accent-rgb)/.30);--accent-glow:rgb(var(--accent-rgb)/.18)}
 * { box-sizing: border-box; }
 body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 var(--font-ui); }
 .app { max-width:760px; margin:0 auto; padding:24px 16px 64px; display:flex; flex-direction:column; gap:16px; }

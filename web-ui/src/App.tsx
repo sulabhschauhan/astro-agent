@@ -177,9 +177,12 @@ export default function App() {
   };
 
   const credits = me?.balance?.remaining_credits;
+  // Per-tab accent (the [data-tab] map in styles.css): Nature+Ask = teal,
+  // Today = coral, Friendship = rose. Drives the whole frame's accent.
+  const tabSlug = tab === "today" ? "today" : tab === "friendship" ? "friend" : "nature";
 
   return (
-    <main className="app">
+    <main className="app" data-tab={tabSlug}>
       <header className="app-header">
         <div>
           <h1>Astrologer</h1>
