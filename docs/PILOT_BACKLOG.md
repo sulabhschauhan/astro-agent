@@ -36,6 +36,13 @@ active deploy push and the loose ends we hit along the way.
   `requirements-web.txt` reconcile vs a Linux `pip freeze`.
 
 ## Deferred (until real traffic / later)
+- [ ] **Richer "nature" voice for the free reveal (S178 Phase 1.1 follow-up).** The reveal currently
+  uses a DETERMINISTIC, modest, tendency-framed voice (composed from computed facts + the sourced
+  gana table — free + abuse-safe). A warmer, "creepily accurate" second-person voice (The Pattern
+  style) would read better but costs per anonymous visitor (LLM) and opens an abuse surface. Options
+  when revisited: (a) an LLM pass gated behind login or a tight rate limit; (b) a larger curated,
+  SOURCED trait layer (not fabricated); (c) keep deterministic but hand-polish the phrasings. Decide
+  economics first. Sulabh asked to backlog this (S178).
 - [ ] **Retention Phase B** (legacy JSONL → SQLite backfill, archive 30d then delete, parity-checked)
   **+ Phase D** (T1 question free-text scrub @90d, T2 @30d — manual sweep). Ratified as deferred until
   real traffic; do NOT bundle into the pilot.
