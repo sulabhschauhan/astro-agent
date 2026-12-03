@@ -13,7 +13,7 @@ export default function BirthForm({ onSubmit, loading, error, initial }: Props) 
   const [dob, setDob] = useState(initial?.dob ?? "");
   const [tob, setTob] = useState(initial?.tob ?? "");
   const [place, setPlace] = useState(initial?.place ?? "");
-  const [sure, setSure] = useState(initial?.birth_time_confident ?? false);
+  const [sure, setSure] = useState(initial?.birth_time_confident ?? true);
 
   // Place autocomplete: typed text -> standardized suggestions from the backend.
   const [suggestions, setSuggestions] = useState<PlaceCandidate[]>([]);
@@ -30,7 +30,7 @@ export default function BirthForm({ onSubmit, loading, error, initial }: Props) 
     setDob(initial.dob ?? "");
     setTob(initial.tob ?? "");
     setPlace(initial.place ?? "");
-    setSure(initial.birth_time_confident ?? false);
+    setSure(initial.birth_time_confident ?? true);
     setChosen(!!initial.place);
     skipNext.current = true; // the programmatic setPlace must not fire a search
   }, [initial]);

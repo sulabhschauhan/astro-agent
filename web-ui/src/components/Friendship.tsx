@@ -15,7 +15,7 @@ const EMPTY: BirthDetails = {
   dob: "",
   tob: "",
   place: "",
-  birth_time_confident: false,
+  birth_time_confident: true,
 };
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong.");
