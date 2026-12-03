@@ -135,13 +135,20 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 .legal-footer { text-align:center; font-size:.8rem; color:var(--muted); margin-top:8px; }
 .legal-footer a { color:var(--muted); }
 
-/* ---- Free pre-login nature reveal (S178; AstroSage-style sections S178.2) ---- */
+/* ---- Free pre-login nature reveal (S178; editorial one-page layout S178.3) ---- */
 .reveal { display:flex; flex-direction:column; gap:16px; }
-.reveal-head { border-color:var(--accent-soft); }
-.reveal-headline { margin:0 0 6px; color:var(--text); }
-.reveal-fine { margin:0; color:var(--muted); font-size:.8rem; line-height:1.5; }
-.reveal-section h3 { margin:0 0 8px; font-size:1rem; color:var(--accent-soft); letter-spacing:.3px; }
-.reveal-section p { margin:0; line-height:1.65; }
+/* Hero: a warm title leads; the jargon identity is demoted to a caption. */
+.reveal-hero { border-color:var(--accent-soft); background:linear-gradient(180deg, rgba(226,85,43,.06), transparent 70%); }
+.reveal-eyebrow { margin:0 0 6px; font-size:.72rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--accent-soft); }
+.reveal-title { margin:0; font-family:var(--font-display); font-weight:600; font-size:1.8rem; line-height:1.15; color:var(--text); }
+.reveal-identity { margin:10px 0 0; color:var(--muted); font-size:.9rem; font-family:var(--font-mono); }
+.reveal-fine { margin:14px 0 0; color:var(--muted); font-size:.8rem; line-height:1.5; }
+/* One cohesive reading panel: sub-headed sections divided by hairlines (not cells). */
+.reveal-reading { padding:0; overflow:hidden; }
+.reveal-section { padding:18px 20px; border-top:1px solid var(--line); }
+.reveal-section:first-child { border-top:none; }
+.reveal-section h3 { margin:0 0 8px; font-size:.8rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--accent-soft); }
+.reveal-section p { margin:0; line-height:1.7; }
 .reveal-chart summary { cursor:pointer; font-weight:600; color:var(--muted); }
 .chart-grid { margin:12px 0 0; display:flex; flex-direction:column; gap:0; }
 .chart-row { display:flex; justify-content:space-between; gap:12px; border-bottom:1px solid var(--line); padding:7px 0; }

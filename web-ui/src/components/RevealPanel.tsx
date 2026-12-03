@@ -1,14 +1,22 @@
 import type { TeaserResponse } from "../api";
 
 /**
- * The free, pre-login "nature & behaviour" reveal (S178), restructured S178.2 to
- * an AstroSage-style multi-section reading: the LAYMAN prose lives in titled
- * section cards; the TECHNICAL chart details are segregated into their own panel
- * at the end (never mixed into the prose). The deep, sourced reading is the gated
- * Ask tab; this is the value-first teaser.
+ * The free, pre-login "nature & behaviour" reveal (S178; editorial layout S178.3).
+ * Reads as ONE page, not a stack of notebook cells: a warm hero title ("What the
+ * stars say about you"), the jargon identity line DEMOTED to a caption, then the
+ * sections as sub-headed paragraphs inside a single reading panel, and the
+ * technical chart details tucked into a collapsible at the end. The deep, sourced
+ * reading is the gated Ask tab; this is the value-first teaser.
  */
 export default function RevealPanel({ teaser }: { teaser: TeaserResponse }) {
   const sig = teaser.signature || {};
+
+  // Jargon identity -> a small caption under the warm title, never the headline.
+  const idBits: string[] = [];
+  if (sig.nakshatra) idBits.push(`${sig.nakshatra} Moon`);
+  if (sig.ascendant) idBits.push(`${sig.ascendant} rising`);
+  if (sig.gana) idBits.push(`${sig.gana} nature`);
+
   const chartRows: Array<[string, string]> = [];
   if (sig.nakshatra)
     chartRows.push(["Moon nakshatra", `${sig.nakshatra}${sig.pada ? ` · pada ${sig.pada}` : ""}`]);
@@ -25,19 +33,23 @@ export default function RevealPanel({ teaser }: { teaser: TeaserResponse }) {
 
   return (
     <div className="reveal">
-      {teaser.headline && (
-        <div className="card reveal-head">
-          <p className="verdict reveal-headline">{teaser.headline}</p>
-          <p className="reveal-fine">{teaser.disclaimer}</p>
+      <header className="card reveal-hero">
+        <p className="reveal-eyebrow">Your nature</p>
+        <h2 className="reveal-title">What the stars say about you</h2>
+        {idBits.length > 0 && <p className="reveal-identity">{idBits.join("  ·  ")}</p>}
+        <p className="reveal-fine">{teaser.disclaimer}</p>
+      </header>
+
+      {teaser.sections.length > 0 && (
+        <div className="card reveal-reading">
+          {teaser.sections.map((s) => (
+            <section className="reveal-section" key={s.title}>
+              <h3>{s.title}</h3>
+              <p>{s.body}</p>
+            </section>
+          ))}
         </div>
       )}
-
-      {teaser.sections.map((s) => (
-        <article className="card reveal-section" key={s.title}>
-          <h3>{s.title}</h3>
-          <p>{s.body}</p>
-        </article>
-      ))}
 
       {chartRows.length > 0 && (
         <details className="card reveal-chart">
@@ -51,8 +63,8 @@ export default function RevealPanel({ teaser }: { teaser: TeaserResponse }) {
             ))}
           </dl>
           <p className="hint">
-            These are the computed details the reading is drawn from — the astrology, kept
-            separate from the plain read above.
+            The computed details the reading is drawn from — the astrology, kept separate
+            from the plain read above.
           </p>
         </details>
       )}
