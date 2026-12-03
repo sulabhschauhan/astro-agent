@@ -9,10 +9,12 @@ active deploy push and the loose ends we hit along the way.
 - [ ] **Railway Volume at `/app/data`** — persist `accounts.sqlite` (credit balances + saved birth
   profiles) and `telemetry.sqlite` across redeploys/restarts. **LOAD-BEARING: must exist before the URL
   is shared with anyone real** (without it, every redeploy wipes all user data).
-- [ ] **Palm: ChromaDB → deterministic tagged selection** — background agent building the offline index
-  + rewiring palm retrieval (worktree-isolated, no OpenAI spend). Then: review its diff, then ONE live
-  run to validate reading quality on the deterministic payload. (This is the V1.1 "retire ChromaDB for
-  palm" item, brought forward.)
+- [ ] **Palm: ChromaDB → deterministic tagged selection** — OFFLINE-COMPLETE + committed (`7d16410`).
+  Default retrieval now reads `data/cheiro_feature_tags.json` (page-scoped, no embeddings, byte-for-byte
+  reproducible); ChromaDB kept as `ASTRO_PALM_DETERMINISTIC=0` revert; `palm_reading` now imports WITHOUT
+  chromadb. New test 20/20; index rebuilds identical. REMAINING: (a) ONE live run to confirm reading
+  quality on the deterministic payload (offline can't exercise the LLM); (b) the 3 legacy palm test
+  modules need a chromadb-working env/CI to run (chromadb is broken in the local env — pre-existing).
 
 ## Open
 - [ ] **Privacy Policy + Terms of Service pages** — real pages served from the app. Google's OAuth
