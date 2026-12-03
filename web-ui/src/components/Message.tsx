@@ -69,6 +69,11 @@ export default function Message({ m }: { m: ChatMessage }) {
           </p>
         )}
         {m.content && render(m.content)}
+        {/* S179 TODO (mockup Ask screen): per-answer SOURCE CHIPS (BPHS/KP · "show
+            the math") and tappable FOLLOW-UP suggestions are intentionally NOT built.
+            They need interpreter data the expert-mode pipeline keeps INTERNAL (S141
+            "citations internal") + a follow-ups field the API doesn't return. Add
+            only once the API exposes them — never a pipeline/LLM call from here. */}
         {m.declined && m.declined !== m.content && <p className="declined-note">{m.declined}</p>}
         {m.runId && <FeedbackButtons runId={m.runId} />}
       </div>
