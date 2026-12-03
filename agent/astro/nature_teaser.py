@@ -70,6 +70,17 @@ _GANA_NATURE: dict[str, str] = {
     "Rakshasa": "an intense, strong-willed 'rakshasa' temperament",
 }
 
+# What each graha governs in you (plain, for the per-placement sections).
+_PLANET_DOMAIN: dict[str, str] = {
+    "Sun": "your core self and sense of purpose",
+    "Moon": "your feelings and instincts",
+    "Mars": "your drive and how you assert yourself",
+    "Mercury": "how you think and communicate",
+    "Jupiter": "your sense of meaning and where you grow",
+    "Venus": "how you love and what you find beautiful",
+    "Saturn": "your discipline and where you carry weight",
+}
+
 # House-of-life themes (standard bhava significations) for where the Lagna lord sits.
 _HOUSE_THEME: dict[int, str] = {
     1: "yourself, your body and how you show up",
@@ -100,13 +111,28 @@ def _gana_for(nakshatra_name: str):
     return GANA_BY_NAKSHATRA.get(idx)
 
 
+def _placement_section(title: str, planet: str, pp: dict) -> dict | None:
+    """A life-area section composed from where a graha ACTUALLY sits (not a
+    generic sign template) -- every line anchored to the person's own chart."""
+    pl = pp.get(planet)
+    if not isinstance(pl, dict):
+        return None
+    house = pl.get("house")
+    domain = _PLANET_DOMAIN.get(planet)
+    if not isinstance(house, int) or house not in _HOUSE_THEME or not domain:
+        return None
+    return {"title": title,
+            "body": (f"Your {planet} — {domain} — sits in your {_ordinal(house)} "
+                     f"house, so it tends to play out through {_HOUSE_THEME[house]}.")}
+
+
 def build_nature_teaser(chart: dict) -> dict:
     """Compose the deterministic nature teaser from a calculate_chart dict.
 
     Returns a view dict:
       headline      -- short identity line for the 'verdict' treatment / screenshot
       signature     -- the raw computed anchors (chips)
-      nature        -- 2-4 plain-English tendency sentences
+      sections      -- titled plain-English sections [{title, body}] (the reading)
       dasha_line    -- "You're in a X-Y chapter through <date>."
       dasha         -- structured {mahadasha, antardasha} with dates
       disclaimer    -- the honest, no-fixed-fate line
@@ -134,38 +160,46 @@ def build_nature_teaser(chart: dict) -> dict:
         "gana": gana,
     }
 
-    nature: list[str] = []
-    # 1. Moon nakshatra + its lord -> inner world.
+    # ---- SECTIONS: the plain-language reading, AstroSage-style multi-section ----
+    # Each section is a titled paragraph composed from the person's OWN placements.
+    # The chart jargon (nakshatra/lagna/gana) lives in `signature`, NOT here, so the
+    # UI can keep the layman reading and the technical panel separate.
+    name = (chart.get("birth_details") or {}).get("name") or ""
+    lead = f"{name.split()[0]}, " if name.strip() else ""  # first name, AstroSage-style
+
+    sections: list[dict] = []
+
+    # 1. Character / emotional core (Moon nakshatra + lord + gana + sign).
+    char: list[str] = []
     if nak and nak_lord and nak_lord in _PLANET_NATURE:
         pada_txt = f" ({_ordinal(pada)} pada)" if pada else ""
-        nature.append(
-            f"Your Moon rides {nak}{pada_txt}, ruled by {nak_lord} — so your "
-            f"inner world tends to run on {_PLANET_NATURE[nak_lord]}."
-        )
-    # 2. Gana temperament.
+        char.append(f"Your Moon rides {nak}{pada_txt}, ruled by {nak_lord}, so your "
+                    f"inner world tends to run on {_PLANET_NATURE[nak_lord]}.")
     if gana and gana in _GANA_NATURE:
-        nature.append(
-            f"That star carries {_GANA_NATURE[gana]} — how you meet people when "
-            f"your guard is down."
-        )
-    # 3. Moon sign emotional nature.
+        char.append(f"The star carries {_GANA_NATURE[gana]} — how you meet people "
+                    f"once your guard is down.")
     if moon_sign and moon_sign in _SIGN_NATURE:
-        nature.append(
-            f"With the Moon in {moon_sign}, you tend to feel things "
-            f"{_SIGN_NATURE[moon_sign]}."
-        )
-    # 4. Lagna + Lagna-lord placement -> outward self.
-    asc_house = None
-    if asc_lord and isinstance(pp.get(asc_lord), dict):
-        asc_house = pp[asc_lord].get("house")
+        char.append(f"With the Moon in {moon_sign}, you tend to feel things "
+                    f"{_SIGN_NATURE[moon_sign]}.")
+    if char:
+        sections.append({"title": "Character", "body": lead + " ".join(char)})
+
+    # 2. How you come across (Lagna + Lagna-lord placement).
+    asc_house = pp[asc_lord].get("house") if isinstance(pp.get(asc_lord), dict) else None
     if ascendant and asc_lord and asc_lord in _PLANET_NATURE:
-        tail = ""
+        body = f"To the world you lead as {ascendant} rising."
         if isinstance(asc_house, int) and asc_house in _HOUSE_THEME:
-            tail = (f", and its ruler {asc_lord} sits in your {_ordinal(asc_house)} "
-                    f"house — so that energy pours into {_HOUSE_THEME[asc_house]}")
-        nature.append(
-            f"To the world you lead as {ascendant} rising{tail}."
-        )
+            body += (f" Its ruler {asc_lord} sits in your {_ordinal(asc_house)} house, "
+                     f"so {_PLANET_NATURE[asc_lord]} shapes how you show up — most "
+                     f"around {_HOUSE_THEME[asc_house]}.")
+        sections.append({"title": "How you come across", "body": body})
+
+    # 3-6. Life-area sections from the REAL placements of the key grahas.
+    for title, planet in (("Your mind", "Mercury"), ("Drive & energy", "Mars"),
+                          ("Love & connection", "Venus"), ("Purpose & direction", "Sun")):
+        sec = _placement_section(title, planet, pp)
+        if sec:
+            sections.append(sec)
 
     # Dasha line (the "you are in your X chapter until <date>" hook).
     dasha: dict = {}
@@ -183,6 +217,11 @@ def build_nature_teaser(chart: dict) -> dict:
         else:
             dasha_line = (f"Right now you're in your {md['lord']} chapter"
                           + (f", running through {md['end']}." if md.get("end") else "."))
+    if dasha_line:
+        sections.append({"title": "Right now",
+                         "body": (dasha_line + " This is the chapter of life you're "
+                                  "moving through — it colours the themes above, and "
+                                  "shifts as the years turn.")})
 
     headline = None
     if nak and ascendant:
@@ -193,7 +232,7 @@ def build_nature_teaser(chart: dict) -> dict:
     return {
         "headline": headline,
         "signature": signature,
-        "nature": nature,
+        "sections": sections,
         "dasha_line": dasha_line,
         "dasha": dasha,
         "disclaimer": (

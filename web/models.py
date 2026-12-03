@@ -59,7 +59,7 @@ class TeaserResponse(BaseModel):
     kundali: str
     headline: Optional[str] = None
     signature: dict[str, Any] = Field(default_factory=dict)
-    nature: list[str] = Field(default_factory=list)
+    sections: list[dict[str, Any]] = Field(default_factory=list)  # [{title, body}]
     dasha_line: Optional[str] = None
     dasha: dict[str, Any] = Field(default_factory=dict)
     disclaimer: str = ""

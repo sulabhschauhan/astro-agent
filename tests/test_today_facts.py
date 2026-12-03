@@ -47,6 +47,7 @@ def test_days_ahead_strip():
 def test_disclaimer_is_weather_not_forecast():
     d = build_today_view(CHART, as_of=AS_OF)["disclaimer"].lower()
     assert "weather" in d and "not a forecast" in d
+    assert "changes each day" in d  # must NOT read as "your reading never changes"
 
 
 def test_events_surface_dasha_change():

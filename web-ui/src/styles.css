@@ -135,15 +135,18 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 .legal-footer { text-align:center; font-size:.8rem; color:var(--muted); margin-top:8px; }
 .legal-footer a { color:var(--muted); }
 
-/* ---- Free pre-login nature reveal (S178, Phase 1.1) ---- */
-.reveal { display:flex; flex-direction:column; gap:12px; border-color:var(--accent-soft); box-shadow:0 0 0 1px rgba(232,163,61,.12); }
-.reveal-headline { margin:0; color:var(--text); }
-.reveal-chips { display:flex; gap:8px; flex-wrap:wrap; }
-.reveal-chip { font-size:.78rem; font-weight:600; color:var(--accent-soft); background:rgba(226,85,43,.1); border:1px solid rgba(226,85,43,.28); border-radius:999px; padding:3px 11px; white-space:nowrap; }
-.reveal-nature { display:flex; flex-direction:column; gap:8px; }
-.reveal-nature p { margin:0; line-height:1.6; }
-.reveal-dasha { margin:0; color:var(--accent-soft); font-weight:600; }
-.reveal-fine { margin:4px 0 0; color:var(--muted); font-size:.8rem; line-height:1.5; }
+/* ---- Free pre-login nature reveal (S178; AstroSage-style sections S178.2) ---- */
+.reveal { display:flex; flex-direction:column; gap:16px; }
+.reveal-head { border-color:var(--accent-soft); }
+.reveal-headline { margin:0 0 6px; color:var(--text); }
+.reveal-fine { margin:0; color:var(--muted); font-size:.8rem; line-height:1.5; }
+.reveal-section h3 { margin:0 0 8px; font-size:1rem; color:var(--accent-soft); letter-spacing:.3px; }
+.reveal-section p { margin:0; line-height:1.65; }
+.reveal-chart summary { cursor:pointer; font-weight:600; color:var(--muted); }
+.chart-grid { margin:12px 0 0; display:flex; flex-direction:column; gap:0; }
+.chart-row { display:flex; justify-content:space-between; gap:12px; border-bottom:1px solid var(--line); padding:7px 0; }
+.chart-row dt { color:var(--muted); font-size:.85rem; margin:0; }
+.chart-row dd { margin:0; font-family:var(--font-mono); font-size:.85rem; color:var(--text); text-align:right; }
 
 /* ---- Today tab (S178, Phase 3.1) ---- */
 .today { display:flex; flex-direction:column; gap:16px; }

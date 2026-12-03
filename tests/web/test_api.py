@@ -230,7 +230,8 @@ def test_teaser_is_free_for_anonymous(anon_client, calls, monkeypatch):
     d = r.json()
     assert d["headline"] == "Vishakha Moon · Sagittarius rising"
     assert d["signature"]["gana"] == "Rakshasa"          # sourced GANA table
-    assert any("Vishakha" in s for s in d["nature"])     # anchored, not Barnum
+    assert any("Vishakha" in sec["body"] for sec in d["sections"])  # anchored, not Barnum
+    assert any(sec["title"] == "Character" for sec in d["sections"])
     assert d["dasha_line"] and "Ketu" in d["dasha_line"]
     assert d["disclaimer"] and d["kundali"] == "KUNDALI"
     assert "score" not in d and "total" not in d         # never a number
@@ -241,7 +242,7 @@ def test_teaser_survives_sparse_chart(anon_client, calls):
     r = anon_client.post("/api/teaser", json=BIRTH)  # calls -> minimal CHART
     assert r.status_code == 200
     d = r.json()
-    assert d["nature"] == [] and d["headline"] is None and d["kundali"] == "KUNDALI"
+    assert d["sections"] == [] and d["headline"] is None and d["kundali"] == "KUNDALI"
 
 
 def test_teaser_bad_chart_is_400(anon_client, monkeypatch):

@@ -31,13 +31,18 @@ export interface DashaPeriod {
   end?: string;
 }
 
+export interface NatureSection {
+  title: string;
+  body: string;
+}
+
 // Free, pre-login nature reveal (S178).
 export interface TeaserResponse {
   chart_id: string | null;
   kundali: string;
   headline: string | null;
   signature: NatureSignature;
-  nature: string[];
+  sections: NatureSection[];
   dasha_line: string | null;
   dasha: { mahadasha?: DashaPeriod; antardasha?: DashaPeriod };
   disclaimer: string;

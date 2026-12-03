@@ -1,43 +1,61 @@
 import type { TeaserResponse } from "../api";
 
 /**
- * The free, pre-login "nature & behaviour" reveal (S178). A value-first hook:
- * a specific, non-Barnum read of the visitor's temperament BEFORE any login.
- * The deep, sourced interpretation lives behind the gated Ask box below it.
+ * The free, pre-login "nature & behaviour" reveal (S178), restructured S178.2 to
+ * an AstroSage-style multi-section reading: the LAYMAN prose lives in titled
+ * section cards; the TECHNICAL chart details are segregated into their own panel
+ * at the end (never mixed into the prose). The deep, sourced reading is the gated
+ * Ask tab; this is the value-first teaser.
  */
 export default function RevealPanel({ teaser }: { teaser: TeaserResponse }) {
   const sig = teaser.signature || {};
-  const chips: string[] = [];
-  if (sig.nakshatra) chips.push(`${sig.nakshatra}${sig.pada ? ` · pada ${sig.pada}` : ""}`);
-  if (sig.moon_sign) chips.push(`Moon in ${sig.moon_sign}`);
-  if (sig.ascendant) chips.push(`${sig.ascendant} rising`);
-  if (sig.gana) chips.push(`${sig.gana} gana`);
+  const chartRows: Array<[string, string]> = [];
+  if (sig.nakshatra)
+    chartRows.push(["Moon nakshatra", `${sig.nakshatra}${sig.pada ? ` · pada ${sig.pada}` : ""}`]);
+  if (sig.nakshatra_lord) chartRows.push(["Nakshatra lord", sig.nakshatra_lord]);
+  if (sig.moon_sign) chartRows.push(["Moon sign", sig.moon_sign]);
+  if (sig.ascendant)
+    chartRows.push(["Ascendant", `${sig.ascendant}${sig.ascendant_lord ? ` (lord ${sig.ascendant_lord})` : ""}`]);
+  if (sig.gana) chartRows.push(["Gana", sig.gana]);
+  if (teaser.dasha?.mahadasha?.lord) {
+    const md = teaser.dasha.mahadasha.lord;
+    const ad = teaser.dasha.antardasha?.lord;
+    chartRows.push(["Current period", ad ? `${md}–${ad}` : md]);
+  }
 
   return (
-    <section className="card reveal" aria-label="Your nature">
-      {teaser.headline && <p className="verdict reveal-headline">{teaser.headline}</p>}
-
-      {chips.length > 0 && (
-        <div className="reveal-chips">
-          {chips.map((c) => (
-            <span className="reveal-chip" key={c}>
-              {c}
-            </span>
-          ))}
+    <div className="reveal">
+      {teaser.headline && (
+        <div className="card reveal-head">
+          <p className="verdict reveal-headline">{teaser.headline}</p>
+          <p className="reveal-fine">{teaser.disclaimer}</p>
         </div>
       )}
 
-      {teaser.nature.length > 0 && (
-        <div className="reveal-nature">
-          {teaser.nature.map((s, i) => (
-            <p key={i}>{s}</p>
-          ))}
-        </div>
+      {teaser.sections.map((s) => (
+        <article className="card reveal-section" key={s.title}>
+          <h3>{s.title}</h3>
+          <p>{s.body}</p>
+        </article>
+      ))}
+
+      {chartRows.length > 0 && (
+        <details className="card reveal-chart">
+          <summary>The chart behind this reading</summary>
+          <dl className="chart-grid">
+            {chartRows.map(([k, v]) => (
+              <div className="chart-row" key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="hint">
+            These are the computed details the reading is drawn from — the astrology, kept
+            separate from the plain read above.
+          </p>
+        </details>
       )}
-
-      {teaser.dasha_line && <p className="reveal-dasha">{teaser.dasha_line}</p>}
-
-      <p className="reveal-fine">{teaser.disclaimer}</p>
-    </section>
+    </div>
   );
 }

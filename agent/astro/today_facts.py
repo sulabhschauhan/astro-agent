@@ -301,9 +301,9 @@ def build_today_view(chart: dict, as_of: date | None = None, days: int = 10) -> 
             "days_ahead": days_ahead,
             "events": events,
             "disclaimer": (
-                "This is the astrological weather for your chart — where the sky sits "
-                "relative to your birth chart today — not a forecast of events, and "
-                "the same chart always gives the same reading."
+                "This is today's astrological weather — where the sky sits against your "
+                "birth chart right now, not a forecast of events. It changes each day as "
+                "the planets move; it's computed from real astronomy, never guessed."
             ),
         }
     except Exception as exc:  # noqa: BLE001 -- a bad chart costs Today, never the app
