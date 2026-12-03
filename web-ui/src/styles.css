@@ -13,8 +13,8 @@
 :root {
   /* ===================== PALETTE REFERENCE (edit here) ===================== */
   /* Global neutrals (shared by every tab) */
-  --base:#FBF4E4; --surface:#FFFFFF; --ink:#2E2A26; --ink-rgb:46 42 38;
-  --muted:#8A817A; --line:#ECE2D5; --gold:#E6B566;
+  --base:#FAFAFA; --surface:#FFFFFF; --ink:#2E2A26; --ink-rgb:46 42 38;
+  --muted:#8A817A; --line:#E7E7E7; --gold:#E6B566;
   /* Accent families — teal = Nature/Ask, coral = Today, rose = Friendship */
   --teal:#3F9E95; --teal-rgb:63 158 149; --teal-deep:#2E7E76;
   --coral:#E07A5A; --coral-rgb:224 122 90; --coral-deep:#C25A3C;
@@ -42,7 +42,7 @@
 
   /* ---- Back-compat: legacy S178 dark tokens -> light neutrals (components unchanged) ---- */
   --ink-900:var(--base);          /* app background */
-  --ink-800:#F3EAD9;              /* inputs, insets, bubbles */
+  --ink-800:#F2F2F2;              /* inputs, insets, bubbles */
   --surface-card:var(--surface);  /* cards */
   --surface-cream:var(--base);
   --text:var(--ink);
