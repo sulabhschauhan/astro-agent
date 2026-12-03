@@ -53,6 +53,18 @@ from agent.prompt_builder import DISCLAIMER
 from ingestion.query_engine import multi_source_search
 
 
+# ─── S177: pin this module to the ChromaDB retrieval revert path ────────────
+# V1.1 "retire ChromaDB for palm" flipped the DEFAULT to deterministic tagged
+# selection (data/cheiro_feature_tags.json), which does NOT call search(). The
+# tests in this module mock `search` (_FakeSearch) and assert the one-call /
+# page-range Chroma contract (incl. the S81/S82 tests), so force the preserved
+# flag-off revert path for every test here. The deterministic default is pinned
+# by tests/interpretive/test_palm_deterministic_retrieval.py.
+@pytest.fixture(autouse=True)
+def _s177_pin_chromadb_retrieval_path(monkeypatch):
+    monkeypatch.setenv("ASTRO_PALM_DETERMINISTIC", "0")
+
+
 # ─── Fakes (unchanged from pre-P5) ──────────────────────────────────────
 
 

@@ -52,6 +52,16 @@ from tests.interpretive.test_palm_reading import (
 )
 
 
+# ─── S177: pin this module to the ChromaDB retrieval revert path ────────────
+# These tests mock `search` and run the pipeline; the S177 default is now
+# deterministic tagged selection (no search() call). Force the preserved
+# flag-off revert path so the mocked-search contract holds. See
+# tests/interpretive/test_palm_deterministic_retrieval.py for the new default.
+@pytest.fixture(autouse=True)
+def _s177_pin_chromadb_retrieval_path(monkeypatch):
+    monkeypatch.setenv("ASTRO_PALM_DETERMINISTIC", "0")
+
+
 # ─── Fixtures: the captured LEFT life-line prose ────────────────────────
 #
 # Shape and wording taken from the real dogfood LIFE LINE field

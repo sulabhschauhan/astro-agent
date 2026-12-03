@@ -136,10 +136,21 @@ from agent.interpretive.feature_needles import (
     RETRIEVAL_NEEDLES as _RETRIEVAL_NEEDLES,
 )
 from agent.prompt_builder import DISCLAIMER
-from ingestion.query_engine import search
 
 if TYPE_CHECKING:
     from openai import OpenAI
+
+
+def search(*args, **kwargs):
+    """Lazy proxy to ingestion.query_engine.search (S177, V1.1 'retire
+    ChromaDB for palm'). The query_engine import -- and therefore chromadb --
+    is pulled in ONLY when the ChromaDB revert retrieval path is actually
+    taken (_deterministic_retrieval_enabled() is False). The default
+    deterministic tagged-selection path never calls this, so palm_reading
+    imports and runs cleanly WITHOUT chromadb installed. Tests monkeypatch
+    palm_reading.search directly, which shadows this proxy."""
+    from ingestion.query_engine import search as _qe_search
+    return _qe_search(*args, **kwargs)
 
 logger = logging.getLogger(__name__)
 
@@ -267,6 +278,118 @@ def _load_feature_page_ranges() -> dict[str, tuple[int, int] | None]:
 
 
 _FEATURE_PAGE_RANGES: dict[str, tuple[int, int] | None] = _load_feature_page_ranges()
+
+# ─── Deterministic tagged-segment retrieval (V1.1 "retire ChromaDB", S177) ─
+#
+# DEFAULT ON. When enabled, per-feature retrieval reads a static, page-scoped
+# SELECTION from data/cheiro_feature_tags.json (built by
+# scripts/build_cheiro_feature_tags.py) joined against the chunk bodies in
+# data/cheiro/cheiro_clean_v1.json -- NO embeddings, NO ChromaDB, byte-for-byte
+# reproducible. Palm analog of the astrology side's deterministic domain-tag
+# selection (S166): doctrine reaches the support gate as tagged segments, not
+# vector hits.
+#
+# SUPERSEDES the S81 one-call-per-feature and S82 page-range-gate contracts:
+# those made exactly one ChromaDB search() per feature, pushing the verified
+# range as a server-side where-filter and keeping the top-N by embedding score.
+# The new default passes the feature's doctrine WHOLE (every non-empty chunk in
+# its verified page range -- "pass doctrine whole", S124), page-scoped by
+# construction. The ChromaDB search() path (_search_with_page_filter + the
+# unfiltered branch) is KEPT as the flag-OFF revert, exactly as the astrology
+# side parked chroma. Read through _deterministic_retrieval_enabled() at CALL
+# time so a test toggles it with monkeypatch (same pattern as
+# _deterministic_rules_enabled); the ChromaDB path's `search` is now a lazy
+# proxy, so OFF still needs chromadb but ON does not.
+#
+# Each selected chunk is shaped to MATCH search()'s dict EXACTLY (chunk_id,
+# text, score, book_name, topic, page_type, language, page_ref, image_path),
+# so every downstream consumer (_assemble_retrieved_passages, the support gate
+# _chunk_supports_feature, citation building, the dogfood rollup) is untouched
+# (Working Style #17). score is a 1.0 SENTINEL: page-scoping already guarantees
+# chapter provenance (what the embedding score + range gate did jointly), so
+# the support gate's NEEDLE check -- not a similarity score -- governs
+# per-chunk relevance in this mode.
+_PALM_DETERMINISTIC_RETRIEVAL: bool = True
+
+_FEATURE_TAG_INDEX_PATH = (
+    Path(__file__).resolve().parent.parent.parent / "data" / "cheiro_feature_tags.json"
+)
+_CHEIRO_CORPUS_PATH = (
+    Path(__file__).resolve().parent.parent.parent / "data" / "cheiro" / "cheiro_clean_v1.json"
+)
+_DETERMINISTIC_SCORE = 1.0  # sentinel -- see the block comment above
+
+
+def _deterministic_retrieval_enabled() -> bool:
+    """Env override wins over the module constant; the constant is read through
+    the module globals so monkeypatch.setattr works without a reload. Set env
+    ASTRO_PALM_DETERMINISTIC=0 to force the ChromaDB revert path."""
+    env = os.environ.get("ASTRO_PALM_DETERMINISTIC")
+    if env is not None:
+        return env == "1"
+    return _PALM_DETERMINISTIC_RETRIEVAL
+
+
+def _load_feature_tag_index() -> dict[str, list[dict]]:
+    """Builds feature -> [chunk dict, ...] by joining the static selection index
+    (data/cheiro_feature_tags.json) against the chunk bodies in
+    cheiro_clean_v1.json. Each chunk dict matches search()'s return shape. A
+    missing/malformed file degrades to {} -- every feature then retrieves empty
+    and declines gracefully (never a crash) -- logged once at import."""
+    try:
+        index_raw = json.loads(_FEATURE_TAG_INDEX_PATH.read_text(encoding="utf-8"))
+        corpus = json.loads(_CHEIRO_CORPUS_PATH.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001 -- a bad index must not break import
+        logger.warning(
+            "palm_reading._load_feature_tag_index: failed to load %s / %s: %s "
+            "-- deterministic retrieval will return empty for every feature.",
+            _FEATURE_TAG_INDEX_PATH, _CHEIRO_CORPUS_PATH, exc,
+        )
+        return {}
+    by_id = {
+        c["chunk_id"]: c
+        for c in corpus
+        if isinstance(c, dict) and "chunk_id" in c
+    }
+    out: dict[str, list[dict]] = {}
+    for feature, entry in index_raw.get("features", {}).items():
+        chunks: list[dict] = []
+        for cid in entry.get("chunk_ids", []):
+            rec = by_id.get(cid)
+            if rec is None:
+                continue
+            chunks.append({
+                "chunk_id":   rec["chunk_id"],
+                "text":       rec.get("text", ""),
+                "score":      _DETERMINISTIC_SCORE,
+                "book_name":  rec.get("book_name", ""),
+                "topic":      rec.get("topic", ""),
+                "page_type":  rec.get("page_type", ""),
+                "language":   rec.get("language", ""),
+                "page_ref":   rec.get("page_ref", 0),
+                "image_path": rec.get("image_path", ""),
+            })
+        out[feature] = chunks
+    return out
+
+
+_FEATURE_TAG_INDEX: dict[str, list[dict]] = _load_feature_tag_index()
+
+
+def _select_deterministic(feature: str) -> tuple[list[dict], list[tuple]]:
+    """Deterministic page-scoped selection for one feature (S177). Returns the
+    feature's WHOLE doctrine set (every non-empty chunk in its verified range,
+    ordered by page_ref then chunk_id) -- never calls search()/ChromaDB.
+    full_candidates mirrors _search_with_page_filter's dogfood-capture shape
+    [(rank, chunk_id, score), ...]; [] in production (flag off)."""
+    chunks = sorted(
+        _FEATURE_TAG_INDEX.get(feature, []),
+        key=lambda c: (c["page_ref"], c["chunk_id"]),
+    )
+    full_candidates = [
+        (i + 1, c["chunk_id"], c["score"]) for i, c in enumerate(chunks)
+    ] if _DOGFOOD_CAPTURE else []
+    return chunks, full_candidates
 
 # ─── Deterministic rule-engine path (offline-verified-extraction pilot) ───
 #
@@ -705,11 +828,17 @@ def _retrieve_per_feature(
             results[feature] = []
             full_candidates[feature] = []
             continue
-        query = _build_feature_query(feature, quality)
         try:
-            if _FEATURE_PAGE_FILTER_ENABLED:
+            if _deterministic_retrieval_enabled():
+                # S177 default: static page-scoped selection, no ChromaDB.
+                # Quality still gates WHETHER a feature is retrieved (above);
+                # the deterministic set is query-independent (page-scoped).
+                results[feature], full_candidates[feature] = _select_deterministic(feature)
+            elif _FEATURE_PAGE_FILTER_ENABLED:
+                query = _build_feature_query(feature, quality)
                 results[feature], full_candidates[feature] = _search_with_page_filter(feature, query)
             else:
+                query = _build_feature_query(feature, quality)
                 n_results = 30 if _DOGFOOD_CAPTURE else _N_RESULTS_PER_FEATURE
                 all_results = search(
                     query, n_results=n_results, book_name=_CHEIRO_BOOK

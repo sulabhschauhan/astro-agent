@@ -50,6 +50,15 @@ def _redirect_capture_net_sink(tmp_path, monkeypatch):
     monkeypatch.setattr(capture_net, "_CAPTURE_NET_PATH", tmp_path / "_autouse_capture_net" / "failures.jsonl")
 
 
+# ─── S177: pin this module to the ChromaDB retrieval revert path ────────────
+# These tests mock `search` and run the pipeline; the S177 default is now
+# deterministic tagged selection (no search() call). Force the preserved
+# flag-off revert path. New default: test_palm_deterministic_retrieval.py.
+@pytest.fixture(autouse=True)
+def _s177_pin_chromadb_retrieval_path(monkeypatch):
+    monkeypatch.setenv("ASTRO_PALM_DETERMINISTIC", "0")
+
+
 # ─── Stub client for the LLM-fallback's own resolutions JSON shape ─────────
 # _FakeClient/_FakeCompletions (test_palm_reading.py) is generic enough to
 # reuse directly -- it just returns whatever `content` string it's given,

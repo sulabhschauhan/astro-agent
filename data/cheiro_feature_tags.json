@@ -1,0 +1,190 @@
+{
+  "_comment": "S177 deterministic palm retrieval index (V1.1 'retire ChromaDB for palm'). Palm analog of data/domain_tags_bphs.json. Each feature maps to the cheiro_clean_v1.json chunk_ids whose page_ref falls in its verified [start,end] range (empty-text pages dropped). Selection only -- chunk bodies live in data/cheiro/cheiro_clean_v1.json, joined at runtime by agent/interpretive/palm_reading.py. Regenerate with scripts/build_cheiro_feature_tags.py; never hand-edit. A null range = honest empty (no guessed range), S124 fail-safe.",
+  "_provenance": {
+    "source_corpus": "data/cheiro/cheiro_clean_v1.json",
+    "source_ranges": "data/cheiro_feature_pages.json",
+    "book_name": "cheiroslanguageo00chei_1"
+  },
+  "features": {
+    "life line": {
+      "start": 133,
+      "end": 139,
+      "source_chapter": "LINE OF LIFE",
+      "chunk_ids": [
+        "cheiroslanguageo00chei_1_p133",
+        "cheiroslanguageo00chei_1_p134",
+        "cheiroslanguageo00chei_1_p135",
+        "cheiroslanguageo00chei_1_p136",
+        "cheiroslanguageo00chei_1_p137",
+        "cheiroslanguageo00chei_1_p138",
+        "cheiroslanguageo00chei_1_p139"
+      ]
+    },
+    "head line": {
+      "start": 145,
+      "end": 155,
+      "source_chapter": "LINE OF HEAD (spans chapters VII, VIII, IX -- all head-line doctrine)",
+      "chunk_ids": [
+        "cheiroslanguageo00chei_1_p145",
+        "cheiroslanguageo00chei_1_p146",
+        "cheiroslanguageo00chei_1_p147",
+        "cheiroslanguageo00chei_1_p148",
+        "cheiroslanguageo00chei_1_p149",
+        "cheiroslanguageo00chei_1_p150",
+        "cheiroslanguageo00chei_1_p151",
+        "cheiroslanguageo00chei_1_p152",
+        "cheiroslanguageo00chei_1_p153",
+        "cheiroslanguageo00chei_1_p154",
+        "cheiroslanguageo00chei_1_p155"
+      ]
+    },
+    "heart line": {
+      "start": 156,
+      "end": 161,
+      "source_chapter": "LINE OF HEART",
+      "chunk_ids": [
+        "cheiroslanguageo00chei_1_p156",
+        "cheiroslanguageo00chei_1_p157",
+        "cheiroslanguageo00chei_1_p159",
+        "cheiroslanguageo00chei_1_p160",
+        "cheiroslanguageo00chei_1_p161"
+      ]
+    },
+    "fate line": {
+      "start": 162,
+      "end": 165,
+      "source_chapter": "LINE OF FATE",
+      "chunk_ids": [
+        "cheiroslanguageo00chei_1_p162",
+        "cheiroslanguageo00chei_1_p163",
+        "cheiroslanguageo00chei_1_p164",
+        "cheiroslanguageo00chei_1_p165"
+      ]
+    },
+    "sun line": {
+      "start": 166,
+      "end": 170,
+      "source_chapter": "LINE OF SUN",
+      "chunk_ids": [
+        "cheiroslanguageo00chei_1_p166",
+        "cheiroslanguageo00chei_1_p167",
+        "cheiroslanguageo00chei_1_p168",
+        "cheiroslanguageo00chei_1_p169",
+        "cheiroslanguageo00chei_1_p170"
+      ]
+    },
+    "thumb": {
+      "start": 85,
+      "end": 92,
+      "source_chapter": "THE THUMB",
+      "chunk_ids": [
+        "cheiroslanguageo00chei_1_p85",
+        "cheiroslanguageo00chei_1_p86",
+        "cheiroslanguageo00chei_1_p87",
+        "cheiroslanguageo00chei_1_p88",
+        "cheiroslanguageo00chei_1_p89",
+        "cheiroslanguageo00chei_1_p90",
+        "cheiroslanguageo00chei_1_p92"
+      ]
+    },
+    "fingers": {
+      "start": 93,
+      "end": 97,
+      "source_chapter": "THE FINGERS",
+      "chunk_ids": [
+        "cheiroslanguageo00chei_1_p93",
+        "cheiroslanguageo00chei_1_p94",
+        "cheiroslanguageo00chei_1_p95",
+        "cheiroslanguageo00chei_1_p96",
+        "cheiroslanguageo00chei_1_p97"
+      ]
+    },
+    "mount of venus": {
+      "start": 111,
+      "end": 113,
+      "source_chapter": "THE MOUNTS (no Venus-specific sub-range provided; the mounts chapter is a single 111-113 block covering all mounts)",
+      "chunk_ids": [
+        "cheiroslanguageo00chei_1_p111",
+        "cheiroslanguageo00chei_1_p112",
+        "cheiroslanguageo00chei_1_p113"
+      ]
+    },
+    "mount of jupiter": {
+      "start": 111,
+      "end": 113,
+      "source_chapter": "THE MOUNTS (no Jupiter-specific sub-range provided; same 111-113 block as mount of venus)",
+      "chunk_ids": [
+        "cheiroslanguageo00chei_1_p111",
+        "cheiroslanguageo00chei_1_p112",
+        "cheiroslanguageo00chei_1_p113"
+      ]
+    },
+    "markings/other features": {
+      "start": null,
+      "end": null,
+      "source_chapter": null,
+      "reason": "No chapter in the S81 instructing prompt's range map corresponds to marks/crosses/stars/signs doctrine. 'GENERAL LINES' (120-132) is a distinct classical category (minor lines: Via Lascivia, girdle of Venus context, travel/influence lines etc.), not signs-and-marks doctrine -- mapping 'markings/other features' onto it would be a guess, not a verified range, and the instructing prompt explicitly says not to guess. Falls through to unfiltered retrieval at runtime (see palm_reading._search_with_page_filter).",
+      "chunk_ids": []
+    },
+    "mount of saturn": {
+      "start": 111,
+      "end": 113,
+      "source_chapter": "THE MOUNTS (shared 111-113 block, all mounts)",
+      "chunk_ids": [
+        "cheiroslanguageo00chei_1_p111",
+        "cheiroslanguageo00chei_1_p112",
+        "cheiroslanguageo00chei_1_p113"
+      ]
+    },
+    "mount of apollo": {
+      "start": 111,
+      "end": 113,
+      "source_chapter": "THE MOUNTS (shared 111-113 block, all mounts)",
+      "chunk_ids": [
+        "cheiroslanguageo00chei_1_p111",
+        "cheiroslanguageo00chei_1_p112",
+        "cheiroslanguageo00chei_1_p113"
+      ]
+    },
+    "mount of mercury": {
+      "start": 111,
+      "end": 113,
+      "source_chapter": "THE MOUNTS (shared 111-113 block, all mounts)",
+      "chunk_ids": [
+        "cheiroslanguageo00chei_1_p111",
+        "cheiroslanguageo00chei_1_p112",
+        "cheiroslanguageo00chei_1_p113"
+      ]
+    },
+    "mount of mars positive": {
+      "start": 111,
+      "end": 113,
+      "source_chapter": "THE MOUNTS (shared 111-113 block, all mounts)",
+      "chunk_ids": [
+        "cheiroslanguageo00chei_1_p111",
+        "cheiroslanguageo00chei_1_p112",
+        "cheiroslanguageo00chei_1_p113"
+      ]
+    },
+    "mount of mars negative": {
+      "start": 111,
+      "end": 113,
+      "source_chapter": "THE MOUNTS (shared 111-113 block, all mounts)",
+      "chunk_ids": [
+        "cheiroslanguageo00chei_1_p111",
+        "cheiroslanguageo00chei_1_p112",
+        "cheiroslanguageo00chei_1_p113"
+      ]
+    },
+    "mount of luna": {
+      "start": 111,
+      "end": 113,
+      "source_chapter": "THE MOUNTS (shared 111-113 block, all mounts)",
+      "chunk_ids": [
+        "cheiroslanguageo00chei_1_p111",
+        "cheiroslanguageo00chei_1_p112",
+        "cheiroslanguageo00chei_1_p113"
+      ]
+    }
+  }
+}
