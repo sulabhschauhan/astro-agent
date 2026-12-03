@@ -14,6 +14,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
@@ -121,6 +122,28 @@ def friendship(req: FriendCompatRequest, user_id: str = Depends(require_user)):
 def places(q: str = ""):
     """Standardized location suggestions for the birth-place autocomplete."""
     return service.place_candidates(q)
+
+
+_LEGAL_DIR = Path(__file__).resolve().parent / "legal"
+
+
+def _legal_page(name: str) -> FileResponse:
+    path = _LEGAL_DIR / name
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="not found")
+    return FileResponse(path, media_type="text/html")
+
+
+# Legal pages (S177). Registered ABOVE the catch-all StaticFiles("/") mount at
+# the bottom of this file so they resolve before the SPA fallthrough.
+@app.get("/privacy", include_in_schema=False)
+def privacy():
+    return _legal_page("privacy.html")
+
+
+@app.get("/terms", include_in_schema=False)
+def terms():
+    return _legal_page("terms.html")
 
 
 @app.post("/api/feedback")

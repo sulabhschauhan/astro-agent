@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy - Astrologer AI</title>
+<style>
+:root { --bg:#f6f7f9; --card:#fff; --ink:#1f2933; --muted:#667085; --line:#d9dee5; --accent:#2f5d8a; --warn:#8a5a00; --warnbg:#fff7e6; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+main { max-width:760px; margin:0 auto; padding:24px 16px 64px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px 22px; margin-bottom:16px; }
+h1 { margin:0 0 4px; font-size:1.6rem; }
+h2 { margin:0 0 8px; font-size:1.1rem; }
+p, li { margin:6px 0; }
+ul { padding-left:22px; margin:6px 0; }
+a { color:var(--accent); }
+.muted { color:var(--muted); font-size:.9rem; }
+.notice { background:var(--warnbg); border:1px solid #f0d49a; color:var(--warn); border-radius:8px; padding:12px 14px; margin-bottom:16px; }
+.todo { background:#fff3b0; padding:0 4px; border-radius:3px; font-weight:600; }
+.back { display:inline-block; margin-bottom:12px; }
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="/">&larr; Back to the app</a>
+
+<h1>Privacy Policy</h1>
+<p class="muted">Last updated: 2026-12-03</p>
+
+<div class="notice">This service is an early <strong>pilot</strong>. This policy describes what the app actually does today. Some data-retention practices are not yet automated (see "Retention"), and we say so plainly below.</div>
+
+<div class="card">
+<h2>1. What this service is</h2>
+<p>Astrologer AI computes a Vedic astrology chart from the birth details you enter and answers your questions about it. It is available at https://astrouniverse.up.railway.app.</p>
+</div>
+
+<div class="card">
+<h2>2. Sign-in (Google)</h2>
+<ul>
+<li>You sign in with Google only. There are no passwords on this service.</li>
+<li>We store the opaque account identifier Google provides for you (the OpenID Connect "subject") and link it to a random internal user ID. We request the "openid" and "email" scopes from Google, but <strong>we do not store your email address</strong>, your Google name, or your profile photo.</li>
+<li>Your browser holds a signed session cookie that contains only your internal user ID. Logging out clears it.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>3. Birth details (personal data)</h2>
+<ul>
+<li>When you are signed in and calculate your chart, the name, date of birth, time of birth and place of birth you entered (and whether you are confident of the birth time) are <strong>stored on our server</strong> against your account. This is so the form can be pre-filled when you return.</li>
+<li>To avoid recomputing, the app also caches the computed chart facts for each distinct birth combination in a server-side file that includes the name, place, date and time you entered. This cache is not linked to your account in the database, but it does contain those details.</li>
+<li>Details you enter for a friend on the Friendship tab are used to compute that reading and are <strong>not saved</strong> as a profile.</li>
+<li>Place names you type are sent to the public OpenStreetMap Nominatim geocoding service to look up coordinates and suggestions.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>4. Your questions and readings</h2>
+<ul>
+<li>For each question we keep a log record containing: your question text, a pseudonymous chart identifier (a hash of the chart; not a name, but guessable from birth details), your internal user ID, which parts of the reference material were used, the AI model, token usage and cost, timing, and the outcome.</li>
+<li>These records do <strong>not</strong> include the text of the reading itself or your birth details. Your question text is free text and may contain personal information if you write it there &mdash; please do not include sensitive information in questions.</li>
+<li>If you rate an answer, the rating and any reason you type are logged.</li>
+<li>These logs are used for quality, debugging and cost monitoring.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>5. Credits</h2>
+<p>Each account receives a one-time free allowance of "credits". We record your balance and a usage ledger (time, model, token counts and the cost charged for each answer) tied to your internal user ID.</p>
+</div>
+
+<div class="card">
+<h2>6. Third parties your data goes to</h2>
+<ul>
+<li><strong>Google</strong> &mdash; for sign-in.</li>
+<li><strong>OpenAI</strong> &mdash; to generate a reading, your question, recent turns of the conversation, and the computed chart facts for your chart (positions, periods and dates derived from your birth details) are sent to OpenAI's API. OpenAI processes this under its own terms and privacy policy. We do not send your Google identifier to OpenAI.</li>
+<li><strong>OpenStreetMap Nominatim</strong> &mdash; place names you type, for location lookup.</li>
+<li><strong>Railway</strong> &mdash; our hosting provider, on whose infrastructure the app and its databases run.</li>
+</ul>
+<p><strong>We do not sell your data</strong> and do not use it for advertising.</p>
+</div>
+
+<div class="card">
+<h2>7. Retention</h2>
+<p>Automated deletion or scrubbing of logs and stored profiles is <strong>not yet in place</strong>. For now, the data described above is retained until it is deleted on request or by us manually. We intend to introduce routine retention limits as the pilot matures and will update this page when we do.</p>
+</div>
+
+<div class="card">
+<h2>8. Your choices and deletion</h2>
+<p>You can ask us to delete your account, your stored birth details and your usage records, or ask what we hold about you. Contact: <span class="todo">[SUPPORT EMAIL &mdash; TODO]</span>. Please state the Google account you sign in with so we can locate your record; we may ask you to confirm by signing in.</p>
+</div>
+
+<div class="card">
+<h2>9. Security and children</h2>
+<p>The service is served over HTTPS and the session cookie is signed. No system is perfectly secure, and this is a pilot. The service is not intended for children under 13 (or the minimum age in your country).</p>
+</div>
+
+<div class="card">
+<h2>10. Changes and contact</h2>
+<p>We may update this policy; the "last updated" date will change. Contact: <span class="todo">[CONTACT &mdash; TODO]</span>.</p>
+</div>
+
+<p class="muted">See also: <a href="/terms">Terms of Service</a> &middot; <a href="/">Back to the app</a></p>
+</main>
+</body>
+</html>

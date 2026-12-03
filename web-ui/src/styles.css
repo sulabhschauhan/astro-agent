@@ -90,3 +90,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline:3px s
 .modal-close { position:absolute; top:8px; right:10px; background:transparent; border:none; color:var(--muted); font-size:1.5rem; line-height:1; padding:4px 8px; cursor:pointer; }
 .modal .notice { background:var(--warnbg); border:1px solid #f0d49a; color:var(--warn); border-radius:8px; padding:10px 12px; }
 .modal .fine { color:var(--muted); font-size:.78rem; margin-top:12px; }
+
+/* ---- Legal footer (S177) ---- */
+.legal-footer { text-align:center; font-size:.8rem; color:var(--muted); margin-top:8px; }
+.legal-footer a { color:var(--muted); }
