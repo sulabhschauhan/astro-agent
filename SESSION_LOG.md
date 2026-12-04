@@ -2,6 +2,27 @@
 
 > ARCHIVES: Sessions 19-66 -> `SESSION_LOG_ARCHIVE_S19-S66.md` (split at S81); Sessions 67-104 -> `SESSION_LOG_ARCHIVE_S67-S104.md` (split at S105); Sessions 105-145 -> `SESSION_LOG_ARCHIVE_S105-S145.md` (split at S146, S151); Sessions 146-160 -> `SESSION_LOG_ARCHIVE_S146-S160.md` (split at S169). This live file holds head-matter + S161 onward.
 
+## S179 (2026-12-04) -- LIGHT-THEME RESTYLE (web-ui ONLY; pipeline/API/auth UNTOUCHED): 6-phase restyle to a mockup — warm-neutral base + per-tab accent system (teal/coral/rose), serif wordmark + landing hero, reveal→ident/sharecard/chapter/traits-grid, Ask/Today/Friendship to mockup. Base later set to #FAFAFA; birth-time-confident now defaults ticked. PUSHED LIVE on wip/interpretive-pilot (e63b73e..025d23a). Mockup: docs/ui_reference/AstroUniverse — Full UI Mockup (all screens).html.
+
+### What shipped (8 commits, pushed; web-ui/ presentation only)
+Driven by a design-chat 6-phase prompt + a full HTML mockup (docs/ui_reference/). EXTENDS the S178 palette-reference architecture (one place to re-theme); no component hardcodes a hue.
+- **Phase 1 — light token layer:** flipped S178 twilight→light; neutrals + 3 accent families (teal/coral/rose, each hex+rgb+deep) + the `[data-tab]` accent map (single place a tab is re-themed). ALL legacy S178 tokens remapped onto light values so every component kept working with zero class changes.
+- **Phase 2 — per-tab accent:** `data-tab` on the app root (Nature/Ask=teal, Today=coral, Friendship=rose) re-accents the whole frame. No hardcoded hex in any component.
+- **Phase 3 — landing:** serif **AstroUniverse** wordmark (Universe in accent); hero (kicker + serif hook + 3-item proof row: BPHS/JHora/No-fixed-fate); BirthForm copy ("Start free" / "Reveal my nature →" / free note); card radius 14.
+- **Phase 4 — reveal:** ident hero + serif-italic idline + **nakshatra share card** (real data + navigator.share/clipboard) + **"your chapter"** filled-accent card (the Right-now section) + traits **2-col grid with graha-colour dots**. Chart collapsible kept.
+- **Phase 5 — Ask:** chat → light/teal bubbles (asymmetric radii).
+- **Phase 6 — Today (coral) + Friendship (rose):** Today ident+serif verdict+ticked action+"why"+week strip+events; Friendship ident with overlapping avatars + one_line-as-archetype + sig-rows w/ badges + overlays + a static "BPHS · Graha Maitri" method chip. Removed the orphaned S178.3 reveal-* classes.
+- **+ base #FAFAFA** (Sulabh, replaced cream; neutralized inset/border to match) and **birth-time-confident defaults TICKED** (BirthForm + Friendship; still togglable; aligns with the API default).
+
+### DELIBERATELY DEFERRED (need backend/API data, NOT CSS — flagged in code + diagnostics/latest_run.md)
+1. **North-Indian SVG kundali + "show the math"** — the teaser payload has no structured planet/house positions. Kept the existing chart block.
+2. **Source-citation chips + follow-up suggestions** (Ask) — need interpreter data S141 keeps INTERNAL + a follow-ups field the API doesn't return. `// TODO` in Message.tsx. (This is the S141 receipts moat, still parked.)
+3. **Friendship archetype NAME + "best day to meet"** — no archetype/synastry-transit data exists; used real `one_line` as the archetype, OMITTED the best-day (not hardcoded).
+Everything bound to REAL props; no mockup placeholder data hardcoded. tsc+vite clean every phase.
+
+### NEXT SESSION -- START HERE
+**Eyeball the LIVE light theme** (deploy at astrouniverse.up.railway.app) + tune palette/layout/contrast (white cards on #FAFAFA are subtle — may want a touch more `--line` contrast or a faint card shadow; re-theme = edit the PALETTE REFERENCE block top of web-ui/src/styles.css). THEN the backend work the 3 deferred mockup items need: (1) expose structured planet/house positions in the teaser payload → build the North-Indian SVG; (2) the S141 receipts decision (source chips) + a follow-ups field; (3) friendship archetype + best-day-to-meet calc. Still owed from S178: the live-testing batch (persistence survives redeploy + full login→ask→credits). **Backlog-gated (after CUG):** People/Maitri share. Plan: docs/UI_UX_BUILD_PLAN_S178.md; backlog: docs/PILOT_BACKLOG.md; direction memory: project_s178_uiux_direction.
+
 ## S178 (2026-12-03) -- UI/UX + FEATURE BUILD ARC: competitive-analysis-driven redesign. Design-token system + dark theme, FREE pre-login NATURE REVEAL (gate moved to Q&A-only, Friendship un-gated + auto-fill), TODAY tab (daily card + days-ahead + events), editorial one-page layout, single PALETTE-REFERENCE (twilight). PUSHED LIVE on wip/interpretive-pilot (f0fede3..4b97310, 11 commits). Plan: docs/UI_UX_BUILD_PLAN_S178.md. NEXT = finalize webpage design/layout + palette exploration.
 
 ### Context / method
