@@ -288,16 +288,20 @@ def _default_llm(system: str, user: str, *, model: str,
                  reasoning_effort: str | None) -> tuple[str, dict]:
     """Live plain-text call. reasoning_effort best-effort, falls back to none."""
     from openai import OpenAI  # lazy: import only on a live call
-    client = OpenAI()
+    # Bound the call (default is ~10 min): a slow/hanging API must RAISE quickly so
+    # service.nature_teaser's try/except falls back to the deterministic template
+    # rather than stalling a pre-login request. Only the first visitor per chart
+    # ever makes this call (the reading is cached), so a 20s cap is comfortable.
+    client = OpenAI(timeout=20.0)
     kwargs = dict(model=model, messages=[{"role": "system", "content": system},
                                          {"role": "user", "content": user}])
-    try:
-        if reasoning_effort:
+    if reasoning_effort:
+        try:
             resp = client.chat.completions.create(
                 reasoning_effort=reasoning_effort, **kwargs)
-        else:
+        except Exception:  # noqa: BLE001 -- model/SDK rejected the kwarg ONLY -> retry bare once
             resp = client.chat.completions.create(**kwargs)
-    except Exception:  # noqa: BLE001 -- model/SDK rejected the kwarg -> retry bare
+    else:
         resp = client.chat.completions.create(**kwargs)
     return resp.choices[0].message.content or "", {}
 
