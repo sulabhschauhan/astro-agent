@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { searchPlaces, type BirthDetails, type PlaceCandidate } from "../api";
+import { GENDER_OPTIONS, searchPlaces, type BirthDetails, type Gender, type PlaceCandidate } from "../api";
 
 interface Props {
   onSubmit: (b: BirthDetails) => void;
@@ -14,6 +14,7 @@ export default function BirthForm({ onSubmit, loading, error, initial }: Props) 
   const [tob, setTob] = useState(initial?.tob ?? "");
   const [place, setPlace] = useState(initial?.place ?? "");
   const [sure, setSure] = useState(initial?.birth_time_confident ?? true);
+  const [gender, setGender] = useState<Gender | "">(initial?.gender ?? "");
 
   // Place autocomplete: typed text -> standardized suggestions from the backend.
   const [suggestions, setSuggestions] = useState<PlaceCandidate[]>([]);
@@ -31,6 +32,7 @@ export default function BirthForm({ onSubmit, loading, error, initial }: Props) 
     setTob(initial.tob ?? "");
     setPlace(initial.place ?? "");
     setSure(initial.birth_time_confident ?? true);
+    setGender(initial.gender ?? "");
     setChosen(!!initial.place);
     skipNext.current = true; // the programmatic setPlace must not fire a search
   }, [initial]);
@@ -72,7 +74,8 @@ export default function BirthForm({ onSubmit, loading, error, initial }: Props) 
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    onSubmit({ name: name.trim(), dob, tob, place: place.trim(), birth_time_confident: sure });
+    if (!gender) return; // the <select required> blocks this too; belt and braces
+    onSubmit({ name: name.trim(), dob, tob, place: place.trim(), birth_time_confident: sure, gender });
   };
 
   return (
@@ -81,6 +84,19 @@ export default function BirthForm({ onSubmit, loading, error, initial }: Props) 
       <label>
         Name
         <input value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" />
+      </label>
+      <label>
+        Gender
+        <select value={gender} onChange={(e) => setGender(e.target.value as Gender | "")} required>
+          <option value="" disabled>
+            Select…
+          </option>
+          {GENDER_OPTIONS.map((g) => (
+            <option key={g.value} value={g.value}>
+              {g.label}
+            </option>
+          ))}
+        </select>
       </label>
       <div className="row">
         <label>

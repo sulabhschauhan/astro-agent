@@ -200,11 +200,16 @@ def load_or_build(
 READING_VERSION = 1
 
 
-def _reading_path(key: str, cache_dir: str) -> str:
-    return os.path.join(cache_dir, f"{key}.nature.json")
+def _reading_path(key: str, cache_dir: str, gender: str | None = None) -> str:
+    # The reading depends on the native's stated gender, so the gender is part of
+    # the FILENAME: <chart_id>.<gender>.nature.json. chart_id itself is untouched.
+    g = "".join(c for c in (gender or "").lower() if c.isalnum())
+    return os.path.join(cache_dir, f"{key}.{g}.nature.json" if g
+                        else f"{key}.nature.json")
 
 
-def load_nature_reading(key: str, *, cache_dir: str | None = None):
+def load_nature_reading(key: str, *, cache_dir: str | None = None,
+                        gender: str | None = None):
     """Return the cached NAME-FREE reading sections for `key`, or None.
 
     A reading stored under a different READING_VERSION is ignored (stale).
@@ -214,7 +219,7 @@ def load_nature_reading(key: str, *, cache_dir: str | None = None):
         return None
     cache_dir = cache_dir or DEFAULT_CACHE_DIR
     try:
-        path = _reading_path(key, cache_dir)
+        path = _reading_path(key, cache_dir, gender)
         if not os.path.exists(path):
             return None
         with open(path, encoding="utf-8") as f:
@@ -228,18 +233,19 @@ def load_nature_reading(key: str, *, cache_dir: str | None = None):
 
 
 def store_nature_reading(key: str, sections: list, *,
-                         cache_dir: str | None = None) -> bool:
+                         cache_dir: str | None = None,
+                         gender: str | None = None) -> bool:
     """Persist name-free reading sections [{title, body}]. Best-effort; returns ok."""
     if not key or not sections:
         return False
     cache_dir = cache_dir or DEFAULT_CACHE_DIR
     try:
         os.makedirs(cache_dir, exist_ok=True)
-        path = _reading_path(key, cache_dir)
+        path = _reading_path(key, cache_dir, gender)
         tmp = path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump({"reading_version": READING_VERSION, "key": key,
-                       "sections": sections}, f, ensure_ascii=False)
+                       "gender": gender or None, "sections": sections}, f, ensure_ascii=False)
         os.replace(tmp, path)
         return True
     except Exception as exc:  # noqa: BLE001 -- persistence is best-effort

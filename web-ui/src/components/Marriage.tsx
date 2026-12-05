@@ -8,6 +8,7 @@ const EMPTY: BirthDetails = {
   tob: "",
   place: "",
   birth_time_confident: true,
+  gender: "",
 };
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong.");
@@ -17,6 +18,13 @@ export default function Marriage({ selfBirth }: { selfBirth: BirthDetails | null
   const [you, setYou] = useState<BirthDetails>(() => (selfBirth ? { ...selfBirth } : { ...EMPTY }));
   const [partner, setPartner] = useState<BirthDetails>(() => ({ ...EMPTY }));
   const [role, setRole] = useState<"groom" | "bride">("groom");
+  // Default the classical role from "You" gender (male -> groom, female -> bride;
+  // other -> leave the choice). Fires only when the gender changes, so a manual
+  // override of the radio sticks until "You" gender is changed again.
+  useEffect(() => {
+    if (you.gender === "male") setRole("groom");
+    else if (you.gender === "female") setRole("bride");
+  }, [you.gender]);
   const youTouched = useRef(false);
   useEffect(() => {
     if (selfBirth && !youTouched.current && !you.name && !you.dob && !you.place) {
@@ -28,7 +36,7 @@ export default function Marriage({ selfBirth }: { selfBirth: BirthDetails | null
   const [result, setResult] = useState<MarriageCompatResponse | null>(null);
 
   const ready =
-    you.name && you.dob && you.tob && you.place && partner.name && partner.dob && partner.tob && partner.place;
+    you.name && you.gender && you.dob && you.tob && you.place && partner.name && partner.gender && partner.dob && partner.tob && partner.place;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();

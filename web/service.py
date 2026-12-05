@@ -45,13 +45,13 @@ def compute_chart(birth, user_id=None):
         try:
             accounts.save_profile(
                 user_id, birth.name, birth.dob, birth.tob, birth.place,
-                birth.birth_time_confident)
+                birth.birth_time_confident, getattr(birth, "gender", None))
         except Exception:  # noqa: BLE001 - profile save is best-effort
             log.warning("save_profile failed", exc_info=True)
     return chart, chart_id, format_kundali_context(chart)
 
 
-def _nature_reading(chart, chart_id):
+def _nature_reading(chart, chart_id, gender=None):
     """Name-free LLM reading sections for this chart, cached per chart_id.
     Returns None (caller keeps the deterministic template) when the kill-switch
     ASTRO_NATURE_LLM=0 is set or ANY failure occurs -- never raises."""
@@ -59,11 +59,11 @@ def _nature_reading(chart, chart_id):
     if os.environ.get("ASTRO_NATURE_LLM", "1") == "0":
         return None
     try:
-        cached = fact_store.load_nature_reading(chart_id)
+        cached = fact_store.load_nature_reading(chart_id, gender=gender)
         if cached:
             return cached
-        sections = llm_reading(chart)
-        fact_store.store_nature_reading(chart_id, sections)
+        sections = llm_reading(chart, gender=gender)
+        fact_store.store_nature_reading(chart_id, sections, gender=gender)
         return sections
     except Exception:  # noqa: BLE001 - LLM trouble must never break the teaser
         log.warning("nature LLM reading failed; using deterministic", exc_info=True)
@@ -80,7 +80,7 @@ def nature_teaser(birth, user_id=None) -> dict:
     run_id = uuid.uuid4().hex[:16]
     chart, chart_id = _chart_and_id(birth)
     view = build_nature_teaser(chart)  # deterministic: fallback + signature/dasha/disclaimer
-    reading = _nature_reading(chart, chart_id)
+    reading = _nature_reading(chart, chart_id, getattr(birth, "gender", None))
     if reading:
         # LLM reading replaces the template sections; name injected at render time.
         view["sections"] = inject_name(reading, birth.name)
@@ -90,7 +90,7 @@ def nature_teaser(birth, user_id=None) -> dict:
         try:
             accounts.save_profile(
                 user_id, birth.name, birth.dob, birth.tob, birth.place,
-                birth.birth_time_confident)
+                birth.birth_time_confident, getattr(birth, "gender", None))
         except Exception:  # noqa: BLE001 - profile save is best-effort
             log.warning("teaser save_profile failed", exc_info=True)
     try:
@@ -125,7 +125,7 @@ def today(birth, as_of: str | None = None, user_id=None) -> dict:
         try:
             accounts.save_profile(
                 user_id, birth.name, birth.dob, birth.tob, birth.place,
-                birth.birth_time_confident)
+                birth.birth_time_confident, getattr(birth, "gender", None))
         except Exception:  # noqa: BLE001 - best-effort
             log.warning("today save_profile failed", exc_info=True)
     try:
@@ -164,7 +164,7 @@ def answer(birth, question: str, history=None, user_id=None) -> dict:
         result = answer_question(
             question, chart_facts, chart=chart, history=history or [],
             expert=True, birth_time_confident=birth.birth_time_confident,
-            display_tz=None)
+            display_tz=None, native_gender=getattr(birth, "gender", None))
         cost_usd = cost.cost_from_usage(result.get("usage"), result.get("model"))
     finally:
         try:
@@ -194,7 +194,8 @@ def answer(birth, question: str, history=None, user_id=None) -> dict:
             run_id, question=question, answer_text=answer_text, result=result,
             birth={"name": birth.name, "dob": birth.dob, "tob": birth.tob,
                    "place": birth.place,
-                   "birth_time_confident": birth.birth_time_confident},
+                   "birth_time_confident": birth.birth_time_confident,
+                   "gender": getattr(birth, "gender", None)},
             history=history, chart_id=chart_id or None, user_id=user_id,
             cost_usd=cost_usd)
     except Exception:  # noqa: BLE001 - capture is fail-open
@@ -209,6 +210,16 @@ def answer(birth, question: str, history=None, user_id=None) -> dict:
         "cost_usd": cost_usd,
         "balance": balance,
     }
+
+
+def _stamp_gender(view: dict, a, b) -> None:
+    """Record each person's stated gender on the response's `people` (native
+    metadata only; the deterministic koota/friendship maths never reads it)."""
+    people = view.get("people")
+    if isinstance(people, dict):
+        for slot, p in (("a", a), ("b", b)):
+            if isinstance(people.get(slot), dict):
+                people[slot]["gender"] = getattr(p, "gender", None)
 
 
 def friend_compatibility(you, friend, user_id=None) -> dict:
@@ -230,11 +241,14 @@ def friend_compatibility(you, friend, user_id=None) -> dict:
             a_time_confident=you.birth_time_confident,
             b_time_confident=friend.birth_time_confident)
         view = render_friend_compatibility(facts)
+        _stamp_gender(view, you, friend)
     finally:
         try:
             trace_log.log_trace(
                 run_id, "[friend_compatibility]",
                 {"friend_compatibility": {
+                    "genders": [getattr(you, "gender", None),
+                                getattr(friend, "gender", None)],
                     "headline": view.get("headline"),
                     "one_line": view.get("one_line")}},
                 None, chart_id=None, user_id=user_id,
@@ -262,11 +276,14 @@ def marriage_compatibility(you, partner, you_role="groom", user_id=None) -> dict
             a_time_confident=you.birth_time_confident,
             b_time_confident=partner.birth_time_confident)
         view = render_marriage_compatibility(facts)
+        _stamp_gender(view, you, partner)
     finally:
         try:
             trace_log.log_trace(
                 run_id, "[marriage_compatibility]",
                 {"marriage_compatibility": {
+                    "genders": [getattr(you, "gender", None),
+                                getattr(partner, "gender", None)],
                     "headline": view.get("headline"),
                     "total_score": view.get("total_score")}},
                 None, chart_id=None, user_id=user_id,

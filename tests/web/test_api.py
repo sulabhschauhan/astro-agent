@@ -6,7 +6,8 @@ from agent.astro import accounts
 from web import service
 from web.main import app
 
-BIRTH = {"name": "T", "dob": "1990-01-01", "tob": "10:00", "place": "Delhi, India"}
+BIRTH = {"name": "T", "dob": "1990-01-01", "tob": "10:00", "place": "Delhi, India",
+         "gender": "female"}
 CHART = {"meta": {"jd_ut": 1.0, "asc_lon_sidereal": 2.0},
          "birth_details": {"name": "T", "place": "Delhi", "dob": "d", "tob": "t"}}
 
@@ -176,7 +177,7 @@ def fcalls(monkeypatch):
 
 
 FRIEND_BODY = {"you": BIRTH,
-               "friend": {"name": "U", "dob": "1991-02-02", "tob": "12:00",
+               "friend": {"name": "U", "gender": "male", "dob": "1991-02-02", "tob": "12:00",
                           "place": "Mumbai, India"}}
 
 
@@ -217,7 +218,7 @@ _MARRIAGE_VIEW = {
     "caveats": ["not a verdict"], "people": {"a": {"name": "T"}},
 }
 MARRIAGE_BODY = {"you": BIRTH, "you_role": "bride",
-                 "partner": {"name": "U", "dob": "1991-02-02", "tob": "12:00",
+                 "partner": {"name": "U", "gender": "male", "dob": "1991-02-02", "tob": "12:00",
                              "place": "Mumbai, India"}}
 
 
