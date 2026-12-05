@@ -38,7 +38,8 @@ from typing import Callable
 logger = logging.getLogger(__name__)
 
 __all__ = ["SCHEMA_VERSION", "DEFAULT_CACHE_DIR", "chart_cache_key",
-           "chart_identity_key", "load_or_build"]
+           "chart_identity_key", "load_or_build", "READING_VERSION",
+           "load_nature_reading", "store_nature_reading"]
 
 # Bump whenever build_static_facts changes which fact classes it produces, so
 # every pre-existing cached file is treated as stale and rebuilt on next use.
@@ -192,3 +193,55 @@ def load_or_build(
     except Exception as exc:  # noqa: BLE001 -- persistence is best-effort
         logger.warning("fact_store: cache write failed (%s)", exc)
     return facts
+
+
+# ---- cached LLM nature reading (S180) -------------------------------------
+# Bump to regenerate every cached reading (e.g. after a prompt change).
+READING_VERSION = 1
+
+
+def _reading_path(key: str, cache_dir: str) -> str:
+    return os.path.join(cache_dir, f"{key}.nature.json")
+
+
+def load_nature_reading(key: str, *, cache_dir: str | None = None):
+    """Return the cached NAME-FREE reading sections for `key`, or None.
+
+    A reading stored under a different READING_VERSION is ignored (stale).
+    Stored in its own file beside the chart facts so a fact SCHEMA_VERSION bump
+    never discards it. Never raises."""
+    if not key:
+        return None
+    cache_dir = cache_dir or DEFAULT_CACHE_DIR
+    try:
+        path = _reading_path(key, cache_dir)
+        if not os.path.exists(path):
+            return None
+        with open(path, encoding="utf-8") as f:
+            blob = json.load(f)
+        if (isinstance(blob, dict) and blob.get("reading_version") == READING_VERSION
+                and isinstance(blob.get("sections"), list) and blob["sections"]):
+            return blob["sections"]
+    except Exception as exc:  # noqa: BLE001 -- a bad cache read must never block
+        logger.warning("fact_store: nature reading read failed (%s)", exc)
+    return None
+
+
+def store_nature_reading(key: str, sections: list, *,
+                         cache_dir: str | None = None) -> bool:
+    """Persist name-free reading sections [{title, body}]. Best-effort; returns ok."""
+    if not key or not sections:
+        return False
+    cache_dir = cache_dir or DEFAULT_CACHE_DIR
+    try:
+        os.makedirs(cache_dir, exist_ok=True)
+        path = _reading_path(key, cache_dir)
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump({"reading_version": READING_VERSION, "key": key,
+                       "sections": sections}, f, ensure_ascii=False)
+        os.replace(tmp, path)
+        return True
+    except Exception as exc:  # noqa: BLE001 -- persistence is best-effort
+        logger.warning("fact_store: nature reading write failed (%s)", exc)
+        return False

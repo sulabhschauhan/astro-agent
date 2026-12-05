@@ -15,6 +15,7 @@ CHART = {"meta": {"jd_ut": 1.0, "asc_lon_sidereal": 2.0},
 def _auth_env(monkeypatch, tmp_path):
     """Dev-login ON + a throwaway accounts DB for every test (no real data)."""
     monkeypatch.setenv("ASTRO_DEV_LOGIN", "1")
+    monkeypatch.setenv("ASTRO_NATURE_LLM", "0")  # no live LLM in web tests
     monkeypatch.setenv("ASTRO_ACCOUNTS_DB", str(tmp_path / "accounts.sqlite"))
 
 
