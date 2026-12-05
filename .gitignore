@@ -131,3 +131,6 @@ data/*.bak_S*
 web-ui/node_modules/
 web-ui/dist/
 web-ui/*.tsbuildinfo
+
+# CUG tester DB snapshots pulled from prod (PII, never commit)
+data/_cug_snapshots/
