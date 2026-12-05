@@ -25,7 +25,8 @@ from web import auth, service
 from web.auth import current_user, require_user
 from web.models import (AskRequest, AskResponse, ChartRequest, ChartResponse,
                         FeedbackRequest, FriendCompatRequest,
-                        FriendCompatResponse, MeResponse, PlaceCandidate,
+                        FriendCompatResponse, MarriageCompatRequest,
+                        MarriageCompatResponse, MeResponse, PlaceCandidate,
                         TeaserRequest, TeaserResponse, TodayRequest,
                         TodayResponse)
 
@@ -177,6 +178,19 @@ def friendship(req: FriendCompatRequest, request: Request):
             req.you, req.friend, user_id=current_user(request))
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=400, detail=f"friendship read failed: {exc}")
+
+
+@app.post("/api/marriage", response_model=MarriageCompatResponse)
+def marriage(req: MarriageCompatRequest, request: Request):
+    """Marriage Compatibility (Guna Milan): 36-point Ashtakoot + Mangal status.
+    Deterministic, no LLM cost, so -- like /api/friendship -- NOT login- or
+    credit-gated (only /api/ask is). user_id is telemetry-only."""
+    try:
+        return service.marriage_compatibility(
+            req.you, req.partner, you_role=req.you_role,
+            user_id=current_user(request))
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=400, detail=f"marriage read failed: {exc}")
 
 
 @app.get("/api/places", response_model=list[PlaceCandidate])

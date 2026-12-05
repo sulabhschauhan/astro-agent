@@ -1,0 +1,71 @@
+"""Tests for agent.astro.marriage_facts (Guna Milan restate). Offline."""
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from agent.astro.friend_compatibility import _koota_natal_info_from_chart
+from agent.astro.marriage_facts import (
+    build_marriage_compatibility,
+    render_marriage_compatibility,
+)
+from agent.calculations.compatibility.ashtakoot import (
+    compute_ashtakoot_compatibility,
+)
+from agent.chart_calculator import calculate_chart
+
+_VERDICT_WORDS = ("incompatible", "don't marry", "do not marry", "doomed",
+                  "unfit", "bad match", "inauspicious")
+
+
+@pytest.fixture(scope="module")
+def charts():
+    a = calculate_chart("A", "1990-01-01", "10:00", "Delhi, India")
+    b = calculate_chart("B", "1992-05-05", "14:30", "Calcutta, India")
+    return a, b
+
+
+def test_restates_ashtakoot_exactly(charts):
+    a, b = charts
+    f = build_marriage_compatibility(a, b)
+    ref = compute_ashtakoot_compatibility(
+        _koota_natal_info_from_chart(a), _koota_natal_info_from_chart(b))
+    assert f["total_score"] == ref.total_score and f["max_score"] == 36
+    assert f["doshas"] == ref.doshas
+    assert {k["koota"]: k["score"] for k in f["kootas"]} == {
+        n: r.score for n, r in ref.kootas.items()}
+    assert len(f["kootas"]) == 8 and "mangal" in f
+
+
+def test_role_swaps_boy_girl_slot(charts):
+    a, b = charts
+    bride = build_marriage_compatibility(a, b, a_role="bride")
+    ref = compute_ashtakoot_compatibility(
+        _koota_natal_info_from_chart(b), _koota_natal_info_from_chart(a))
+    assert bride["total_score"] == ref.total_score
+    with pytest.raises(ValueError):
+        build_marriage_compatibility(a, b, a_role="x")
+
+
+def test_deterministic(charts):
+    a, b = charts
+    v1 = render_marriage_compatibility(build_marriage_compatibility(a, b))
+    v2 = render_marriage_compatibility(build_marriage_compatibility(a, b))
+    assert v1 == v2
+
+
+def test_non_fatalistic_framing(charts):
+    v = render_marriage_compatibility(build_marriage_compatibility(*charts))
+    assert "/ 36" in v["headline"]
+    assert "not a verdict" in v["caveats"][0]
+    text = json.dumps(v).lower()
+    assert not any(w in text for w in _VERDICT_WORDS)
+    assert any("mindful" in m["line"] for m in v["mindful_areas"])
+    assert all("(" in k["label"] for k in v["kootas"])  # every koota glossed
+
+
+def test_uncertain_time_caveat(charts):
+    f = build_marriage_compatibility(*charts, b_time_confident=False)
+    v = render_marriage_compatibility(f)
+    assert any("birth time is uncertain" in c for c in v["caveats"])

@@ -13,12 +13,13 @@ import BirthForm from "./components/BirthForm";
 import ChartPanel from "./components/ChartPanel";
 import Chat from "./components/Chat";
 import Friendship from "./components/Friendship";
+import Marriage from "./components/Marriage";
 import LoginGate from "./components/LoginGate";
 import RevealPanel from "./components/RevealPanel";
 import Today from "./components/Today";
 import type { ChatMessage } from "./components/Message";
 
-type Tab = "ask" | "today" | "friendship";
+type Tab = "ask" | "today" | "friendship" | "marriage";
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong.");
 
@@ -179,7 +180,7 @@ export default function App() {
   const credits = me?.balance?.remaining_credits;
   // Per-tab accent (the [data-tab] map in styles.css): Nature+Ask = teal,
   // Today = coral, Friendship = rose. Drives the whole frame's accent.
-  const tabSlug = tab === "today" ? "today" : tab === "friendship" ? "friend" : "nature";
+  const tabSlug = tab === "today" ? "today" : tab === "friendship" ? "friend" : tab === "marriage" ? "marriage" : "nature";
 
   return (
     <main className="app" data-tab={tabSlug}>
@@ -230,6 +231,14 @@ export default function App() {
         >
           Friendship compatibility
         </button>
+        <button
+          role="tab"
+          aria-selected={tab === "marriage"}
+          className={tab === "marriage" ? "tab active" : "tab"}
+          onClick={() => setTab("marriage")}
+        >
+          Marriage compatibility
+        </button>
       </nav>
 
       {tab === "ask" && (
@@ -265,6 +274,7 @@ export default function App() {
         <Today birth={birth ?? me?.profile ?? null} onNeedBirth={() => setTab("ask")} />
       )}
       {tab === "friendship" && <Friendship selfBirth={birth ?? me?.profile ?? null} />}
+      {tab === "marriage" && <Marriage selfBirth={birth ?? me?.profile ?? null} />}
 
       {showLogin && (
         <LoginGate me={me} onClose={() => setShowLogin(false)} onLoggedIn={onLoggedIn} />

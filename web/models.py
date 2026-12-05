@@ -1,7 +1,7 @@
 """Pydantic request/response models for the HTTP layer (S174 Phase 1)."""
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -96,6 +96,32 @@ class FriendCompatRequest(BaseModel):
     """Two births for a platonic friendship reading (S175)."""
     you: BirthDetails
     friend: BirthDetails
+
+
+class MarriageCompatRequest(BaseModel):
+    """Two births for a Marriage Compatibility (Guna Milan) reading.
+    you_role = which classical slot "you" fill (the koota tables are
+    directional); default groom."""
+    you: BirthDetails
+    partner: BirthDetails
+    you_role: Literal["groom", "bride"] = "groom"
+
+
+class MarriageCompatResponse(BaseModel):
+    """36-point Ashtakoot score + per-koota breakdown, framed as tendencies
+    (see agent.astro.marriage_facts.render_marriage_compatibility)."""
+    headline: str
+    one_line: str
+    total_score: float
+    max_score: int
+    band: str
+    kootas: list[Any] = Field(default_factory=list)
+    mindful_areas: list[Any] = Field(default_factory=list)
+    mangal: list[Any] = Field(default_factory=list)
+    mangal_note: Optional[str] = None
+    caveats: list[str] = Field(default_factory=list)
+    people: dict[str, Any] = Field(default_factory=dict)
+    run_id: str
 
 
 class FriendCompatResponse(BaseModel):
