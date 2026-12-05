@@ -411,9 +411,57 @@ CREATE TABLE IF NOT EXISTS qa_content (
     prompt_tokens INTEGER,
     completion_tokens INTEGER,
     cost_usd REAL,
-    payload_json TEXT
+    payload_json TEXT,
+    segment_ids TEXT,
+    unit_ids TEXT,
+    payload_hash TEXT,
+    corpus_version TEXT
 )
 """
+# Reproducible-by-reference columns (added after the first release): an existing
+# live table lacks them, so each is added idempotently (duplicate-column errors
+# are swallowed).
+_QA_CONTENT_NEW_COLUMNS = ("segment_ids", "unit_ids", "payload_hash", "corpus_version")
+
+_CORPUS_VERSION_CACHE: Optional[str] = None
+
+
+def corpus_version() -> Optional[str]:
+    """First 16 hex chars of sha256(chapter_index_bphs.json bytes +
+    domain_tags_bphs.json bytes), memoized. The integrity anchor: if either corpus
+    file changes, a later replay sees a different value. None on read failure."""
+    global _CORPUS_VERSION_CACHE
+    if _CORPUS_VERSION_CACHE is None:
+        import hashlib
+        try:
+            h = hashlib.sha256()
+            for name in ("chapter_index_bphs.json", "domain_tags_bphs.json"):
+                h.update((_REPO_ROOT / "data" / name).read_bytes())
+            _CORPUS_VERSION_CACHE = h.hexdigest()[:16]
+        except Exception as e:  # noqa: BLE001 -- fail open
+            logger.warning("corpus_version failed: %s: %s", type(e).__name__, e)
+            return None
+    return _CORPUS_VERSION_CACHE
+
+
+def corpus_payload_hash(segments: list, units: list) -> str:
+    """sha256 over the canonical JSON of the CORPUS TEXT the interpreter saw:
+    [[segment_id, sha256(segment text)] for each KEPT segment, in payload order] +
+    [[unit_id, sha256(unit text)] for each whole-chapter unit, in payload order].
+    It does NOT cover the fact block, question or system prompt (the fully
+    assembled prompt string is not exposed on the result); the fact block is
+    hashed separately as ``fact_block_sha256`` inside payload_json."""
+    import hashlib
+
+    def _h(t):
+        return hashlib.sha256((t or "").encode("utf-8")).hexdigest()
+    canon = {
+        "segments": [[s.get("segment_id"), s.get("text_sha256") or _h(s.get("text"))]
+                     for s in segments if s.get("kept")],
+        "units": [[u.get("unit_id"), _h(u.get("text"))] for u in units],
+    }
+    return hashlib.sha256(json.dumps(canon, sort_keys=True, ensure_ascii=False)
+                          .encode("utf-8")).hexdigest()
 
 
 def qa_content_enabled() -> bool:
@@ -466,7 +514,30 @@ def log_qa_content(run_id: str, *, question: str, answer_text: Optional[str],
         "tokens": result.get("tokens"),
         "trace": trace,
     }
-    payload_json = json.dumps(_shrink(payload), ensure_ascii=False, default=str)
+    # Reproducible-by-reference (fail-open): COMPLETE id lists + hashes, taken
+    # BEFORE _shrink so nothing is truncated/capped.
+    seg_ids = unit_ids = p_hash = fb_hash = None
+    try:
+        import hashlib
+        pl = trace.get("payload") or {}
+        segs = pl.get("segments") or []
+        units = pl.get("units") or []
+        seg_ids = [s.get("segment_id") for s in segs if s.get("kept")]
+        unit_ids = list(trace.get("unit_ids") or
+                        [u.get("unit_id") for u in units])
+        p_hash = corpus_payload_hash(segs, units)
+        fb = trace.get("fact_block")
+        if isinstance(fb, str):
+            fb_hash = hashlib.sha256(fb.encode("utf-8")).hexdigest()
+    except Exception as e:  # noqa: BLE001 -- never break logging
+        logger.warning("qa_content reference capture failed: %s: %s", type(e).__name__, e)
+        seg_ids = unit_ids = p_hash = fb_hash = None
+    c_ver = corpus_version()
+    shrunk = _shrink(payload)
+    shrunk.update({"segment_ids": seg_ids, "unit_ids": unit_ids,
+                   "payload_hash": p_hash, "fact_block_sha256": fb_hash,
+                   "corpus_version": c_ver})
+    payload_json = json.dumps(shrunk, ensure_ascii=False, default=str)
     path = _sqlite_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(path), timeout=5.0)
@@ -474,10 +545,17 @@ def log_qa_content(run_id: str, *, question: str, answer_text: Optional[str],
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("PRAGMA busy_timeout=5000")
         conn.execute(_QA_CONTENT_DDL)
+        for col in _QA_CONTENT_NEW_COLUMNS:
+            try:
+                conn.execute(f"ALTER TABLE qa_content ADD COLUMN {col} TEXT")
+            except sqlite3.OperationalError as e:
+                if "duplicate column" not in str(e).lower():
+                    raise
         conn.execute(
             "INSERT OR REPLACE INTO qa_content(run_id, ts, chart_id, user_id, "
             "question, answer_text, refused, declined, model, prompt_tokens, "
-            "completion_tokens, cost_usd, payload_json) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "completion_tokens, cost_usd, payload_json, segment_ids, unit_ids, "
+            "payload_hash, corpus_version) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (run_id,
              datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
              chart_id, user_id, question, answer_text,
@@ -485,7 +563,10 @@ def log_qa_content(run_id: str, *, question: str, answer_text: Optional[str],
              json.dumps(_shrink(result.get("declined")), ensure_ascii=False, default=str),
              result.get("model"), _as_int(usage.get("prompt_tokens")),
              _as_int(usage.get("completion_tokens")), _as_real(cost_usd),
-             payload_json))
+             payload_json,
+             json.dumps(seg_ids) if seg_ids is not None else None,
+             json.dumps(unit_ids) if unit_ids is not None else None,
+             p_hash, c_ver))
         conn.commit()
     finally:
         conn.close()

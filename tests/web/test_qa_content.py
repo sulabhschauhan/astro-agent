@@ -61,3 +61,54 @@ def test_kill_switch(wired, monkeypatch):
     service.answer(BIRTH, "q")
     assert trace_log.qa_content_enabled() is False
     assert _rows(wired, "select name from sqlite_master where name='qa_content'") == []
+
+
+# ---- reproducible-by-reference (segment_ids / hashes / corpus_version) ----
+def _payload(n):
+    return {"segments": [{"segment_id": f"ch1_s{i:04d}", "text": f"t{i}", "kept": True}
+                         for i in range(n)] +
+                        [{"segment_id": "dropped", "text": "x", "kept": False}],
+            "units": [{"unit_id": "u9", "text": "whole"}]}
+
+
+def _ask_with(wired, monkeypatch, n=700, extra=None):
+    res = {"answer": "A", "model": "m", "usage": {}, "declined": [],
+           "trace": {"unit_ids": ["u1", "u9"], "payload": _payload(n),
+                     "fact_block": "FB"}}
+    monkeypatch.setattr(service, "answer_question", lambda *a, **k: res)
+    return service.answer(BIRTH, "q")
+
+
+def test_reference_columns_complete_and_populated(wired, monkeypatch):
+    import json as _j
+    _ask_with(wired, monkeypatch, n=700)  # > 500 cap of _shrink
+    seg, units, ph, cv, pj = _rows(
+        wired, "select segment_ids, unit_ids, payload_hash, corpus_version, "
+               "payload_json from qa_content")[0]
+    ids = _j.loads(seg)
+    assert len(ids) == 700 and ids[-1] == "ch1_s0699" and "dropped" not in ids
+    assert _j.loads(units) == ["u1", "u9"]
+    assert ph and len(ph) == 64 and cv and len(cv) == 16
+    assert len(_j.loads(pj)["segment_ids"]) == 700
+
+
+def test_migration_idempotent_on_preexisting_table(wired, monkeypatch):
+    c = sqlite3.connect(str(wired))
+    c.execute("CREATE TABLE qa_content (run_id TEXT PRIMARY KEY, ts TEXT, chart_id TEXT,"
+              " user_id TEXT, question TEXT, answer_text TEXT, refused INTEGER,"
+              " declined TEXT, model TEXT, prompt_tokens INTEGER,"
+              " completion_tokens INTEGER, cost_usd REAL, payload_json TEXT)")
+    c.commit(); c.close()
+    _ask_with(wired, monkeypatch, n=3)
+    _ask_with(wired, monkeypatch, n=3)
+    rows = _rows(wired, "select segment_ids from qa_content")
+    assert len(rows) == 2 and all(r[0] for r in rows)
+
+
+def test_hash_failure_is_fail_open(wired, monkeypatch):
+    def boom(*a, **k):
+        raise ValueError("hash boom")
+    monkeypatch.setattr(trace_log, "corpus_payload_hash", boom)
+    _ask_with(wired, monkeypatch, n=3)
+    rows = _rows(wired, "select answer_text, payload_hash from qa_content")
+    assert len(rows) == 1 and rows[0][0] and rows[0][1] is None
