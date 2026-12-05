@@ -130,6 +130,9 @@ _IDENTITY_COLS = (("email", "TEXT"), ("email_verified", "INTEGER"),
                   ("locale", "TEXT"), ("updated_at", "TEXT"))
 
 
+_PROFILE_COLS = (("gender", "TEXT"),)
+
+
 def _ensure_schema(conn) -> None:
     """Create tables if absent, then additively + idempotently add any missing
     identity columns (S180) so pre-existing DBs upgrade with no data loss."""
@@ -138,6 +141,10 @@ def _ensure_schema(conn) -> None:
     for col, typ in _IDENTITY_COLS:
         if col not in have:
             conn.execute(f"ALTER TABLE user_identifiers ADD COLUMN {col} {typ}")
+    have_p = {r["name"] for r in conn.execute("PRAGMA table_info(user_profile)")}
+    for col, typ in _PROFILE_COLS:
+        if col not in have_p:
+            conn.execute(f"ALTER TABLE user_profile ADD COLUMN {col} {typ}")
     conn.commit()
 
 
@@ -316,24 +323,26 @@ def claim_chart(user_id: str, chart_id: str, label: str | None = None) -> None:
 
 
 def save_profile(user_id: str, name: str | None, dob: str | None, tob: str | None,
-                 place: str | None, birth_time_confident: bool = False) -> None:
+                 place: str | None, birth_time_confident: bool = False,
+                 gender: str | None = None) -> None:
     """Store/overwrite the user's own birth details (pre-fill convenience).
     No-op without a user_id. Fail-open at the call site."""
     if not user_id:
         return
     conn = _connect()
     try:
-        conn.executescript(_SCHEMA)
+        _ensure_schema(conn)
         with conn:
             conn.execute(
                 "INSERT INTO user_profile(user_id, name, dob, tob, place, "
-                "birth_time_confident, updated_at) VALUES(?,?,?,?,?,?,?) "
+                "birth_time_confident, gender, updated_at) VALUES(?,?,?,?,?,?,?,?) "
                 "ON CONFLICT(user_id) DO UPDATE SET name=excluded.name, "
                 "dob=excluded.dob, tob=excluded.tob, place=excluded.place, "
                 "birth_time_confident=excluded.birth_time_confident, "
+                "gender=excluded.gender, "
                 "updated_at=excluded.updated_at",
                 (user_id, name, dob, tob, place,
-                 1 if birth_time_confident else 0, _utc()),
+                 1 if birth_time_confident else 0, gender, _utc()),
             )
     finally:
         conn.close()
@@ -345,9 +354,9 @@ def get_profile(user_id: str) -> dict | None:
         return None
     conn = _connect()
     try:
-        conn.executescript(_SCHEMA)
+        _ensure_schema(conn)
         row = conn.execute(
-            "SELECT name, dob, tob, place, birth_time_confident "
+            "SELECT name, dob, tob, place, birth_time_confident, gender "
             "FROM user_profile WHERE user_id=?", (user_id,)).fetchone()
         if not row:
             return None
@@ -357,6 +366,7 @@ def get_profile(user_id: str) -> dict | None:
             "tob": row["tob"] or "",
             "place": row["place"] or "",
             "birth_time_confident": bool(row["birth_time_confident"]),
+            "gender": row["gender"] or "",
         }
     finally:
         conn.close()

@@ -8,7 +8,18 @@ export interface BirthDetails {
   tob: string; // HH:MM
   place: string;
   birth_time_confident: boolean;
+  // REQUIRED by the API. "" = not yet chosen in the UI (forms enforce a pick;
+  // a request carrying "" is rejected 422 by the backend).
+  gender: Gender | "";
 }
+
+export type Gender = "male" | "female" | "other";
+
+export const GENDER_OPTIONS: { value: Gender; label: string }[] = [
+  { value: "male", label: "Male" },
+  { value: "female", label: "Female" },
+  { value: "other", label: "Other" },
+];
 
 export interface ChartResponse {
   chart_id: string;

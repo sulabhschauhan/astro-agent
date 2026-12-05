@@ -84,7 +84,11 @@ def _transit_note(t: dict) -> str:
     return note
 
 
-def _fact_block(chart_facts: dict, display_zone: str = tz_display.UT) -> str:
+_NATIVE_GENDERS = ("male", "female", "other")
+
+
+def _fact_block(chart_facts: dict, display_zone: str = tz_display.UT,
+                native_gender: Optional[str] = None) -> str:
     """Render the chart facts the Interpreter is allowed to reason from.
 
     GROWTH CONTRACT: every class of fact rendered here MUST have a matching key
@@ -100,11 +104,21 @@ def _fact_block(chart_facts: dict, display_zone: str = tz_display.UT) -> str:
     instants (zone-free -- S149/S157). display_zone == UT (the default and the
     last-resort fallback) is a no-op, so an unlocalised block is byte-identical.
     masa (sunrise-at-place, S148) and the dasha timeline are out of scope.
+
+    NATIVE GENDER. `native_gender` ("male"|"female"|"other") is the user's STATED
+    gender, passed in at assembly from the birth input and rendered as ONE neutral
+    fact line. It is deliberately NOT read from `chart_facts` (the per-chart cache
+    is keyed by chart_id and must stay gender-independent). A fact, no
+    instruction -- the corpus-grounded interpreter decides whether it matters.
+    None/unrecognised -> no line (legacy blocks stay byte-identical).
     """
     chart_facts = tz_display.localize_dated_facts(chart_facts, display_zone)
     lord_house, asc = payload_builder.parse_lord_house_map(chart_facts)
     lines = ["CHART FACTS (the only chart facts you may use):",
              f"Ascendant sign: {asc}"]
+    _g = (native_gender or "").strip().lower()
+    if _g in _NATIVE_GENDERS:
+        lines.append(f"Native's stated gender: {_g}.")
 
     # House lords. The named form is used when chart_facts carries `house_lords`
     # (S130); the bare form is the pre-S130 shape and stays byte-identical for
@@ -1240,6 +1254,7 @@ def answer_question(
     token_budget: int = planner.DEFAULT_TOKEN_BUDGET,
     birth_time_confident: bool = True,
     display_tz: Optional[str] = None,
+    native_gender: Optional[str] = None,
 ) -> dict:
     """End-to-end. Never raises for a model/gate problem -- refuses or fails
     open with the reason on the record.
@@ -1392,7 +1407,8 @@ def answer_question(
     _display_zone = tz_display.resolve_display_zone(
         display_tz, _bd.get("lat"), _bd.get("lon"))
 
-    fact_block = _fact_block(chart_facts, display_zone=_display_zone)
+    fact_block = _fact_block(chart_facts, display_zone=_display_zone,
+                             native_gender=native_gender)
 
     # MODEL ROUTING (S145): choose the interpreter model by the MEASURED payload
     # size (known now, before the call). Small enough for gpt-5's 400k window ->

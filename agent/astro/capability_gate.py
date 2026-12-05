@@ -235,6 +235,12 @@ FACT_BLOCK_PROVIDES: frozenset[str] = frozenset({
                            # periods. Carries the BPHS 43.2/44.12 uncertainty caveat
                            # -- risk windows, NEVER a death date. Additive context,
                            # no predicate, no REQUIREMENT.
+    "native_gender",       # the native's STATED gender, one neutral fact line
+                           # ("Native's stated gender: female.") injected at
+                           # fact-block ASSEMBLY from the birth input -- NOT part
+                           # of the chart_id-keyed cached chart_facts. A fact, no
+                           # instruction; the corpus-grounded interpreter decides
+                           # whether it matters. Additive, no REQUIREMENT.
     "lal_kitab",           # STAGE 0 (S170). Lal Kitab ancestral-debt (Rin)
                            # detection, computed by agent.calculations.lal_kitab
                            # .debts.detect_debts over planet_positions and

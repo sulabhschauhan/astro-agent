@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   friendshipCheck,
+  GENDER_OPTIONS,
   searchPlaces,
+  type Gender,
   type BirthDetails,
   type FriendCompatResponse,
   type OverlaySignal,
@@ -16,6 +18,7 @@ const EMPTY: BirthDetails = {
   tob: "",
   place: "",
   birth_time_confident: true,
+  gender: "",
 };
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong.");
@@ -73,6 +76,23 @@ export function PersonFields({
       <label>
         Name
         <input value={value.name} onChange={(e) => set({ name: e.target.value })} required />
+      </label>
+      <label>
+        Gender
+        <select
+          value={value.gender}
+          onChange={(e) => set({ gender: e.target.value as Gender | "" })}
+          required
+        >
+          <option value="" disabled>
+            Select…
+          </option>
+          {GENDER_OPTIONS.map((g) => (
+            <option key={g.value} value={g.value}>
+              {g.label}
+            </option>
+          ))}
+        </select>
       </label>
       <div className="row">
         <label>
@@ -173,7 +193,7 @@ export default function Friendship({ selfBirth }: { selfBirth: BirthDetails | nu
   const [result, setResult] = useState<FriendCompatResponse | null>(null);
 
   const ready =
-    you.name && you.dob && you.tob && you.place && friend.name && friend.dob && friend.tob && friend.place;
+    you.name && you.gender && you.dob && you.tob && you.place && friend.name && friend.gender && friend.dob && friend.tob && friend.place;
 
   const runCheck = async () => {
     setLoading(true);

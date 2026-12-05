@@ -271,7 +271,11 @@ export default function App() {
         </>
       )}
       {tab === "today" && (
-        <Today birth={birth ?? me?.profile ?? null} onNeedBirth={() => setTab("ask")} />
+        <Today
+            birth={(() => {
+              const b = birth ?? me?.profile ?? null;
+              return b && b.gender ? b : null; // gender is required by the API
+            })()} onNeedBirth={() => setTab("ask")} />
       )}
       {tab === "friendship" && <Friendship selfBirth={birth ?? me?.profile ?? null} />}
       {tab === "marriage" && <Marriage selfBirth={birth ?? me?.profile ?? null} />}

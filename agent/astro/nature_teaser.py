@@ -257,7 +257,7 @@ HARD RULES:
 6. Sections: Character; How you come across; Your mind & work; Love & relationships; Where you are right now. ~220-300 words. Open Character with ONE warm, vivid sentence that captures them."""
 
 
-def build_fact_bundle(chart: dict) -> dict:
+def build_fact_bundle(chart: dict, gender: str | None = None) -> dict:
     """Compact NAME-FREE fact bundle for the LLM translator (same anchors the
     deterministic template uses). Unresolvable fields are omitted."""
     lg = chart.get("lagna_chart") or {}
@@ -281,6 +281,8 @@ def build_fact_bundle(chart: dict) -> dict:
     if md.get("lord"):
         bundle["current_phase"] = {"maha": md.get("lord"), "antar": ad.get("lord"),
                                    "until": ad.get("end") or md.get("end")}
+    if gender in ("male", "female", "other"):
+        bundle["stated_gender"] = gender  # a stated fact only; no usage rule here
     return {k: v for k, v in bundle.items() if v not in (None, "", {})}
 
 
@@ -328,12 +330,13 @@ def parse_reading_sections(text: str) -> list[dict]:
     return out
 
 
-def llm_reading(chart: dict, *, llm=None, model: str = NATURE_MODEL) -> list[dict]:
+def llm_reading(chart: dict, *, llm=None, model: str = NATURE_MODEL,
+                gender: str | None = None) -> list[dict]:
     """Translate the chart facts into NAME-FREE plain-English sections.
     `llm` is injectable (system, user, *, model, reasoning_effort) -> (text, usage).
     Raises ValueError if nothing parseable came back (caller falls back)."""
     import json
-    bundle = build_fact_bundle(chart)
+    bundle = build_fact_bundle(chart, gender)
     user = ("Traits to translate (do not name or address the person; write in "
             "second person with no name):\n" + json.dumps(bundle, ensure_ascii=False))
     call = llm if llm is not None else _default_llm
