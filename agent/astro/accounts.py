@@ -1,8 +1,9 @@
 """Accounts + credits store (S176). SQLite, separate DB file from telemetry.
 
 Implements the ratified LOGIN_DESIGN_S174 account model -- user_id (random
-surrogate) owns chart_ids; provider-held identity (OIDC `sub`), no email stored
--- PLUS the S176 credits layer:
+surrogate) owns chart_ids; provider-held identity (OIDC `sub`). S180: the
+Google email/name/picture/locale are now ALSO retained (owner-approved,
+disclosed in the privacy page) -- PLUS the S176 credits layer:
 
   * Every user gets a ONE-TIME free grant of FREE_GRANT_CREDITS credits.
   * 1 credit = USD_PER_CREDIT of REAL OpenAI cost, so the free grant caps real
@@ -70,6 +71,12 @@ CREATE TABLE IF NOT EXISTS user_identifiers (
   provider  TEXT NOT NULL,           -- 'google' | 'dev'
   subject   TEXT NOT NULL,           -- OIDC `sub` (opaque, provider-held; NOT an email)
   created_at TEXT NOT NULL,
+  email          TEXT,               -- S180: Google account email (retained, disclosed)
+  email_verified INTEGER,
+  display_name   TEXT,
+  picture_url    TEXT,
+  locale         TEXT,
+  updated_at     TEXT,
   PRIMARY KEY (provider, subject)
 ) STRICT;
 
@@ -118,29 +125,64 @@ CREATE TABLE IF NOT EXISTS user_profile (
 """
 
 
+_IDENTITY_COLS = (("email", "TEXT"), ("email_verified", "INTEGER"),
+                  ("display_name", "TEXT"), ("picture_url", "TEXT"),
+                  ("locale", "TEXT"), ("updated_at", "TEXT"))
+
+
+def _ensure_schema(conn) -> None:
+    """Create tables if absent, then additively + idempotently add any missing
+    identity columns (S180) so pre-existing DBs upgrade with no data loss."""
+    conn.executescript(_SCHEMA)
+    have = {r["name"] for r in conn.execute("PRAGMA table_info(user_identifiers)")}
+    for col, typ in _IDENTITY_COLS:
+        if col not in have:
+            conn.execute(f"ALTER TABLE user_identifiers ADD COLUMN {col} {typ}")
+    conn.commit()
+
+
 def init_db() -> None:
     """Create tables if absent. Safe to call on every startup."""
     conn = _connect()
     try:
-        conn.executescript(_SCHEMA)
+        _ensure_schema(conn)
         conn.commit()
     finally:
         conn.close()
 
 
-def get_or_create_user(provider: str, subject: str, auth_kind: str | None = None) -> str:
+def get_or_create_user(provider: str, subject: str, auth_kind: str | None = None,
+                       *, email: str | None = None,
+                       email_verified: bool | None = None,
+                       display_name: str | None = None,
+                       picture_url: str | None = None,
+                       locale: str | None = None) -> str:
     """Resolve (provider, subject) to a user_id, creating the account + its
     one-time free credit grant on first sight. Idempotent: the same subject
-    always returns the same user_id and NEVER re-grants credits."""
+    always returns the same user_id and NEVER re-grants credits.
+
+    S180: optional Google profile fields are stored on create and REFRESHED on
+    each later login (a claim that is missing keeps the stored value)."""
     auth_kind = auth_kind or provider
+    ev = None if email_verified is None else int(bool(email_verified))
     conn = _connect()
     try:
-        conn.executescript(_SCHEMA)
+        _ensure_schema(conn)
         row = conn.execute(
             "SELECT user_id FROM user_identifiers WHERE provider=? AND subject=?",
             (provider, subject),
         ).fetchone()
         if row:
+            with conn:
+                conn.execute(
+                    "UPDATE user_identifiers SET "
+                    "email=COALESCE(?,email), email_verified=COALESCE(?,email_verified), "
+                    "display_name=COALESCE(?,display_name), "
+                    "picture_url=COALESCE(?,picture_url), locale=COALESCE(?,locale), "
+                    "updated_at=? WHERE provider=? AND subject=?",
+                    (email, ev, display_name, picture_url, locale, _utc(),
+                     provider, subject),
+                )
             return row["user_id"]
         user_id = uuid.uuid4().hex
         now = _utc()
@@ -151,9 +193,11 @@ def get_or_create_user(provider: str, subject: str, auth_kind: str | None = None
                 (user_id, now, "active", auth_kind),
             )
             conn.execute(
-                "INSERT INTO user_identifiers(user_id, provider, subject, created_at) "
-                "VALUES(?,?,?,?)",
-                (user_id, provider, subject, now),
+                "INSERT INTO user_identifiers(user_id, provider, subject, created_at, "
+                "email, email_verified, display_name, picture_url, locale, updated_at) "
+                "VALUES(?,?,?,?,?,?,?,?,?,?)",
+                (user_id, provider, subject, now, email, ev, display_name,
+                 picture_url, locale, now),
             )
             conn.execute(
                 "INSERT INTO credits(user_id, granted_credits, used_credits, granted_at) "
@@ -161,6 +205,26 @@ def get_or_create_user(provider: str, subject: str, auth_kind: str | None = None
                 (user_id, FREE_GRANT_CREDITS, 0.0, now),
             )
         return user_id
+    finally:
+        conn.close()
+
+
+def get_identity(user_id: str) -> dict:
+    """Stored Google identity for a user (email, display_name, ...); {} if none."""
+    conn = _connect()
+    try:
+        _ensure_schema(conn)
+        row = conn.execute(
+            "SELECT email, email_verified, display_name, picture_url, locale "
+            "FROM user_identifiers WHERE user_id=? ORDER BY created_at LIMIT 1",
+            (user_id,),
+        ).fetchone()
+        if not row:
+            return {}
+        d = dict(row)
+        if d.get("email_verified") is not None:
+            d["email_verified"] = bool(d["email_verified"])
+        return d
     finally:
         conn.close()
 

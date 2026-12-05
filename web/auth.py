@@ -66,7 +66,7 @@ def _get_oauth():
         client_id=os.environ["GOOGLE_CLIENT_ID"],
         client_secret=os.environ["GOOGLE_CLIENT_SECRET"],
         server_metadata_url=_GOOGLE_METADATA,
-        client_kwargs={"scope": "openid email"},
+        client_kwargs={"scope": "openid email profile"},
     )
     _oauth = oauth
     return _oauth
@@ -122,8 +122,19 @@ async def callback(request: Request):
     sub = userinfo.get("sub")
     if not sub:
         raise HTTPException(status_code=400, detail="no subject in id_token")
-    # Store ONLY the opaque provider subject (no email) -- LOGIN_DESIGN §8.4.
-    user_id = accounts.get_or_create_user("google", sub, auth_kind="google")
+    # S180 (owner-approved, disclosed in /privacy): retain the Google identity
+    # (email, name, picture, locale) alongside the opaque subject. Fail-open:
+    # a missing claim is simply stored as None.
+    user_id = accounts.get_or_create_user(
+        "google", sub, auth_kind="google",
+        email=userinfo.get("email"),
+        email_verified=userinfo.get("email_verified"),
+        display_name=userinfo.get("name") or " ".join(
+            x for x in (userinfo.get("given_name"), userinfo.get("family_name")) if x
+        ) or None,
+        picture_url=userinfo.get("picture"),
+        locale=userinfo.get("locale"),
+    )
     request.session["user_id"] = user_id
     return RedirectResponse(url=_spa_redirect(), status_code=302)
 
@@ -155,7 +166,16 @@ def logout(request: Request):
 
 def auth_status(uid: str | None) -> dict:
     """Shape for /api/me: auth flag, config hints for the UI, and balance."""
+    ident: dict = {}
+    if uid:
+        try:
+            ident = accounts.get_identity(uid)
+        except Exception:  # noqa: BLE001 -- identity must never break /api/me
+            ident = {}
     return {
+        "name": ident.get("display_name"),
+        "email": ident.get("email"),
+        "picture": ident.get("picture_url"),
         "authenticated": bool(uid),
         "user_id": uid,
         "google_enabled": _google_configured(),

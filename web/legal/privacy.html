@@ -39,7 +39,7 @@ a { color:var(--accent); }
 <h2>2. Sign-in (Google)</h2>
 <ul>
 <li>You sign in with Google only. There are no passwords on this service.</li>
-<li>We store the opaque account identifier Google provides for you (the OpenID Connect "subject") and link it to a random internal user ID. We request the "openid" and "email" scopes from Google, but <strong>we do not store your email address</strong>, your Google name, or your profile photo.</li>
+<li>We store the opaque account identifier Google provides for you (the OpenID Connect "subject") and link it to a random internal user ID. We request the "openid", "email" and "profile" scopes from Google and <strong>we store your Google account email address (and whether Google has verified it), your name, your profile picture link and your language/locale</strong>, refreshed each time you sign in. We use this to identify you, provide the service, give you support and improve the product.</li>
 <li>Your browser holds a signed session cookie that contains only your internal user ID. Logging out clears it.</li>
 </ul>
 </div>
@@ -57,8 +57,9 @@ a { color:var(--accent); }
 <div class="card">
 <h2>4. Your questions and readings</h2>
 <ul>
+<li>We log your questions and the answers we give you, in full, to debug problems and improve the product.</li>
 <li>For each question we keep a log record containing: your question text, a pseudonymous chart identifier (a hash of the chart; not a name, but guessable from birth details), your internal user ID, which parts of the reference material were used, the AI model, token usage and cost, timing, and the outcome.</li>
-<li>These records do <strong>not</strong> include the text of the reading itself or your birth details. Your question text is free text and may contain personal information if you write it there &mdash; please do not include sensitive information in questions.</li>
+<li>Log records may therefore include the text of the answer. Your question text is free text and may contain personal information if you write it there &mdash; please do not include sensitive information in questions.</li>
 <li>If you rate an answer, the rating and any reason you type are logged.</li>
 <li>These logs are used for quality, debugging and cost monitoring.</li>
 </ul>
