@@ -16,7 +16,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
@@ -81,7 +81,9 @@ def health():
 @app.get("/api/me", response_model=MeResponse)
 def me(request: Request):
     """Auth + credit state for the SPA (anonymous -> authenticated: false)."""
-    return auth.auth_status(current_user(request))
+    # JSONResponse bypasses response_model filtering so name/email/picture
+    # (not on MeResponse; models.py is out of this change's scope) reach the UI.
+    return JSONResponse(auth.auth_status(current_user(request)))
 
 
 @app.post("/api/chart", response_model=ChartResponse)
