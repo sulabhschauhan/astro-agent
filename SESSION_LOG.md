@@ -2,6 +2,37 @@
 
 > ARCHIVES: Sessions 19-66 -> `SESSION_LOG_ARCHIVE_S19-S66.md` (split at S81); Sessions 67-104 -> `SESSION_LOG_ARCHIVE_S67-S104.md` (split at S105); Sessions 105-145 -> `SESSION_LOG_ARCHIVE_S105-S145.md` (split at S146, S151); Sessions 146-160 -> `SESSION_LOG_ARCHIVE_S146-S160.md` (split at S169). This live file holds head-matter + S161 onward.
 
+## S180 (2026-12-06) -- CUG REVIEW -> LAYMAN VOICE + IDENTITY RETENTION + FULL Q&A LOGGING. Started as "do we have logs for tester Yamina?", became a product arc: pulled prod data off the Railway volume, found the free reveal reads as jargon, and shipped an LLM layman translator + Google-identity retention + full Q&A content capture. 4 subagents (1 tool + 3 worktree builds). Merged + timeout-fixed + tested (899 offline) + live-smoke-tested. PUSHED LIVE on wip/interpretive-pilot. Pipeline UNCHANGED.
+
+### How it started (CUG review)
+Sulabh asked for tester "Yamina"'s logs. Local DBs held only his own dev data -> built `scripts/cug_review.py` (read-only join of accounts.sqlite + telemetry.sqlite), installed the Railway CLI, generated+registered an SSH key, pinned ssh.railway.com, and pulled consistent `.backup` snapshots of BOTH prod DBs off the `/app/appdata` volume into gitignored `data/_cug_snapshots/` (base64 over `railway ssh`, decoded locally; the pull delegated to a haiku subagent to keep the blob out of context). Findings: ONE prod user; 5 logged-in qa_turns (a coherent "will I have kids" + 2 follow-ups -> S147 conversation + time-direction worked live, zero refusals/ghost-citations) + 6 anonymous teaser/today events; used 2.58/10 credits (~$0.26 real; ~$0.086/timing-question => ~12 heavy Qs per grant, NOT 100+). Her stored DOB is 6 Nov 2026 (placeholder/infant data -- the Moon-Moon dasha dates confirm ~1-month-old).
+
+### Two problems surfaced, both fixed this session
+1. **Her Q&A ANSWERS were unrecoverable** -- the web path logs only PII-free T1 (plan/segments/tokens), never the answer text. (The "Reveal your nature" teaser IS deterministic, so it was reproduced byte-exact by chart_id match.)
+2. **The free reveal reads as jargon** ("To the world you lead as Capricorn rising. Its ruler Saturn sits in your 3rd house...") and a French user wouldn't parse 'deva'. The teaser is 100% hardcoded templates + lookup tables (no LLM) -- plain on single-factor lines but it can't synthesise (said "career" twice for Sun+Mercury both in the 10th) and reaching AstroSage warmth would need canned Barnum paragraphs the charter forbids.
+
+### Layman decision (3-way, same chart)
+Pulled AstroSage's "General Prediction" for her exact chart via scripts/astrosage_kundli_fetcher.py (Playwright now works) as the readability BENCHMARK; built a full no-LLM plain-English template as the floor; and an LLM translator. Verdict: AstroSage is chart-driven but writes from a fixed canned-paragraph library (confidently gave a 1-month-old a full adult career/marriage/finance read) -> readable but ungroundable/uncopyable. The LLM translator matches its readability WHILE staying grounded in her real placements AND synthesising. Chosen: LLM translator for the teaser; same layman guideline ported into the interpreter prompt; deterministic template kept as fallback. Voice was warmed (drop clinical hedging, vivid opener) before building.
+
+### Built (4 subagents; WS#35) + merged to wip
+- **scripts/cug_review.py** (general-purpose) + **haiku pull** of the prod DBs.
+- **worktree sonnet x3** (isolated, verified base f17eff7, committed-not-pushed, then merged clean):
+  - GOOGLE IDENTITY: scope -> `openid email profile`; store email/email_verified/display_name/picture/locale on `user_identifiers` (idempotent migration; `get_identity`); `/api/me` returns name+email; privacy.html disclosure. (REVERSES S176 no-email.)
+  - FULL Q&A CAPTURE: `qa_content` table in telemetry.sqlite (input+intermediate+final answer), run_id-joined to `events`, fail-open, `ASTRO_QA_CONTENT_CAPTURE` kill-switch. Raw interpreter prompt not captured (only what the result exposes).
+  - LLM NATURE TRANSLATOR: `nature_teaser.llm_reading` (warmed NATURE_SYSTEM verbatim, gpt-6-luna, injectable llm), name-free cache in `fact_store` (`READING_VERSION`, `data/fact_cache/<chart_id>.nature.json`), name injected at render, template fallback + `ASTRO_NATURE_LLM`; interpreter `EXPERT_SYSTEM` layman clause.
+- **Integration (lead):** merged all 3 branches (service.py auto-merged: answer() vs nature_teaser()), added a **20s OpenAI timeout** + narrowed the retry to the reasoning_effort-rejection only (so a slow API falls back fast). `pytest -m "not integration"` over web+astro+new suites = **899 passed**. LIVE smoke test of the wired teaser: 1st call 16s (real LLM, 5 sections, name injected, jargon-free), cache written; 2nd call 1.8s cache hit, identical.
+
+### Identity handling (the cases Sulabh raised)
+Reading is a pure function of the CHART -> keyed by chart_id in fact_store (computed ONCE, shared across all users who enter those details). Ownership is the SEPARATE many-to-many `accounts.user_charts` (user_id <-> chart_id). So many-users/one-chart and one-user/many-charts both work with no new machinery. "Yamina used my login" is consistent with the data (can't distinguish whose Google account by `sub` since email wasn't stored -- which is itself the argument for the S180 reversal).
+
+### Commits (pushed)
+458b982 cug_review tool + gitignore; merge ac5980a (identity); merge d7c9db5 (qa capture); merge 9e2d8a6 (nature translator); 484226c teaser timeout; + docs.
+
+### Caveats / NEXT
+- **Minor cosmetic:** injected name yields "Yamina, You have..." (capital You) -- lowercase-after-name polish owed in `inject_name`.
+- **Dasha-balance quirk (found, not fixed):** on Yamina's chart the Moon mahadasha end (~4y balance) is inconsistent with its first Moon-Moon antardasha spanning a full 10 months from birth -- a balance-at-birth computation issue worth a look (was moot here on placeholder DOB).
+- **NEXT:** eyeball the live LLM reveal + Today/Friendship voice; the raw-interpreter-prompt capture (deferred); fix the name cosmetic; the S178/S179 deferred live-testing batch (persistence across redeploy, full login->ask->credits); the 3 deferred mockup items still need backend data. Privacy policy now discloses email+Q&A logging (TODO still: support email/contact/jurisdiction).
+
 ## S179 (2026-12-04) -- LIGHT-THEME RESTYLE (web-ui ONLY; pipeline/API/auth UNTOUCHED): 6-phase restyle to a mockup — warm-neutral base + per-tab accent system (teal/coral/rose), serif wordmark + landing hero, reveal→ident/sharecard/chapter/traits-grid, Ask/Today/Friendship to mockup. Base later set to #FAFAFA; birth-time-confident now defaults ticked. PUSHED LIVE on wip/interpretive-pilot (e63b73e..025d23a). Mockup: docs/ui_reference/AstroUniverse — Full UI Mockup (all screens).html.
 
 ### What shipped (8 commits, pushed; web-ui/ presentation only)
