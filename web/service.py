@@ -14,7 +14,8 @@ from agent.astro import accounts, cost, fact_store, trace_log
 from agent.astro.answer_view import render_user_answer
 from agent.astro.friend_compatibility import (build_friend_compatibility,
                                               render_friend_compatibility)
-from agent.astro.nature_teaser import build_nature_teaser
+from agent.astro.nature_teaser import (build_nature_teaser, inject_name,
+                                       llm_reading)
 from agent.astro.pipeline import answer_question
 from agent.astro.today_facts import build_today_view
 from agent.astro.static_facts import build_static_facts
@@ -48,6 +49,25 @@ def compute_chart(birth, user_id=None):
     return chart, chart_id, format_kundali_context(chart)
 
 
+def _nature_reading(chart, chart_id):
+    """Name-free LLM reading sections for this chart, cached per chart_id.
+    Returns None (caller keeps the deterministic template) when the kill-switch
+    ASTRO_NATURE_LLM=0 is set or ANY failure occurs -- never raises."""
+    import os
+    if os.environ.get("ASTRO_NATURE_LLM", "1") == "0":
+        return None
+    try:
+        cached = fact_store.load_nature_reading(chart_id)
+        if cached:
+            return cached
+        sections = llm_reading(chart)
+        fact_store.store_nature_reading(chart_id, sections)
+        return sections
+    except Exception:  # noqa: BLE001 - LLM trouble must never break the teaser
+        log.warning("nature LLM reading failed; using deterministic", exc_info=True)
+        return None
+
+
 def nature_teaser(birth, user_id=None) -> dict:
     """Free, PRE-LOGIN 'nature & behaviour' reveal (S178). Deterministic, no LLM
     -> free to serve and abuse-safe. Returns a TeaserResponse-shaped dict.
@@ -57,7 +77,11 @@ def nature_teaser(birth, user_id=None) -> dict:
     chart so the HTTP layer can 400 it. Telemetry is fail-open."""
     run_id = uuid.uuid4().hex[:16]
     chart, chart_id = _chart_and_id(birth)
-    view = build_nature_teaser(chart)
+    view = build_nature_teaser(chart)  # deterministic: fallback + signature/dasha/disclaimer
+    reading = _nature_reading(chart, chart_id)
+    if reading:
+        # LLM reading replaces the template sections; name injected at render time.
+        view["sections"] = inject_name(reading, birth.name)
     view["chart_id"] = chart_id or None
     view["kundali"] = format_kundali_context(chart)
     if user_id:

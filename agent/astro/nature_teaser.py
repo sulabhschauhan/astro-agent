@@ -31,7 +31,8 @@ from agent.calculations.core._panchanga_tables import NAKSHATRA_NAMES
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["build_nature_teaser"]
+__all__ = ["build_nature_teaser", "build_fact_bundle", "llm_reading",
+           "parse_reading_sections", "inject_name", "NATURE_MODEL"]
 
 # Standard graha significator vocabulary (the "inner drive" a planet lends when
 # it rules the Moon's nakshatra or the Ascendant). Tendency-framed; classical.
@@ -241,3 +242,109 @@ def build_nature_teaser(chart: dict) -> dict:
             "sourced reading."
         ),
     }
+
+
+# ---- LLM plain-English translation of the SAME facts (S180) ----------------
+NATURE_MODEL = "gpt-6-luna"
+
+NATURE_SYSTEM = """You write a short, warm, vivid personality reading in plain everyday English for someone with NO knowledge of astrology. Write like a perceptive friend who sees them clearly — warm, specific and confident, never clinical or hedged.
+HARD RULES:
+1. NEVER use astrology jargon. No planets, houses, signs, star names, phases, Sanskrit, or chart mechanics — the reader must never meet a word they'd have to look up.
+2. Translate each supplied trait into its plain human meaning AND concrete everyday texture (how it actually shows up day to day), and WEAVE related traits together into flowing prose — never list.
+3. Second person, warm and direct. These are tendencies, not fixed fate, and you make NO event predictions — but write with gentle conviction. Do NOT hedge every sentence; use 'may/tend to' sparingly (once or twice total).
+4. Ground every sentence in the supplied traits; invent nothing. If two traits agree, say it once, with conviction.
+5. Culturally neutral and universal — any background or faith.
+6. Sections: Character; How you come across; Your mind & work; Love & relationships; Where you are right now. ~220-300 words. Open Character with ONE warm, vivid sentence that captures them."""
+
+
+def build_fact_bundle(chart: dict) -> dict:
+    """Compact NAME-FREE fact bundle for the LLM translator (same anchors the
+    deterministic template uses). Unresolvable fields are omitted."""
+    lg = chart.get("lagna_chart") or {}
+    pp = chart.get("planetary_positions") or {}
+    da = chart.get("dasha") or {}
+    nak = lg.get("nakshatra")
+    bundle: dict = {
+        "moon_nakshatra": nak,
+        "moon_nakshatra_pada": lg.get("nakshatra_pada"),
+        "moon_nakshatra_lord": lg.get("nakshatra_lord"),
+        "moon_sign": lg.get("rasi"),
+        "temperament_group": _gana_for(nak) if nak else None,
+        "rising_sign": lg.get("ascendant"),
+        "rising_lord": lg.get("ascendant_lord"),
+        "planet_placements": {
+            p: {"sign": v.get("sign") or v.get("rasi"), "house": v.get("house")}
+            for p, v in pp.items() if isinstance(v, dict)},
+    }
+    md = da.get("current_mahadasha") or {}
+    ad = da.get("current_antardasha") or {}
+    if md.get("lord"):
+        bundle["current_phase"] = {"maha": md.get("lord"), "antar": ad.get("lord"),
+                                   "until": ad.get("end") or md.get("end")}
+    return {k: v for k, v in bundle.items() if v not in (None, "", {})}
+
+
+def _default_llm(system: str, user: str, *, model: str,
+                 reasoning_effort: str | None) -> tuple[str, dict]:
+    """Live plain-text call. reasoning_effort best-effort, falls back to none."""
+    from openai import OpenAI  # lazy: import only on a live call
+    client = OpenAI()
+    kwargs = dict(model=model, messages=[{"role": "system", "content": system},
+                                         {"role": "user", "content": user}])
+    try:
+        if reasoning_effort:
+            resp = client.chat.completions.create(
+                reasoning_effort=reasoning_effort, **kwargs)
+        else:
+            resp = client.chat.completions.create(**kwargs)
+    except Exception:  # noqa: BLE001 -- model/SDK rejected the kwarg -> retry bare
+        resp = client.chat.completions.create(**kwargs)
+    return resp.choices[0].message.content or "", {}
+
+
+def parse_reading_sections(text: str) -> list[dict]:
+    """Parse '### Heading' blocks into [{title, body}]; drops empty ones."""
+    import re
+    out: list[dict] = []
+    title, buf = None, []
+
+    def _flush():
+        body = " ".join(b.strip() for b in buf if b.strip())
+        if title and body:
+            out.append({"title": title, "body": body})
+
+    for line in (text or "").splitlines():
+        m = re.match(r"^\s*#{2,4}\s*(.+?)\s*#*\s*$", line)
+        if m:
+            _flush()
+            title, buf = m.group(1).strip(), []
+        elif title is not None:
+            buf.append(line)
+    _flush()
+    return out
+
+
+def llm_reading(chart: dict, *, llm=None, model: str = NATURE_MODEL) -> list[dict]:
+    """Translate the chart facts into NAME-FREE plain-English sections.
+    `llm` is injectable (system, user, *, model, reasoning_effort) -> (text, usage).
+    Raises ValueError if nothing parseable came back (caller falls back)."""
+    import json
+    bundle = build_fact_bundle(chart)
+    user = ("Traits to translate (do not name or address the person; write in "
+            "second person with no name):\n" + json.dumps(bundle, ensure_ascii=False))
+    call = llm if llm is not None else _default_llm
+    content, _usage = call(NATURE_SYSTEM, user, model=model, reasoning_effort="low")
+    sections = parse_reading_sections(content)
+    if not sections:
+        raise ValueError("nature LLM returned no parseable sections")
+    return sections
+
+
+def inject_name(sections: list[dict], name: str | None) -> list[dict]:
+    """Render-time: prefix the FIRST section (Character) with the viewer's first
+    name. Returns a new list; the cached name-free sections are never mutated."""
+    out = [dict(s) for s in sections]
+    first = (name or "").strip().split()[0] if (name or "").strip() else ""
+    if first and out:
+        out[0]["body"] = f"{first}, {out[0]['body']}"
+    return out

@@ -514,7 +514,11 @@ EXPERT_SYSTEM = (
     "the user has not supplied and no sensible default exists -- at most ONE such question, "
     "naming only capabilities in the map. Otherwise answer directly.\n"
     "- When a 'HOW TO ANSWER THE COMPUTED PART' block is present, follow its directives for "
-    "the computed capability the user asked about."
+    "the computed capability the user asked about.\n"
+    "- AUDIENCE: write for an intelligent layman with no astrology background. Prefer plain "
+    "everyday language; when a technical term is genuinely needed, explain it in a few plain "
+    "words in-line; never leave Sanskrit untranslated. Stay culturally neutral (any background "
+    "or faith). This changes only how you phrase things -- every rule above still applies."
 )
 
 
