@@ -12,6 +12,8 @@ from datetime import date
 
 from agent.astro import accounts, cost, fact_store, trace_log
 from agent.astro.answer_view import render_user_answer
+from agent.astro.marriage_facts import (build_marriage_compatibility,
+                                        render_marriage_compatibility)
 from agent.astro.friend_compatibility import (build_friend_compatibility,
                                               render_friend_compatibility)
 from agent.astro.nature_teaser import (build_nature_teaser, inject_name,
@@ -239,6 +241,38 @@ def friend_compatibility(you, friend, user_id=None) -> dict:
                 versions={"schema_version": fact_store.SCHEMA_VERSION})
         except Exception:  # noqa: BLE001 - telemetry is fail-open
             log.warning("friend_compatibility log_trace failed", exc_info=True)
+    view["run_id"] = run_id
+    return view
+
+
+def marriage_compatibility(you, partner, you_role="groom", user_id=None) -> dict:
+    """Two-chart Marriage Compatibility (Guna Milan); deterministic, no LLM.
+
+    Mirrors friend_compatibility(): same calculate_chart path for both people,
+    fail-open telemetry, raises on an unusable chart so the HTTP layer 400s.
+    """
+    run_id = uuid.uuid4().hex[:16]
+    view: dict = {}
+    try:
+        chart_you = calculate_chart(you.name, you.dob, you.tob, you.place)
+        chart_partner = calculate_chart(
+            partner.name, partner.dob, partner.tob, partner.place)
+        facts = build_marriage_compatibility(
+            chart_you, chart_partner, a_role=you_role,
+            a_time_confident=you.birth_time_confident,
+            b_time_confident=partner.birth_time_confident)
+        view = render_marriage_compatibility(facts)
+    finally:
+        try:
+            trace_log.log_trace(
+                run_id, "[marriage_compatibility]",
+                {"marriage_compatibility": {
+                    "headline": view.get("headline"),
+                    "total_score": view.get("total_score")}},
+                None, chart_id=None, user_id=user_id,
+                versions={"schema_version": fact_store.SCHEMA_VERSION})
+        except Exception:  # noqa: BLE001 - telemetry is fail-open
+            log.warning("marriage_compatibility log_trace failed", exc_info=True)
     view["run_id"] = run_id
     return view
 

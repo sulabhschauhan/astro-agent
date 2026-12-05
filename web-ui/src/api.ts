@@ -142,6 +142,37 @@ export interface FriendCompatResponse {
   run_id: string;
 }
 
+export interface MarriageCompatRequest {
+  you: BirthDetails;
+  partner: BirthDetails;
+  you_role: "groom" | "bride";
+}
+
+export interface KootaRow {
+  koota: string;
+  label: string;
+  covers: string;
+  score: number;
+  max: number;
+  level: "supportive" | "partial" | "mindful";
+  line: string;
+}
+
+export interface MarriageCompatResponse {
+  headline: string;
+  one_line: string;
+  total_score: number;
+  max_score: number;
+  band: string;
+  kootas: KootaRow[];
+  mindful_areas: { label: string; line: string }[];
+  mangal: { who: string; status: string; line: string }[];
+  mangal_note: string | null;
+  caveats: string[];
+  people: { a?: Person; b?: Person };
+  run_id: string;
+}
+
 export class ApiError extends Error {
   status: number;
   constructor(message: string, status: number) {
@@ -216,6 +247,8 @@ export const sendFeedback = (r: FeedbackRequest) =>
   request<{ ok: boolean }>("/api/feedback", r);
 export const searchPlaces = (q: string) =>
   request<PlaceCandidate[]>(`/api/places?q=${encodeURIComponent(q)}`);
+export const marriageCheck = (r: MarriageCompatRequest) =>
+  request<MarriageCompatResponse>("/api/marriage", r);
 export const friendshipCheck = (r: FriendCompatRequest) =>
   request<FriendCompatResponse>("/api/friendship", r);
 

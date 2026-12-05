@@ -209,6 +209,54 @@ def test_friendship_validation_422(client):
     assert client.post("/api/friendship", json={"you": BIRTH}).status_code == 422
 
 
+_MARRIAGE_VIEW = {
+    "headline": "27.5 / 36 \u2014 Preferable", "one_line": "x",
+    "total_score": 27.5, "max_score": 36, "band": "Preferable",
+    "kootas": [{"koota": "Nadi", "score": 8, "max": 8}],
+    "mindful_areas": [], "mangal": [], "mangal_note": None,
+    "caveats": ["not a verdict"], "people": {"a": {"name": "T"}},
+}
+MARRIAGE_BODY = {"you": BIRTH, "you_role": "bride",
+                 "partner": {"name": "U", "dob": "1991-02-02", "tob": "12:00",
+                             "place": "Mumbai, India"}}
+
+
+@pytest.fixture
+def mcalls(monkeypatch):
+    rec = {}
+    monkeypatch.setattr(service, "calculate_chart", lambda *a, **k: CHART)
+
+    def fake_build(a, b, a_role="groom", **k):
+        rec["role"] = a_role
+        return {"facts": 1}
+    monkeypatch.setattr(service, "build_marriage_compatibility", fake_build)
+    monkeypatch.setattr(service, "render_marriage_compatibility",
+                        lambda facts: dict(_MARRIAGE_VIEW))
+    monkeypatch.setattr(service.trace_log, "log_trace",
+                        lambda *a, **k: rec.setdefault("trace", (a, k)))
+    return rec
+
+
+def test_marriage_open_to_anonymous(anon_client, mcalls):
+    """Free + deterministic: reachable with NO login (not ask-gated)."""
+    r = anon_client.post("/api/marriage", json=MARRIAGE_BODY)
+    assert r.status_code == 200
+    d = r.json()
+    assert d["total_score"] == 27.5 and d["max_score"] == 36 and d["run_id"]
+    assert mcalls["role"] == "bride" and "trace" in mcalls
+
+
+def test_marriage_bad_chart_is_400(anon_client, mcalls, monkeypatch):
+    def boom(*a, **k):
+        raise ValueError("unknown place")
+    monkeypatch.setattr(service, "calculate_chart", boom)
+    assert anon_client.post("/api/marriage", json=MARRIAGE_BODY).status_code == 400
+
+
+def test_marriage_validation_422(anon_client):
+    assert anon_client.post("/api/marriage", json={"you": BIRTH}).status_code == 422
+
+
 # ---- free pre-login reveal (S178) -------------------------------------------
 RICH_CHART = {
     "meta": {"jd_ut": 1.0, "asc_lon_sidereal": 2.0},

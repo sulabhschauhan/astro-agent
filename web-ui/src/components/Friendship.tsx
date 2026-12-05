@@ -25,7 +25,7 @@ const msg = (e: unknown) => (e instanceof Error ? e.message : "Something went wr
 
 /** One person's birth fields, controlled by the parent. Includes the same
  * backend-backed place autocomplete the main form uses. */
-function PersonFields({
+export function PersonFields({
   title,
   value,
   onChange,

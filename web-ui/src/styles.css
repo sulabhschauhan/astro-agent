@@ -19,6 +19,7 @@
   --teal:#3F9E95; --teal-rgb:63 158 149; --teal-deep:#2E7E76;
   --coral:#E07A5A; --coral-rgb:224 122 90; --coral-deep:#C25A3C;
   --rose:#CE6F88; --rose-rgb:206 111 136; --rose-deep:#AE4F6A;
+  --crimson:#B5476A; --crimson-rgb:181 71 106; --crimson-deep:#8F2F4F;  /* Marriage */
 
   /* Default accent (teal) so the shell/header has one; [data-tab] overrides per tab */
   --accent:var(--teal); --accent-rgb:var(--teal-rgb); --accent-deep:var(--teal-deep);
@@ -58,6 +59,7 @@
 [data-tab="nature"]{--accent:var(--teal);--accent-rgb:var(--teal-rgb);--accent-deep:var(--teal-deep)}
 [data-tab="today"] {--accent:var(--coral);--accent-rgb:var(--coral-rgb);--accent-deep:var(--coral-deep)}
 [data-tab="friend"]{--accent:var(--rose);--accent-rgb:var(--rose-rgb);--accent-deep:var(--rose-deep)}
+[data-tab="marriage"]{--accent:var(--crimson);--accent-rgb:var(--crimson-rgb);--accent-deep:var(--crimson-deep)}
 [data-tab]{--accent-wash:rgb(var(--accent-rgb)/.12);--accent-edge:rgb(var(--accent-rgb)/.30);--accent-glow:rgb(var(--accent-rgb)/.18)}
 * { box-sizing: border-box; }
 body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 var(--font-ui); }
@@ -252,3 +254,13 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important; }
 }
+
+/* ---- Marriage Compatibility (Guna Milan) ---- */
+.marriage { display:flex; flex-direction:column; gap:16px; }
+.marriage-result { display:flex; flex-direction:column; gap:12px; }
+.marriage-score { font-family:var(--font-display); font-weight:600; font-size:1.9rem; color:var(--accent-deep); margin:4px 0; }
+.role-pick { display:flex; gap:16px; flex-wrap:wrap; margin:8px 0 12px; font-size:.9rem; }
+.role-pick label { display:flex; align-items:center; gap:6px; }
+.koota-score { font-family:var(--font-mono); font-size:.8rem; font-weight:600; white-space:nowrap; color:var(--accent-deep); background:var(--accent-wash); border:1px solid var(--accent-edge); border-radius:999px; padding:2px 10px; }
+.koota-score.mindful { color:var(--warn); background:var(--warnbg); border-color:transparent; }
+.mangal-line { margin:6px 0; font-size:.9rem; }
