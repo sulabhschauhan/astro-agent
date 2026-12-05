@@ -160,8 +160,21 @@ def answer(birth, question: str, history=None, user_id=None) -> dict:
                 accounts.claim_chart(user_id, chart_id or "", label=None)
             except Exception:  # noqa: BLE001 - metering is fail-open
                 log.warning("credit charge failed", exc_info=True)
+    answer_text = render_user_answer(result)
+    # T2 full-content capture (S180): input + intermediate + output, joined to the
+    # T1 row by run_id. Fail-open -- never breaks or delays the delivered answer.
+    try:
+        trace_log.log_qa_content(
+            run_id, question=question, answer_text=answer_text, result=result,
+            birth={"name": birth.name, "dob": birth.dob, "tob": birth.tob,
+                   "place": birth.place,
+                   "birth_time_confident": birth.birth_time_confident},
+            history=history, chart_id=chart_id or None, user_id=user_id,
+            cost_usd=cost_usd)
+    except Exception:  # noqa: BLE001 - capture is fail-open
+        log.warning("log_qa_content failed", exc_info=True)
     return {
-        "answer": render_user_answer(result),
+        "answer": answer_text,
         "run_id": run_id,
         "chart_id": chart_id or None,
         "refused": bool(result.get("refused")),

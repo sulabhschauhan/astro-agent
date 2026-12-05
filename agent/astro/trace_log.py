@@ -392,6 +392,106 @@ def log_error(run_id: str, question: str, exc: BaseException, *,
         return None
 
 
+# S180 -- T2 full-content capture for the web Q&A path. T1 (events) is PII-free
+# structure; this keeps INPUT + INTERMEDIATE + OUTPUT per run_id so real user
+# questions can be debugged later. Lives in the SAME sqlite file as T1 (so it
+# shares the persistent volume) and joins to events on run_id.
+# Kill-switch: ASTRO_QA_CONTENT_CAPTURE=0.
+_QA_CONTENT_DDL = """
+CREATE TABLE IF NOT EXISTS qa_content (
+    run_id TEXT PRIMARY KEY,
+    ts TEXT,
+    chart_id TEXT,
+    user_id TEXT,
+    question TEXT,
+    answer_text TEXT,
+    refused INTEGER,
+    declined TEXT,
+    model TEXT,
+    prompt_tokens INTEGER,
+    completion_tokens INTEGER,
+    cost_usd REAL,
+    payload_json TEXT
+)
+"""
+
+
+def qa_content_enabled() -> bool:
+    return os.environ.get("ASTRO_QA_CONTENT_CAPTURE", "1").strip().lower() not in _DISABLED_VALUES
+
+
+def _shrink(o: Any, depth: int = 0) -> Any:
+    """JSON-safe copy with long strings truncated (segment texts etc.)."""
+    if depth > 8:
+        return str(o)[:200]
+    if isinstance(o, str):
+        return o if len(o) <= 400 else o[:400] + "...[truncated]"
+    if isinstance(o, dict):
+        return {str(k): _shrink(v, depth + 1) for k, v in o.items()}
+    if isinstance(o, (list, tuple, set)):
+        return [_shrink(v, depth + 1) for v in list(o)[:500]]
+    if isinstance(o, (int, float, bool)) or o is None:
+        return o
+    return str(o)[:400]
+
+
+def log_qa_content(run_id: str, *, question: str, answer_text: Optional[str],
+                   result: Optional[dict], birth: Optional[dict] = None,
+                   history: Any = None, chart_id: Optional[str] = None,
+                   user_id: Optional[str] = None,
+                   cost_usd: Optional[float] = None) -> Optional[Path]:
+    """Persist one T2 full-content row (PII allowed, gitignored volume). Returns
+    the DB path, or None when disabled. MAY raise -- callers wrap it fail-open."""
+    if not qa_content_enabled():
+        return None
+    import sqlite3
+    result = result or {}
+    trace = result.get("trace") or {}
+    usage = result.get("usage") or {}
+    payload = {
+        "birth": birth,
+        "history": history,
+        "plan": result.get("plan"),
+        "plan_before_gate": trace.get("plan_before_gate"),
+        "declined": result.get("declined"),
+        "dropped_domains": result.get("dropped_domains"),
+        "unit_ids": trace.get("unit_ids"),
+        "per_domain_units": trace.get("per_domain_units"),
+        "refused_at": trace.get("refused_at"),
+        "interpreter_refused": trace.get("interpreter_refused"),
+        "silent_on": result.get("silent_on"),
+        "kept_claims": result.get("kept_claims"),
+        "dropped_claims": result.get("dropped_claims"),
+        "usage": usage,
+        "tokens": result.get("tokens"),
+        "trace": trace,
+    }
+    payload_json = json.dumps(_shrink(payload), ensure_ascii=False, default=str)
+    path = _sqlite_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(path), timeout=5.0)
+    try:
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA busy_timeout=5000")
+        conn.execute(_QA_CONTENT_DDL)
+        conn.execute(
+            "INSERT OR REPLACE INTO qa_content(run_id, ts, chart_id, user_id, "
+            "question, answer_text, refused, declined, model, prompt_tokens, "
+            "completion_tokens, cost_usd, payload_json) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (run_id,
+             datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+             chart_id, user_id, question, answer_text,
+             1 if result.get("refused") else 0,
+             json.dumps(_shrink(result.get("declined")), ensure_ascii=False, default=str),
+             result.get("model"), _as_int(usage.get("prompt_tokens")),
+             _as_int(usage.get("completion_tokens")), _as_real(cost_usd),
+             payload_json))
+        conn.commit()
+    finally:
+        conn.close()
+    return path
+
+
 def log_feedback(run_id: str, rating: str, *, reason: Optional[str] = None,
                  chart_id: Optional[str] = None, user_id: Optional[str] = None,
                  versions: Optional[dict] = None) -> Optional[Path]:
