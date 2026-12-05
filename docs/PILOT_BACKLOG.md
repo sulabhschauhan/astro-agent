@@ -23,17 +23,11 @@ active deploy push and the loose ends we hit along the way.
   privacy + ToS links to `https://astrouniverse.up.railway.app/privacy` and `/terms`; (3) optional: a
   lawyer/you skim the liability/age/no-warranty boilerplate. (The pages honestly disclose the fact_cache
   birth-PII file + Nominatim geocoding — change those practices instead if you'd rather not disclose them.)
-- [ ] **Live testing batch (deferred — do it all in ONE session, spend LLM credits once):**
-  (a) **Railway persistence** — the volume at `/app/appdata` + `ASTRO_ACCOUNTS_DB` /
-  `ASTRO_TRACE_SQLITE_PATH` are SET UP; confirm credits + birth profile survive a redeploy.
-  (b) **Full web flow** — login → chart → ask (credits tick ~0.1) → log out → log back in →
-  birth details auto-populate → Friendship "You" pre-filled.
-  (c) **Palm deterministic reading** — one live palm run to confirm reading quality on the new payload.
-- [ ] **Container-visual walkthrough** of the live UI (needs the Claude-in-Chrome in-extension site
-  grant, or headless Playwright + system Chrome as fallback).
-- [ ] **Housekeeping:** merge `wip/interpretive-pilot` → `main` (Railway tracks the wip branch, so not
-  urgent); the ~104MB in git history from `dda94f8` (optional `git filter-repo`); a fuller
-  `requirements-web.txt` reconcile vs a Linux `pip freeze`.
+- [ ] **Housekeeping — git history trim (PARKED, Sulabh's call).** The ~104MB blob from `dda94f8`
+  can only be removed by `git filter-repo`, which rewrites history + force-pushes `main` (collides
+  with the never-rewrite-pushed-history rule and breaks Railway tracking + every clone). Leave it
+  unless repo size actually bites; if removed it must be a deliberate, driven one-off. (Done S180:
+  `wip → main` merge; `requirements-web.txt` reconcile — found already fully pinned, no change.)
 
 ## Deferred (until real traffic / later)
 - [ ] **People / Maitri share card + invite loop (S178 Phase 3.3).** Turn the existing Friendship
@@ -41,13 +35,6 @@ active deploy push and the loose ends we hit along the way.
   two-sided invite loop ("invite 2 friends → unlock X"). The main viral/graph feature. **GATED:
   build only AFTER the closed-user-group (CUG) testing round** — Sulabh's call (S178): test what's
   built with his circle first, then build the viral layer.
-- [ ] **Richer "nature" voice for the free reveal (S178 Phase 1.1 follow-up).** The reveal currently
-  uses a DETERMINISTIC, modest, tendency-framed voice (composed from computed facts + the sourced
-  gana table — free + abuse-safe). A warmer, "creepily accurate" second-person voice (The Pattern
-  style) would read better but costs per anonymous visitor (LLM) and opens an abuse surface. Options
-  when revisited: (a) an LLM pass gated behind login or a tight rate limit; (b) a larger curated,
-  SOURCED trait layer (not fabricated); (c) keep deterministic but hand-polish the phrasings. Decide
-  economics first. Sulabh asked to backlog this (S178).
 - [ ] **Retention Phase B** (legacy JSONL → SQLite backfill, archive 30d then delete, parity-checked)
   **+ Phase D** (T1 question free-text scrub @90d, T2 @30d — manual sweep). Ratified as deferred until
   real traffic; do NOT bundle into the pilot.
