@@ -18,9 +18,10 @@ active deploy push and the loose ends we hit along the way.
 
 ## Open
 - [ ] **Privacy / ToS — finish the TODOs** — the pages are SHIPPED (`82147e5`): served at `/privacy`
-  and `/terms`, footer-linked, content verified against code. REMAINING (Sulabh): (1) fill 3 placeholders
-  in the HTML — support email, contact, `[JURISDICTION — TODO]`; (2) in the Google consent screen set the
-  privacy + ToS links to `https://astrouniverse.up.railway.app/privacy` and `/terms`; (3) optional: a
+  and `/terms`, footer-linked, content verified against code. S181: 3 placeholders FILLED (contact =
+  Sulabh Chauhan / support email; governing law + jurisdiction = India). REMAINING (Sulabh): (1) in the
+  Google consent screen set the
+  privacy + ToS links to `https://astrouniverse.up.railway.app/privacy` and `/terms`; (2) optional: a
   lawyer/you skim the liability/age/no-warranty boilerplate. (The pages honestly disclose the fact_cache
   birth-PII file + Nominatim geocoding — change those practices instead if you'd rather not disclose them.)
 - [ ] **Housekeeping — git history trim (PARKED, Sulabh's call).** The ~104MB blob from `dda94f8`
