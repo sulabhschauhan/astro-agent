@@ -59,6 +59,15 @@ export function NaturePage() {
   );
 }
 
+// Curiosity starters — plain-language, within the pipeline's domains, worded to
+// pull someone in. Clicking one sends it straight away.
+const ASK_STARTERS: { k: string; q: string }[] = [
+  { k: "Love", q: "What should I know about love and relationships right now?" },
+  { k: "Work & money", q: "How do the next couple of years look for my work and money?" },
+  { k: "You", q: "What are my natural strengths — and my blind spots?" },
+  { k: "Timing", q: "Is this a good time to make a big change in my life?" },
+];
+
 // "/ask" — the metered Q&A (login-gated at send). Needs a revealed chart first.
 export function AskPage() {
   const c = useApp();
@@ -73,14 +82,35 @@ export function AskPage() {
       </div>
     );
   }
+  const fresh = c.messages.length === 0;
   return (
-    <Chat
-      messages={c.messages}
-      loading={c.asking}
-      error={c.askError}
-      onSend={c.send}
-      onRetry={c.retry}
-    />
+    <div className="ask-page">
+      {fresh && (
+        <section className="ask-hero">
+          <h1 className="ask-title">Ask your chart anything</h1>
+          <p className="ask-sub">
+            Your chart is loaded. Ask in plain words — relationships, work, timing, or a
+            decision you're weighing. Grounded in the classical texts, never fear-sold.
+          </p>
+          <div className="starter-grid">
+            {ASK_STARTERS.map((s) => (
+              <button key={s.q} className="starter" type="button" onClick={() => c.send(s.q)}>
+                <span className="starter-k">{s.k}</span>
+                <span className="starter-q">{s.q}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+      <Chat
+        messages={c.messages}
+        loading={c.asking}
+        error={c.askError}
+        onSend={c.send}
+        onRetry={c.retry}
+        hideIntro
+      />
+    </div>
   );
 }
 

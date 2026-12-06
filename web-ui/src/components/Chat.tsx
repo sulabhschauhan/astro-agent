@@ -7,9 +7,10 @@ interface Props {
   error: string | null;
   onSend: (q: string) => void;
   onRetry: () => void;
+  hideIntro?: boolean; // the Ask page provides its own hero + starters
 }
 
-export default function Chat({ messages, loading, error, onSend, onRetry }: Props) {
+export default function Chat({ messages, loading, error, onSend, onRetry, hideIntro }: Props) {
   const [q, setQ] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -27,9 +28,9 @@ export default function Chat({ messages, loading, error, onSend, onRetry }: Prop
 
   return (
     <section className="card chat" aria-label="Conversation">
-      <h2>Ask a question</h2>
+      {!hideIntro && <h2>Ask a question</h2>}
       <div className="messages" aria-live="polite">
-        {messages.length === 0 && <p className="hint">Ask anything about your chart.</p>}
+        {messages.length === 0 && !hideIntro && <p className="hint">Ask anything about your chart.</p>}
         {messages.map((m) => (
           <Message key={m.id} m={m} />
         ))}
