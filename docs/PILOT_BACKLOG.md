@@ -17,6 +17,7 @@ active deploy push and the loose ends we hit along the way.
   broken-local-chromadb pain). We do NOT chase a chromadb env to run the revert tests — it's on its way out.
 
 ## Open
+- [ ] **Corpus audit: does existing BPHS tagging over-select like MC's marriage chapter did? (sub-tag investigation)** — MC's "Marriage Sanskaras" chapter bundled THREE topics (koota-matching / marriage-muhurta / horary) under one `marriage` domain tag, so a koota query pulled ~85% irrelevant text until we split it at the book's own section headings (S182). BPHS tags at CHAPTER granularity and addresses by computed ordinal (S124: printed page numbers are OCR artifacts), so a large multi-topic BPHS chapter could over-select the same way. INVESTIGATE: find BPHS chapters that mix distinct topics under one domain, and whether section-heading sub-tagging (the MC fix) tightens selection WITHOUT cropping doctrine (the S124 fail-safe boundary test is the guard). Not started; raised by Sulabh S182.
 - [ ] **Privacy / ToS — finish the TODOs** — the pages are SHIPPED (`82147e5`): served at `/privacy`
   and `/terms`, footer-linked, content verified against code. S181: 3 placeholders FILLED (contact =
   Sulabh Chauhan / support email; governing law + jurisdiction = India). REMAINING (Sulabh): (1) in the
