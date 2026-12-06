@@ -94,7 +94,7 @@ function DetailsSide({ summary, forceOpen, children }: { summary: string; forceO
 const ASK_STARTERS: { k: string; q: string }[] = [
   { k: "Marriage", q: "When am I likely to get married, and what does my chart say about my married life?" },
   { k: "Career", q: "Is a job change or career breakthrough coming for me — and roughly when?" },
-  { k: "This period", q: "What major life period am I running now, and what is it bringing over the next 2–3 years?" },
+  { k: "This period", q: "Am I in a strong phase right now or a challenging one — and when does it turn?" },
   { k: "Money", q: "When are my strongest periods for financial growth?" },
 ];
 
