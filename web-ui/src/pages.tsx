@@ -7,7 +7,6 @@
 import { Link, useOutletContext } from "react-router-dom";
 import type { AppCtx } from "./App";
 import BirthForm from "./components/BirthForm";
-import ChartPanel from "./components/ChartPanel";
 import Chat from "./components/Chat";
 import Friendship from "./components/Friendship";
 import Marriage from "./components/Marriage";
@@ -19,9 +18,18 @@ const useApp = () => useOutletContext<AppCtx>();
 // "/" — the free nature reveal + birth form (the value-first hook, S178).
 export function NaturePage() {
   const c = useApp();
-  return (
-    <>
-      {!c.teaser && (
+  const form = (
+    <BirthForm
+      onSubmit={c.submitBirth}
+      loading={c.chartLoading}
+      error={c.chartError}
+      initial={c.birth ?? c.me?.profile ?? null}
+    />
+  );
+
+  if (!c.teaser) {
+    return (
+      <>
         <section className="hero">
           <p className="kicker">Vedic · sidereal · sourced</p>
           <h2 className="hero-hook">The chart you were born under — read honestly.</h2>
@@ -34,20 +42,19 @@ export function NaturePage() {
             <span><b>No</b> fixed fate</span>
           </div>
         </section>
-      )}
-      <BirthForm
-        onSubmit={c.submitBirth}
-        loading={c.chartLoading}
-        error={c.chartError}
-        initial={c.birth ?? c.me?.profile ?? null}
-      />
-      {c.teaser && <RevealPanel teaser={c.teaser} />}
-      {c.kundali && <ChartPanel kundali={c.kundali} />}
-      {c.teaser && (
-        <button className="btn btn-primary ask-cta" onClick={c.goAsk}>
-          Ask your chart anything →
-        </button>
-      )}
+        {form}
+      </>
+    );
+  }
+
+  // Revealed: the reading leads; the form tucks into a collapsible for re-runs.
+  return (
+    <>
+      <RevealPanel teaser={c.teaser} onAsk={c.goAsk} />
+      <details className="card edit-details">
+        <summary>Change your birth details</summary>
+        <div className="edit-details-body">{form}</div>
+      </details>
     </>
   );
 }
