@@ -222,7 +222,10 @@ def test_out_of_scope_refusal_does_not_blame_the_corpus():
     is silent invites the retry the rule exists to refuse (P-030)."""
     r = _result(kept_claims=[])
     r["reason"] = "out of scope"
+    # live shape: the pipeline stamps trace.refused_at from build_from_plan
+    r["trace"] = {"refused_at": "out_of_scope"}
     out = AV.render_user_answer(r)
+    assert "Narrow it" not in out and "too many areas" not in out
     assert "Nothing in the verses" not in out
     assert "isn't something I can read from your chart" in out
 

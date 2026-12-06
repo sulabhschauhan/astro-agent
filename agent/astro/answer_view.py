@@ -305,7 +305,8 @@ def render_user_answer(result: dict) -> str:
                         "-- for example career, relationships, health, money or "
                         "timing -- and ask again, and I'll give you a fuller "
                         "reading of that area.")
-            elif str(result.get("reason") or "").strip().lower() == "out of scope":
+            elif ((result.get("trace") or {}).get("refused_at") == "out_of_scope"
+                  or str(result.get("reason") or "").strip().lower() == "out of scope"):
                 head = ("That isn't something I can read from your chart. I "
                         "answer questions about your life and what the "
                         "classical texts say about your placements -- not how "

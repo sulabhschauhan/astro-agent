@@ -1080,6 +1080,8 @@ def build_from_plan(
                 "tokens": 0, "over_budget": False,
                 "refused": True,
                 "out_of_scope_kind": plan.out_of_scope_kind,
+                "refused_at": ("out_of_scope" if not plan.in_scope
+                               else "no_domains"),
                 "refusal_reason": ("out of scope" if not plan.in_scope
                                    else "no domains planned")}
 
@@ -1137,6 +1139,7 @@ def build_from_plan(
             f"Advisory only -- tier-specific, not a refusal."
         ) if est_real > INTERPRETER_TPM_LIMIT else None,
         "refused": exceeds,
+        "refused_at": "payload_ceiling" if exceeds else None,
         "refusal_reason": (
             f"payload {tokens:,} approx-tokens (~{est_real:,} real) exceeds the "
             f"{HARD_CONTEXT_CEILING:,} approx ceiling "

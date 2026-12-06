@@ -428,6 +428,27 @@ def test_out_of_scope_refuses_before_touching_the_corpus():
     res = P.plan_and_build("diagnose my rash", {"lord_house_map": {}},
                            llm=stub(obj), log_path=None)
     assert res["refused"] is True and res["payload"] is None
+    assert res["refused_at"] == "out_of_scope"
+
+
+def test_refused_at_is_structured_per_cause(monkeypatch):
+    """The pipeline stamps trace.refused_at from this, so the renderer can tell
+    a policy refusal from an over-ceiling one (was hardcoded payload_ceiling)."""
+    chart = {"lord_house_map": {i: i for i in range(1, 13)},
+             "ascendant_sign": "Sagittarius"}
+    no_dom = _ok_obj(domains=["career"])
+    plan = P.plan_question("career?", llm=stub(no_dom), log_path=None)         if hasattr(P, "plan_question") else None
+    if plan is not None:
+        plan.domains = []
+        assert P.build_from_plan(plan, chart)["refused_at"] == "no_domains"
+    monkeypatch.setattr(P, "HARD_CONTEXT_CEILING", 1)
+    res = P.plan_and_build("career?", chart, llm=stub(_ok_obj(domains=["career"])),
+                           log_path=None)
+    assert res["refused_at"] == "payload_ceiling"
+    monkeypatch.undo()
+    ok = P.plan_and_build("travel?", chart, llm=stub(_ok_obj(domains=["travel"])),
+                          log_path=None)
+    assert ok["refused_at"] is None
 
 
 # ----------------------------------------- LAYER E: hard context ceiling ----

@@ -1325,7 +1325,8 @@ def answer_question(
                     "declined": verdict.declined,
                     "capability_gate_version": verdict.gate_version,
                     "trace": {"timings": timings, "payload": built.get("payload") or {},
-                              "refused_at": "payload_ceiling"},
+                              "refused_at": (built.get("refused_at")
+                                             or "payload_ceiling")},
                     "pipeline_version": PIPELINE_VERSION}
 
     # MUHURTA (S147). Unlike the chart-only composers (which the caller attaches
