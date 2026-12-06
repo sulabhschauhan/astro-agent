@@ -63,6 +63,23 @@ def test_rank_doctrine_puts_notes_first():
     assert ranked[0]["unit_id"] == "u2"  # the Notes unit leads
 
 
+def test_koota_section_boundary_is_tagged_correctly(monkeypatch):
+    """Fail-safe guard (S124 'never crop doctrine'): the whole koota-matching
+    SECTION must be role=compatibility, and the adjacent marriage-MUHURTA units
+    must NOT be -- so re-tagging can't silently crop koota content into the
+    muhurta bucket (where a compatibility query would never load it)."""
+    monkeypatch.setenv(CR.MC_ENV_FLAG, "1")
+    CR._reset_caches()
+    tags = CR.load_merged_domain_tags()
+    role = {u["unit_id"]: set(u.get("roles") or []) for u in tags["units"]}
+    # inside the section -> compatibility (melapaka intro, a koota Note, varga koota)
+    for uid in ("mc_p160_c1", "mc_p161_c2", "mc_p178_c0", "mc_p183_c1", "mc_p185_c0"):
+        assert role.get(uid) == {"compatibility"}, f"{uid} should be compatibility"
+    # just outside -> muhurta (8th-house-at-marriage, the 15 muhurtas)
+    for uid in ("mc_p190_c0", "mc_p194_c1"):
+        assert "compatibility" not in role.get(uid, set()), f"{uid} must not be compatibility"
+
+
 def test_all_eight_koota_notes_survive_the_cap(monkeypatch):
     """The regression guard: every koota's actual Notes unit must reach the
     prompt. Name-matching dropped four (GrahaMaitri/Bhakoot don't even name
