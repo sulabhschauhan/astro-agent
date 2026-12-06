@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { GENDER_OPTIONS, searchPlaces, type BirthDetails, type Gender, type PlaceCandidate } from "../api";
+import { searchPlaces, type BirthDetails, type Gender, type PlaceCandidate } from "../api";
+import GenderRadio from "./GenderRadio";
 
 interface Props {
   onSubmit: (b: BirthDetails) => void;
@@ -85,19 +86,7 @@ export default function BirthForm({ onSubmit, loading, error, initial }: Props) 
         Name
         <input value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" />
       </label>
-      <label>
-        Gender
-        <select value={gender} onChange={(e) => setGender(e.target.value as Gender | "")} required>
-          <option value="" disabled>
-            Select…
-          </option>
-          {GENDER_OPTIONS.map((g) => (
-            <option key={g.value} value={g.value}>
-              {g.label}
-            </option>
-          ))}
-        </select>
-      </label>
+      <GenderRadio value={gender} onChange={setGender} name="gender-main" />
       <div className="row">
         <label>
           Date of birth

@@ -22,14 +22,7 @@ const GRAHA_BY_TITLE: Record<string, string> = {
 
 export default function RevealPanel({ teaser }: { teaser: TeaserResponse }) {
   const sig = teaser.signature || {};
-
-  const idline = [
-    sig.nakshatra && `${sig.nakshatra} Moon`,
-    sig.ascendant && `${sig.ascendant} rising`,
-    sig.gana && `${sig.gana} nature`,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const anchors = teaser.anchors || [];
 
   const scSub = [sig.moon_sign && `Moon in ${sig.moon_sign}`, sig.nakshatra_lord && `ruled by ${sig.nakshatra_lord}`]
     .filter(Boolean)
@@ -53,7 +46,7 @@ export default function RevealPanel({ teaser }: { teaser: TeaserResponse }) {
   }
 
   const shareCard = async () => {
-    const text = `My nakshatra: ${sig.nakshatra}${idline ? ` — ${idline}` : ""}. Read your own chart, free, at AstroUniverse.`;
+    const text = `My nakshatra: ${sig.nakshatra}${teaser.nakshatra_gloss ? ` — ${teaser.nakshatra_gloss}` : ""} Read your own chart, free, at AstroUniverse.`;
     try {
       if (navigator.share) await navigator.share({ text });
       else await navigator.clipboard?.writeText(text);
@@ -67,7 +60,17 @@ export default function RevealPanel({ teaser }: { teaser: TeaserResponse }) {
       <div className="card ident">
         <p className="lbl">Your nature</p>
         <h2 className="h-big">What the stars say about you</h2>
-        {idline && <p className="idline">{idline}</p>}
+        {teaser.summary && <p className="idline">{teaser.summary}</p>}
+        {anchors.length > 0 && (
+          <ul className="anchors">
+            {anchors.map((a) => (
+              <li key={a.term}>
+                <span className="anchor-term">{a.term}</span>
+                <span className="anchor-mean">{a.meaning}</span>
+              </li>
+            ))}
+          </ul>
+        )}
         <p className="muted-line">{teaser.disclaimer}</p>
       </div>
 
@@ -77,6 +80,7 @@ export default function RevealPanel({ teaser }: { teaser: TeaserResponse }) {
           <div className="sc-label">My nakshatra</div>
           <div className="sc-nk">{sig.nakshatra}</div>
           {scSub && <div className="sc-sub">{scSub}</div>}
+          {teaser.nakshatra_gloss && <div className="sc-gloss">{teaser.nakshatra_gloss}</div>}
           <button type="button" className="sc-btn" onClick={shareCard}>↗ Share card</button>
         </div>
       )}

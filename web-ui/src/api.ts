@@ -47,11 +47,19 @@ export interface NatureSection {
   body: string;
 }
 
+export interface NatureAnchor {
+  term: string; // the chart term, e.g. "Vishakha Moon"
+  meaning: string; // its plain-English gloss
+}
+
 // Free, pre-login nature reveal (S178).
 export interface TeaserResponse {
   chart_id: string | null;
   kundali: string;
   headline: string | null;
+  summary: string | null; // plain 1-line read
+  anchors: NatureAnchor[]; // glossed chart terms
+  nakshatra_gloss: string | null; // one-line nakshatra meaning
   signature: NatureSignature;
   sections: NatureSection[];
   dasha_line: string | null;

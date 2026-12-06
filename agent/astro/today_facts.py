@@ -67,7 +67,7 @@ _HOUSE_AREA: dict[int, str] = {
 }
 # Short label per house, for crisp headlines (the full _HOUSE_AREA goes in the body).
 _HOUSE_SHORT: dict[int, str] = {
-    1: "your energy & how you show up", 2: "money & family", 3: "effort & momentum",
+    1: "your energy & mood", 2: "money & family", 3: "effort & momentum",
     4: "home & comfort", 5: "creativity & love", 6: "work & health",
     7: "relationships", 8: "change & depth", 9: "luck & the big picture",
     10: "work & public life", 11: "friends & goals", 12: "rest & winding down",
@@ -281,7 +281,9 @@ def build_today_view(chart: dict, as_of: date | None = None, days: int = 10) -> 
             if s is None:
                 continue
             h = s["moon_house_from_lagna"]
-            area_short = _HOUSE_AREA.get(h, "the day").split(" — ")[0].split(",")[0]
+            # A clear, DISTINCT short phrase per day (e.g. "friends & goals" vs
+            # "money & family") -- the one-word form made 11th/2nd read the same.
+            area_short = _HOUSE_SHORT.get(h, "the day ahead")
             days_ahead.append({
                 "date": d.isoformat(),
                 "weekday": d.strftime("%a"),

@@ -98,7 +98,7 @@ export default function Today({
         <>
           <p className="lbl today-ahead-label">The days ahead</p>
           <div className="week">
-            {days_ahead.map((d) => (
+            {days_ahead.slice(0, 5).map((d) => (
               <div className="day" key={d.date} title={d.note}>
                 <div className="dn">{d.weekday.toUpperCase()}</div>
                 <div className={`dd q-${d.quality}`} aria-hidden="true" />

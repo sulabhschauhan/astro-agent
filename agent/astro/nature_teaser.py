@@ -71,6 +71,30 @@ _GANA_NATURE: dict[str, str] = {
     "Rakshasa": "an intense, strong-willed 'rakshasa' temperament",
 }
 
+# Short, plain temperament streak for the layman glosses -- the SAME doctrine as
+# _GANA_NATURE but WITHOUT the raw Sanskrit label, which reads as an insult out of
+# context ("rakshasa" = demon). The Sanskrit term stays in the technical panel only.
+_GANA_SHORT: dict[str, str] = {
+    "Deva": "a gentle, good-natured streak",
+    "Manushya": "a balanced, down-to-earth streak",
+    "Rakshasa": "a determined, strong-willed streak",
+}
+
+# Short plain descriptor per graha, for one-line glosses (e.g. what a nakshatra
+# tends toward, via its ruling planet). Standard significator adjectives, same
+# vocabulary class as _PLANET_NATURE -- a condensed form, not new doctrine.
+_PLANET_SHORT: dict[str, str] = {
+    "Sun": "purposeful and proud",
+    "Moon": "caring and intuitive",
+    "Mars": "driven and bold",
+    "Mercury": "quick-minded and expressive",
+    "Jupiter": "purposeful and growth-seeking",
+    "Venus": "warm and harmony-loving",
+    "Saturn": "patient and disciplined",
+    "Rahu": "ambitious and unconventional",
+    "Ketu": "introspective and detached",
+}
+
 # What each graha governs in you (plain, for the per-placement sections).
 _PLANET_DOMAIN: dict[str, str] = {
     "Sun": "your core self and sense of purpose",
@@ -230,8 +254,42 @@ def build_nature_teaser(chart: dict) -> dict:
     elif ascendant:
         headline = f"{ascendant} rising"
 
+    # ---- Layman glosses: translate each jargon anchor into a plain meaning, so
+    # the ident card explains itself to someone who's never heard of a nakshatra.
+    # Every gloss is drawn from the sourced vocabulary above, never invented.
+    moon_gloss = _PLANET_SHORT.get(nak_lord) if nak_lord else None
+    rising_gloss = _SIGN_NATURE.get(ascendant) if ascendant else None
+    temperament_gloss = _GANA_SHORT.get(gana) if gana else None
+
+    anchors: list[dict] = []
+    if nak and moon_gloss:
+        anchors.append({"term": f"{nak} Moon", "meaning": moon_gloss})
+    if ascendant and rising_gloss:
+        anchors.append({"term": f"{ascendant} rising", "meaning": rising_gloss})
+    if temperament_gloss:
+        anchors.append({"term": "Temperament", "meaning": temperament_gloss})
+
+    # One plain sentence a layman gets at a glance: inner feel + outward manner
+    # + temperament. Pieces drop out cleanly if a part can't be resolved.
+    moon_feel = _SIGN_NATURE.get(moon_sign) if moon_sign else None
+    summary = None
+    if moon_feel and rising_gloss:
+        summary = f"{moon_feel[:1].upper()}{moon_feel[1:]} by instinct, {rising_gloss} to the world"
+        summary += f" — with {temperament_gloss}." if temperament_gloss else "."
+    elif moon_feel:
+        summary = f"{moon_feel[:1].upper()}{moon_feel[1:]} by instinct."
+    elif rising_gloss:
+        summary = f"{rising_gloss[:1].upper()}{rising_gloss[1:]} in how you meet the world."
+
+    # One-line meaning of the nakshatra for the share card (via its ruling graha).
+    nakshatra_gloss = (f"Guided by {nak_lord} — {moon_gloss}."
+                       if nak and nak_lord and moon_gloss else None)
+
     return {
         "headline": headline,
+        "summary": summary,
+        "anchors": anchors,
+        "nakshatra_gloss": nakshatra_gloss,
         "signature": signature,
         "sections": sections,
         "dasha_line": dasha_line,

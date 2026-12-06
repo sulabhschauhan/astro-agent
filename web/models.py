@@ -64,6 +64,9 @@ class TeaserResponse(BaseModel):
     chart_id: Optional[str] = None
     kundali: str
     headline: Optional[str] = None
+    summary: Optional[str] = None  # plain 1-line read (layman)
+    anchors: list[dict[str, Any]] = Field(default_factory=list)  # [{term, meaning}] glosses
+    nakshatra_gloss: Optional[str] = None  # one-line nakshatra meaning (share card)
     signature: dict[str, Any] = Field(default_factory=dict)
     sections: list[dict[str, Any]] = Field(default_factory=list)  # [{title, body}]
     dasha_line: Optional[str] = None

@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   friendshipCheck,
-  GENDER_OPTIONS,
   searchPlaces,
-  type Gender,
   type BirthDetails,
   type FriendCompatResponse,
   type OverlaySignal,
@@ -11,6 +9,7 @@ import {
   type Signal,
   type Valence,
 } from "../api";
+import GenderRadio from "./GenderRadio";
 
 const EMPTY: BirthDetails = {
   name: "",
@@ -77,23 +76,11 @@ export function PersonFields({
         Name
         <input value={value.name} onChange={(e) => set({ name: e.target.value })} required />
       </label>
-      <label>
-        Gender
-        <select
-          value={value.gender}
-          onChange={(e) => set({ gender: e.target.value as Gender | "" })}
-          required
-        >
-          <option value="" disabled>
-            Select…
-          </option>
-          {GENDER_OPTIONS.map((g) => (
-            <option key={g.value} value={g.value}>
-              {g.label}
-            </option>
-          ))}
-        </select>
-      </label>
+      <GenderRadio
+        value={value.gender}
+        onChange={(g) => set({ gender: g })}
+        name={`gender-${title.replace(/\s+/g, "-")}`}
+      />
       <div className="row">
         <label>
           Date of birth

@@ -61,15 +61,19 @@ export default function Marriage({ selfBirth }: { selfBirth: BirthDetails | null
           eight areas of harmony out of 36 — as a lens for reflection, never a verdict.
         </p>
         <div className="role-pick" role="radiogroup" aria-label="Your classical role">
-          <span>Classical matching counts one side as groom and one as bride. You are the:</span>
-          <label>
-            <input type="radio" name="role" checked={role === "groom"} onChange={() => setRole("groom")} />
-            Groom side
-          </label>
-          <label>
-            <input type="radio" name="role" checked={role === "bride"} onChange={() => setRole("bride")} />
-            Bride side
-          </label>
+          <span className="role-q">
+            Classical matching counts one side as groom and one as bride. You are the:
+          </span>
+          <div className="role-options">
+            <label className={`role-opt${role === "groom" ? " on" : ""}`}>
+              <input type="radio" name="role" checked={role === "groom"} onChange={() => setRole("groom")} />
+              Groom side
+            </label>
+            <label className={`role-opt${role === "bride" ? " on" : ""}`}>
+              <input type="radio" name="role" checked={role === "bride"} onChange={() => setRole("bride")} />
+              Bride side
+            </label>
+          </div>
         </div>
         <div className="two-people">
           <PersonFields
