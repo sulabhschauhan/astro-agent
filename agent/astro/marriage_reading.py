@@ -39,7 +39,7 @@ from agent.astro.nature_teaser import parse_reading_sections, _default_llm
 logger = logging.getLogger(__name__)
 
 __all__ = ["MARRIAGE_READING_MODEL", "collect_koota_doctrine",
-           "match_doctrine_per_koota", "llm_marriage_reading"]
+           "rank_doctrine", "llm_marriage_reading"]
 
 MARRIAGE_READING_MODEL = "gpt-6-luna"
 
@@ -115,60 +115,76 @@ def _band_word(k: dict) -> str:
     return _BAND_WORD.get(k.get("level"), "partial")
 
 
-def match_doctrine_per_koota(facts: dict, doctrine: list[dict], *,
-                             max_chars_per_koota: int = 2_800) -> list[dict]:
-    """For each computed koota, attach ONLY the source extract(s) that name it
-    (alias match on the unit text) -- focused grounding, not the whole book.
-
-    This both keeps each koota's explanation on-point AND cuts the prompt from
-    ~all-138-units to a few short per-koota extracts (the latency + parroting
-    fix). A koota that matches no extract gets source="" and is still explained
-    from its plain `covers` meaning. Returns one dict per koota, in order:
-    {koota, label, about, band, source}.
-    """
-    out: list[dict] = []
-    for k in (facts.get("kootas") or []):
-        key = k.get("koota") or ""
-        aliases = _KOOTA_NAME_ALIASES.get(key, (key.lower(),))
-        buf: list[str] = []
-        used = 0
-        for d in doctrine:
-            low = (d.get("text") or "").lower()
-            if any(a in low for a in aliases):
-                chunk = d["text"].strip()
-                if used + len(chunk) > max_chars_per_koota and buf:
-                    break
-                buf.append(chunk)
-                used += len(chunk) + 2
-        out.append({
-            "koota": key,
-            "label": k.get("label") or key,
-            "about": k.get("covers"),
-            "band": _band_word(k),
-            "source": "\n".join(buf),
-        })
-    return out
+def _area_bands(facts: dict) -> list[dict]:
+    """The eight areas as {koota,label,about,band} -- band in WORDS, never a
+    number (the prose must not quote scores)."""
+    return [{"koota": k.get("koota"), "label": k.get("label") or k.get("koota"),
+             "about": k.get("covers"), "band": _band_word(k)}
+            for k in (facts.get("kootas") or [])]
 
 
-def _build_user_prompt(areas: list[dict], facts: dict) -> str:
-    """The user message: per-area translate-this blocks + a compact whole-picture
-    line. No raw point tables -- the LLM is told the band in words, not numbers."""
-    lines = ["AREAS TO TRANSLATE (one '### <area name>' section each, in order):\n"]
+def rank_doctrine(doctrine: list[dict]) -> list[dict]:
+    """Interpretive 'Notes' units FIRST (the plain, explainable doctrine), then
+    the rest in corpus order. So if a length cap bites it trims the raw
+    verse/scoring tail, NEVER a koota's Notes -- the coverage guarantee that the
+    earlier per-koota name-match broke (GrahaMaitri/Bhakoot Notes don't even name
+    their koota, so name-matching could never find them; feeding the whole,
+    Notes-first, does)."""
+    notes = [d for d in doctrine if "notes" in (d.get("text") or "").lower()]
+    rest = [d for d in doctrine if "notes" not in (d.get("text") or "").lower()]
+    return notes + rest
+
+
+def _doctrine_block(doctrine: list[dict], *, max_chars: int = 120_000) -> tuple[str, list[str]]:
+    """Join ranked doctrine into one block; return (text, included_unit_ids).
+
+    The whole koota doctrine is ~92k chars (~23k tokens, measured), so the 120k
+    cap includes ALL of it today -- a COVERAGE-first choice: every koota's Notes
+    reaches the interpreter, including GrahaMaitri's and Bhakoot's, whose Notes
+    don't name their koota and so can't be found by matching. The cap is only a
+    safety bound against an unexpectedly huge future corpus; if it ever bites it
+    trims WHOLE trailing units (never mid-unit, Notes-first so the interpretive
+    content is never what's dropped) and records how many were omitted. If live
+    latency proves too high, the right optimisation is a stored koota->Notes
+    mapping (focused retrieval), NOT lowering this cap blindly."""
+    parts: list[str] = []
+    included: list[str] = []
+    used = 0
+    for d in doctrine:
+        chunk = d["text"].strip()
+        if used + len(chunk) > max_chars and parts:
+            break
+        parts.append(chunk)
+        included.append(d["unit_id"])
+        used += len(chunk) + 2
+    block = "\n\n".join(parts)
+    dropped = len(doctrine) - len(parts)
+    if dropped:
+        block += f"\n\n[{dropped} further source unit(s) omitted for length]"
+    return block, included
+
+
+def _build_user_prompt(facts: dict, doctrine: list[dict]) -> tuple[str, list[str]]:
+    """The user message: the eight areas (name + this couple's band word, NO
+    numbers) + one Notes-first classical-source block to translate from.
+    Returns (prompt, included_unit_ids)."""
+    areas = _area_bands(facts)
+    lines = ["THE EIGHT AREAS -- write one '### <area name>' section each, in THIS "
+             "order, using the exact area name. The band is this couple's result:\n"]
     for a in areas:
-        lines.append(f"AREA: {a['label']}")
-        if a.get("about"):
-            lines.append(f"  what it's about: {a['about']}")
-        lines.append(f"  this couple: {a['band']}")
-        if a.get("source"):
-            lines.append(f"  classical background (understand, do NOT quote): {a['source']}")
-        lines.append("")
+        about = f" — {a['about']}" if a.get("about") else ""
+        lines.append(f"- {a['label']}{about}: {a['band']}")
     mg = facts.get("mangal") or {}
-    band = facts.get("band")
-    whole = f"WHOLE PICTURE: overall this is a '{band}' match in the tradition."
+    whole = f"\nWHOLE PICTURE: overall a '{facts.get('band')}' match in the tradition."
     if isinstance(mg, dict) and mg.get("mutual"):
-        whole += " Both carry the same Mars (Mangal) pattern, which the tradition says balances out between them."
+        whole += (" Both carry the same Mars (Mangal) pattern, which the tradition "
+                  "says balances out between them.")
     lines.append(whole)
-    return "\n".join(lines)
+    block, included = _doctrine_block(rank_doctrine(doctrine))
+    lines.append("\nCLASSICAL SOURCE (background to understand each area; translate "
+                 "to plain meaning — do NOT quote, recite, or copy its rules, "
+                 "numbers or Sanskrit):\n" + block)
+    return "\n".join(lines), included
 
 
 def llm_marriage_reading(facts: dict, doctrine: list[dict], *, llm=None,
@@ -190,8 +206,7 @@ def llm_marriage_reading(facts: dict, doctrine: list[dict], *, llm=None,
     """
     if not doctrine:
         raise ValueError("no koota doctrine available (MC book not registered?)")
-    areas = match_doctrine_per_koota(facts, doctrine)
-    user = _build_user_prompt(areas, facts)
+    user, included_units = _build_user_prompt(facts, doctrine)
     call = llm if llm is not None else _default_llm
     content, _usage = call(MARRIAGE_READING_SYSTEM, user, model=model,
                            reasoning_effort="low")
@@ -214,16 +229,8 @@ def llm_marriage_reading(facts: dict, doctrine: list[dict], *, llm=None,
                 sec["level"] = k.get("level")
                 break
 
-    # cited_units: only the extracts actually fed (the matched ones), deduped.
-    cited = []
-    seen = set()
-    for a in areas:
-        for d in doctrine:
-            if d["text"].strip() and d["text"].strip() in a["source"] and d["unit_id"] not in seen:
-                seen.add(d["unit_id"])
-                cited.append(d["unit_id"])
     return {
         "sections": sections,
-        "cited_units": cited,
+        "cited_units": included_units,
         "model": model,
     }

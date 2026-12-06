@@ -51,22 +51,31 @@ def test_collect_doctrine_has_koota_units_when_mc_on(monkeypatch):
     assert all(d["text"].strip() for d in doc)
 
 
-# ── per-koota doctrine matching ──────────────────────────────────────────────
+# ── doctrine ranking + coverage ──────────────────────────────────────────────
 
-def test_match_doctrine_per_koota_focuses_by_name():
+def test_rank_doctrine_puts_notes_first():
     doctrine = [
-        {"unit_id": "mc_varna", "text": "Notes on Varna: the bridegroom's varna..."},
-        {"unit_id": "mc_nadi", "text": "Notes on Nadi: the same Nadi gives zero..."},
-        {"unit_id": "mc_other", "text": "An unrelated electional paragraph."},
+        {"unit_id": "u1", "text": "A raw verse with no label."},
+        {"unit_id": "u2", "text": "Notes: the interpretive paragraph."},
+        {"unit_id": "u3", "text": "Another verse."},
     ]
-    areas = MR.match_doctrine_per_koota(_facts(), doctrine)
-    assert [a["koota"] for a in areas] == ["Varna", "Nadi"]
-    # each koota got ONLY its own extract; the unrelated unit reached neither
-    assert "Varna" in areas[0]["source"] and "Nadi" not in areas[0]["source"]
-    assert "Nadi" in areas[1]["source"] and "unrelated" not in areas[1]["source"]
-    # band word, never a number
-    assert areas[0]["band"] == "strong"          # 1/1 supportive
-    assert areas[1]["band"] == "an area to nurture"  # 0/8 mindful
+    ranked = MR.rank_doctrine(doctrine)
+    assert ranked[0]["unit_id"] == "u2"  # the Notes unit leads
+
+
+def test_all_eight_koota_notes_survive_the_cap(monkeypatch):
+    """The regression guard: every koota's actual Notes unit must reach the
+    prompt. Name-matching dropped four (GrahaMaitri/Bhakoot don't even name
+    their koota); Notes-first + whole-feed keeps all eight."""
+    monkeypatch.setenv(CR.MC_ENV_FLAG, "1")
+    CR._reset_caches()
+    doctrine = MR.collect_koota_doctrine()
+    _, included = MR._build_user_prompt(
+        {"kootas": [], "band": "Preferable", "mangal": {}}, doctrine)
+    known_notes = ["mc_p161_c2", "mc_p165_c0", "mc_p166_c0", "mc_p167_c1",
+                   "mc_p172_c0", "mc_p172_c1", "mc_p173_c1", "mc_p178_c0"]
+    missing = [u for u in known_notes if u not in included]
+    assert not missing, f"koota Notes dropped from the prompt: {missing}"
 
 
 # ── llm_marriage_reading ─────────────────────────────────────────────────────
