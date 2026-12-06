@@ -71,14 +71,14 @@ body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.6 var(--fon
    itself — no separate mobile/desktop code paths. --------------------------- */
 .shell { min-height:100vh; display:flex; flex-direction:column; }
 .topbar { position:sticky; top:0; z-index:30; background:var(--surface); border-bottom:1px solid var(--line); }
-.topbar-inner { max-width:1180px; margin:0 auto; padding:12px clamp(14px,3vw,24px); display:flex; align-items:center; gap:18px; }
+.topbar-inner { max-width:1400px; margin:0 auto; padding:12px clamp(14px,3vw,24px); display:flex; align-items:center; gap:18px; }
 .wordmark-link { text-decoration:none; flex-shrink:0; }
 .topnav { display:flex; gap:2px; flex-wrap:wrap; }
 .topnav a { text-decoration:none; color:var(--muted); font-weight:600; font-size:.92rem; padding:8px 13px; border-radius:9px; white-space:nowrap; }
 .topnav a:hover { color:var(--ink); background:var(--accent-wash); }
 .topnav a.active { color:var(--accent-deep); background:var(--accent-wash); }
 .topbar .auth-box { margin-left:auto; }
-.shell-main { flex:1 0 auto; width:100%; max-width:1180px; margin:0 auto; padding:28px clamp(14px,3vw,24px) 96px; }
+.shell-main { flex:1 0 auto; width:100%; max-width:1400px; margin:0 auto; padding:28px clamp(14px,3vw,24px) 96px; }
 .view { max-width:920px; margin:0 auto; display:flex; flex-direction:column; gap:18px; }
 .bottombar { display:none; }
 .ask-cta { align-self:center; margin-top:4px; }
@@ -329,7 +329,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 /* ---- Phase 2: reveal two-column + sticky rail + chart-in-a-modal ---------- */
 /* The nature route gets a wider frame so the reveal can use a side rail; the
    birth form / hero stay a comfortable narrow measure. */
-[data-tab="nature"] .view { max-width:1200px; }
+[data-tab="nature"] .view { max-width:1400px; }
 .birth-form, .hero { max-width:560px; width:100%; margin-left:auto; margin-right:auto; }
 .hero { max-width:640px; }
 
@@ -337,8 +337,10 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 .reveal-layout { display:flex; flex-direction:column; gap:16px; }
 .reveal-main { display:flex; flex-direction:column; gap:16px; min-width:0; }
 .reveal-rail { display:flex; flex-direction:column; gap:14px; min-width:0; }
-.rail-ask { text-align:center; }
-.reveal-ask-mobile { align-self:stretch; }
+.reveal-rail > * { flex-shrink:0; }
+.ask-hook { background:var(--accent-wash); border:1px solid var(--accent-edge); padding:20px 22px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; }
+.ask-hook-q { margin:0; flex:1 1 260px; color:var(--ink); font-size:1.05rem; font-weight:600; line-height:1.45; }
+.ask-hook .btn { flex:none; padding:12px 22px; }
 .chart-link { background:transparent; border:1px solid var(--line); color:var(--muted); border-radius:10px; padding:11px 14px; cursor:pointer; font-weight:600; font-size:.86rem; }
 .chart-link:hover { color:var(--ink); border-color:var(--accent-edge); }
 
@@ -365,13 +367,11 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 
 @media (min-width:880px) {
   .reveal-layout { display:grid; grid-template-columns:340px minmax(0,1fr); align-items:start; gap:24px; }
-  .reveal-rail { position:sticky; top:84px; max-height:calc(100vh - 100px); overflow-y:auto; }
-  .reveal-ask-mobile { display:none; }      /* desktop uses the sidebar CTA */
+  .reveal-rail { position:sticky; top:84px; }
   /* wide main: tiles in two columns to cut vertical scroll */
   .traits-col { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); }
 }
 @media (max-width:879px) {
-  .rail-ask { display:none; }               /* mobile uses the inline CTA + bottom bar */
   /* rail children become grid items so the form summary leads, share card trails */
   .reveal-rail { display:contents; }
   .reveal-layout > .reveal-main { order:2; }

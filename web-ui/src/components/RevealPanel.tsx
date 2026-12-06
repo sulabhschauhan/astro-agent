@@ -86,9 +86,6 @@ export default function RevealPanel({
             <button type="button" className="sc-btn" onClick={shareCard}>↗ Share card</button>
           </div>
         )}
-        <button className="btn btn-primary rail-ask" onClick={onAsk}>
-          Ask your chart →
-        </button>
         {chartRows.length > 0 && (
           <button type="button" className="chart-link" onClick={() => setShowChart(true)}>
             See the chart behind this →
@@ -114,10 +111,10 @@ export default function RevealPanel({
           <p className="muted-line">{teaser.disclaimer}</p>
         </div>
 
-        {/* Mobile-only CTA, high in the column (desktop uses the sticky rail). */}
-        <button className="btn btn-primary reveal-ask-mobile" onClick={onAsk}>
-          Ask your chart anything →
-        </button>
+        <div className="card ask-hook">
+          <p className="ask-hook-q">This is just the sketch — your chart has far more to say.</p>
+          <button className="btn btn-primary" onClick={onAsk}>Ask your chart anything →</button>
+        </div>
 
         {chapter && (
           <div className="card chapter">
