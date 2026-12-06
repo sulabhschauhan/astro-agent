@@ -360,16 +360,15 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 .side-body .birth-form { border:0; padding:6px; max-width:none; margin:0; }
 
 /* single-column tiles, bigger (two columns made them feel weak) */
-.traits-col { display:flex; flex-direction:column; gap:12px; }
-.traits-col .trait { padding:16px 18px; }
-.traits-col .trait .tl { font-size:.7rem; }
-.traits-col .trait .tv { font-size:.95rem; line-height:1.6; }
+/* Full-width tiles stacked one by one (never a side-by-side grid), bigger text. */
+.traits-col { display:flex; flex-direction:column; gap:14px; }
+.traits-col .trait { padding:20px 24px; }
+.traits-col .trait .tl { font-size:.74rem; margin-bottom:8px; }
+.traits-col .trait .tv { font-size:1.06rem; line-height:1.7; max-width:78ch; }
 
 @media (min-width:880px) {
   .reveal-layout { display:grid; grid-template-columns:340px minmax(0,1fr); align-items:start; gap:24px; }
   .reveal-rail { position:sticky; top:84px; }
-  /* wide main: tiles in two columns to cut vertical scroll */
-  .traits-col { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); }
 }
 @media (max-width:879px) {
   /* rail children become grid items so the form summary leads, share card trails */
