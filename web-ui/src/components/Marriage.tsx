@@ -17,14 +17,17 @@ export default function Marriage({ selfBirth }: { selfBirth: BirthDetails | null
   // "You" auto-fills from the main-page birth / saved profile, same as Friendship.
   const [you, setYou] = useState<BirthDetails>(() => (selfBirth ? { ...selfBirth } : { ...EMPTY }));
   const [partner, setPartner] = useState<BirthDetails>(() => ({ ...EMPTY }));
-  const [role, setRole] = useState<"groom" | "bride">("groom");
-  // Default the classical role from "You" gender (male -> groom, female -> bride;
-  // other -> leave the choice). Fires only when the gender changes, so a manual
-  // override of the radio sticks until "You" gender is changed again.
-  useEffect(() => {
-    if (you.gender === "male") setRole("groom");
-    else if (you.gender === "female") setRole("bride");
-  }, [you.gender]);
+  // The classical groom/bride slot is DERIVED from the two genders (S182):
+  // male+female -> male is groom; any other pairing doesn't determine it, so a
+  // minimal fallback picker appears (default: "you" = groom slot).
+  const [fallbackRole, setFallbackRole] = useState<"groom" | "bride">("groom");
+  const roleFromGender: "groom" | "bride" | null =
+    you.gender === "male" && partner.gender === "female"
+      ? "groom"
+      : you.gender === "female" && partner.gender === "male"
+        ? "bride"
+        : null;
+  const role = roleFromGender ?? fallbackRole;
   const youTouched = useRef(false);
   useEffect(() => {
     if (selfBirth && !youTouched.current && !you.name && !you.dob && !you.place) {
@@ -60,21 +63,24 @@ export default function Marriage({ selfBirth }: { selfBirth: BirthDetails | null
           A classical marriage-matching system, best read for a committed partnership. It scores
           eight areas of harmony out of 36 — as a lens for reflection, never a verdict.
         </p>
-        <div className="role-pick" role="radiogroup" aria-label="Your classical role">
-          <span className="role-q">
-            Classical matching counts one side as groom and one as bride. You are the:
-          </span>
-          <div className="role-options">
-            <label className={`role-opt${role === "groom" ? " on" : ""}`}>
-              <input type="radio" name="role" checked={role === "groom"} onChange={() => setRole("groom")} />
-              Groom side
-            </label>
-            <label className={`role-opt${role === "bride" ? " on" : ""}`}>
-              <input type="radio" name="role" checked={role === "bride"} onChange={() => setRole("bride")} />
-              Bride side
-            </label>
+        {!roleFromGender && you.gender && partner.gender && (
+          <div className="role-pick" role="radiogroup" aria-label="Which chart counts first">
+            <span className="role-q">
+              Classical matching counts one chart first, and the genders you entered don&apos;t settle which.
+              Count <b>your</b> chart as the:
+            </span>
+            <div className="role-options">
+              <label className={`role-opt${fallbackRole === "groom" ? " on" : ""}`}>
+                <input type="radio" name="role" checked={fallbackRole === "groom"} onChange={() => setFallbackRole("groom")} />
+                First (groom slot)
+              </label>
+              <label className={`role-opt${fallbackRole === "bride" ? " on" : ""}`}>
+                <input type="radio" name="role" checked={fallbackRole === "bride"} onChange={() => setFallbackRole("bride")} />
+                Second (bride slot)
+              </label>
+            </div>
           </div>
-        </div>
+        )}
         <div className="two-people">
           <PersonFields
             title="You"

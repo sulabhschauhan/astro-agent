@@ -238,24 +238,30 @@ def mcalls(monkeypatch):
     return rec
 
 
-def test_marriage_open_to_anonymous(anon_client, mcalls):
-    """Free + deterministic: reachable with NO login (not ask-gated)."""
-    r = anon_client.post("/api/marriage", json=MARRIAGE_BODY)
+def test_marriage_requires_login_but_not_credits(anon_client, client, mcalls):
+    """S182 (reverses S178 GATE #4): login-gated, deterministic, NOT charged."""
+    assert anon_client.post("/api/marriage", json=MARRIAGE_BODY).status_code == 401
+    assert "trace" not in mcalls
+    from agent.astro import accounts
+    before = accounts.get_balance(client.get("/api/me").json()["user_id"])
+    r = client.post("/api/marriage", json=MARRIAGE_BODY)
     assert r.status_code == 200
     d = r.json()
     assert d["total_score"] == 27.5 and d["max_score"] == 36 and d["run_id"]
     assert mcalls["role"] == "bride" and "trace" in mcalls
+    after = accounts.get_balance(client.get("/api/me").json()["user_id"])
+    assert after == before
 
 
-def test_marriage_bad_chart_is_400(anon_client, mcalls, monkeypatch):
+def test_marriage_bad_chart_is_400(client, mcalls, monkeypatch):
     def boom(*a, **k):
         raise ValueError("unknown place")
     monkeypatch.setattr(service, "calculate_chart", boom)
-    assert anon_client.post("/api/marriage", json=MARRIAGE_BODY).status_code == 400
+    assert client.post("/api/marriage", json=MARRIAGE_BODY).status_code == 400
 
 
-def test_marriage_validation_422(anon_client):
-    assert anon_client.post("/api/marriage", json={"you": BIRTH}).status_code == 422
+def test_marriage_validation_422(client):
+    assert client.post("/api/marriage", json={"you": BIRTH}).status_code == 422
 
 
 # ---- free pre-login reveal (S178) -------------------------------------------
@@ -302,9 +308,10 @@ def test_teaser_bad_chart_is_400(anon_client, monkeypatch):
     assert anon_client.post("/api/teaser", json=BIRTH).status_code == 400
 
 
-def test_friendship_is_free_for_anonymous(anon_client, fcalls):
-    """S178 GATE #4: friendship un-gated -- anonymous visitor gets 200."""
-    assert anon_client.post("/api/friendship", json=FRIEND_BODY).status_code == 200
+def test_friendship_requires_login(anon_client, fcalls):
+    """S182 (reverses S178 GATE #4): friendship is login-gated -- anon gets 401."""
+    assert anon_client.post("/api/friendship", json=FRIEND_BODY).status_code == 401
+    assert "trace" not in fcalls
 
 
 # ---- Today / daily card (S178 Phase 3.1) ------------------------------------
@@ -318,10 +325,11 @@ TODAY_CHART = {
 TODAY_BODY = {**BIRTH, "as_of": "2026-12-03"}
 
 
-def test_today_is_free_for_anonymous(anon_client, calls, monkeypatch):
-    """Daily card is NOT login-gated -- deterministic, no LLM, no forecast."""
+def test_today_requires_login(anon_client, client, calls, monkeypatch):
+    """S182 (reverses S178 GATE #4): Today is login-gated (not credit-charged)."""
     monkeypatch.setattr(service, "calculate_chart", lambda *a, **k: TODAY_CHART)
-    r = anon_client.post("/api/today", json=TODAY_BODY)
+    assert anon_client.post("/api/today", json=TODAY_BODY).status_code == 401
+    r = client.post("/api/today", json=TODAY_BODY)
     assert r.status_code == 200
     d = r.json()
     assert d["date"] == "2026-12-03" and d["card"]["headline"]
@@ -329,9 +337,9 @@ def test_today_is_free_for_anonymous(anon_client, calls, monkeypatch):
     assert "weather" in d["disclaimer"].lower()
 
 
-def test_today_bad_chart_is_400(anon_client, calls):
+def test_today_bad_chart_is_400(client, calls):
     """The minimal `calls` CHART lacks Moon longitude -> no Today view -> 400."""
-    assert anon_client.post("/api/today", json=TODAY_BODY).status_code == 400
+    assert client.post("/api/today", json=TODAY_BODY).status_code == 400
 
 
 def test_places_short_query_is_empty(client, monkeypatch):

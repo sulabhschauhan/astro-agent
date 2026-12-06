@@ -135,16 +135,16 @@ def teaser(req: TeaserRequest, request: Request):
 
 
 @app.post("/api/today", response_model=TodayResponse)
-def today(req: TodayRequest, request: Request):
-    """Daily 'weather for your chart' (S178 Phase 3.1). NOT login-gated:
-    deterministic, no LLM, no forecast of events. Rate-limited like the reveal.
-    Saves the profile if the caller is logged in."""
+def today(req: TodayRequest, request: Request, user_id: str = Depends(require_user)):
+    """Daily 'weather for your chart' (S178 Phase 3.1). LOGIN-gated (S182,
+    reverses S178 GATE #4) but NOT credit-charged: deterministic, no LLM, no
+    forecast of events. Rate-limited like the reveal. Saves the profile."""
     ip = (request.client.host if request.client else "") or "anon"
     if not _teaser_rate_ok(ip):
         raise HTTPException(status_code=429,
                             detail="Too many requests just now -- please wait a moment.")
     try:
-        return service.today(req, as_of=req.as_of, user_id=current_user(request))
+        return service.today(req, as_of=req.as_of, user_id=user_id)
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=400, detail=f"today failed: {exc}")
 
@@ -167,27 +167,28 @@ def ask(req: AskRequest, request: Request, user_id: str = Depends(require_user))
 
 
 @app.post("/api/friendship", response_model=FriendCompatResponse)
-def friendship(req: FriendCompatRequest, request: Request):
+def friendship(req: FriendCompatRequest, request: Request,
+               user_id: str = Depends(require_user)):
     """Two-chart platonic friendship reading (reduced synastry, no score).
-    FREE and NO LONGER login-gated (S178 GATE #4): deterministic, no LLM cost,
-    and the viral graph-builder -- so it's open to anonymous visitors. If the
-    caller is logged in, user_id is threaded through for telemetry only."""
+    LOGIN-gated (S182, reverses S178 GATE #4) but NOT credit-charged:
+    deterministic, no LLM cost. user_id is telemetry-only."""
     try:
         return service.friend_compatibility(
-            req.you, req.friend, user_id=current_user(request))
+            req.you, req.friend, user_id=user_id)
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=400, detail=f"friendship read failed: {exc}")
 
 
 @app.post("/api/marriage", response_model=MarriageCompatResponse)
-def marriage(req: MarriageCompatRequest, request: Request):
+def marriage(req: MarriageCompatRequest, request: Request,
+             user_id: str = Depends(require_user)):
     """Marriage Compatibility (Guna Milan): 36-point Ashtakoot + Mangal status.
-    Deterministic, no LLM cost, so -- like /api/friendship -- NOT login- or
-    credit-gated (only /api/ask is). user_id is telemetry-only."""
+    Deterministic, no LLM cost: LOGIN-gated (S182) like /api/friendship but
+    NOT credit-charged. user_id is telemetry-only."""
     try:
         return service.marriage_compatibility(
             req.you, req.partner, you_role=req.you_role,
-            user_id=current_user(request))
+            user_id=user_id)
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=400, detail=f"marriage read failed: {exc}")
 

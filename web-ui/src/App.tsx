@@ -31,6 +31,7 @@ export interface AppCtx {
   retry: () => void;
   goAsk: () => void;
   goReveal: () => void;
+  openLogin: () => void;
 }
 
 // Nav destinations, rendered twice: full labels in the desktop top bar, short
@@ -242,6 +243,7 @@ export default function App() {
     retry,
     goAsk: () => navigate("/ask"),
     goReveal: () => navigate("/"),
+    openLogin: () => setShowLogin(true),
   };
 
   return (

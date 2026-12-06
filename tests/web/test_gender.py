@@ -37,9 +37,12 @@ def test_birthdetails_rejects_missing_gender():
         BirthDetails(**BASE)
 
 
-def test_api_422_on_missing_or_bad_gender(monkeypatch):
+def test_api_422_on_missing_or_bad_gender(monkeypatch, tmp_path):
     monkeypatch.setenv("ASTRO_NATURE_LLM", "0")
     c = TestClient(app)
+    monkeypatch.setenv("ASTRO_DEV_LOGIN", "1")
+    monkeypatch.setenv("ASTRO_ACCOUNTS_DB", str(tmp_path / "accounts.sqlite"))
+    assert c.post("/api/auth/dev", json={"subject": "g"}).status_code == 200  # gated routes need login
     assert c.post("/api/teaser", json=BASE).status_code == 422
     assert c.post("/api/teaser", json={**BASE, "gender": "x"}).status_code == 422
     assert c.post("/api/today", json=BASE).status_code == 422

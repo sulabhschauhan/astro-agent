@@ -140,23 +140,41 @@ export function AskPage() {
   );
 }
 
+// Today / Friendship / Marriage need a login (S182, reverses S178 GATE #4).
+// Deterministic + not credit-charged -- the login only identifies the user.
+// Once `me` flips to authenticated (App.onLoggedIn) the real page renders.
+function LoginRequired({ c, what }: { c: AppCtx; what: string }) {
+  return (
+    <section className="card">
+      <h2>Log in to use this</h2>
+      <p className="sub">Please log in or sign up (free) to see {what}.</p>
+      <button type="button" className="btn btn-primary" onClick={c.openLogin}>
+        Log in / Sign up
+      </button>
+    </section>
+  );
+}
+
 // "/today" — the daily "weather for your chart". Needs a chart (with gender,
 // which the API requires); otherwise it points back to the reveal.
 export function TodayPage() {
   const c = useApp();
+  if (!c.me?.authenticated) return <LoginRequired c={c} what="your daily chart weather" />;
   const b = c.birth ?? c.me?.profile ?? null;
   const birth = b && b.gender ? b : null;
   return <Today birth={birth} onNeedBirth={c.goReveal} />;
 }
 
-// "/friends" — platonic compatibility (un-gated; auto-fills "You" from the chart).
+// "/friends" — platonic compatibility (login-gated, S182; auto-fills "You" from the chart).
 export function FriendsPage() {
   const c = useApp();
+  if (!c.me?.authenticated) return <LoginRequired c={c} what="Friendship compatibility" />;
   return <Friendship selfBirth={c.birth ?? c.me?.profile ?? null} />;
 }
 
-// "/match" — marriage compatibility / Guna Milan (un-gated).
+// "/match" — marriage compatibility / Guna Milan (login-gated, S182).
 export function MatchPage() {
   const c = useApp();
+  if (!c.me?.authenticated) return <LoginRequired c={c} what="Marriage compatibility" />;
   return <Marriage selfBirth={c.birth ?? c.me?.profile ?? null} />;
 }
