@@ -98,17 +98,32 @@ const ASK_STARTERS: { k: string; q: string }[] = [
   { k: "Money", q: "When are my strongest periods for financial growth?" },
 ];
 
-// "/ask" — the metered Q&A (login-gated at send). Needs a revealed chart first.
+// "/ask" — the metered Q&A (login-gated at SEND, not at view). A visitor can
+// land here directly and enter their details inline — no forced detour through
+// the reveal — while the reveal stays the default free hook on the landing page.
 export function AskPage() {
   const c = useApp();
   if (!c.birth || !c.teaser) {
     return (
-      <div className="card empty-state">
-        <h2>Ask your chart anything</h2>
-        <p className="sub">Reveal your chart first — then ask it whatever you like.</p>
-        <Link className="btn btn-primary" to="/">
-          Reveal my nature →
-        </Link>
+      <div className="ask-page">
+        <section className="ask-hero">
+          <h1 className="ask-title">Ask your chart anything</h1>
+          <p className="ask-sub">
+            Enter your birth details to begin — your chart loads free and instantly.
+            You sign in only when you send your first question.
+          </p>
+        </section>
+        <BirthForm
+          onSubmit={c.submitBirth}
+          loading={c.chartLoading}
+          error={c.chartError}
+          initial={c.birth ?? c.me?.profile ?? null}
+          submitLabel="Load my chart →"
+          note={null}
+        />
+        <p className="form-note">
+          Prefer a free personality overview first? <Link to="/">Reveal your nature →</Link>
+        </p>
       </div>
     );
   }

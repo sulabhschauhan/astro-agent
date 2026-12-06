@@ -9,9 +9,13 @@ interface Props {
   initial: BirthDetails | null;
   /** Sidebar variant (post-reveal): terser copy, tighter spacing. */
   compact?: boolean;
+  /** Override the idle submit-button text (e.g. on the Ask page). */
+  submitLabel?: string;
+  /** Override the footer note; null hides it. Ignored in compact mode. */
+  note?: string | null;
 }
 
-export default function BirthForm({ onSubmit, loading, error, initial, compact }: Props) {
+export default function BirthForm({ onSubmit, loading, error, initial, compact, submitLabel, note }: Props) {
   const [name, setName] = useState(initial?.name ?? "");
   const [dob, setDob] = useState(initial?.dob ?? "");
   const [tob, setTob] = useState(initial?.tob ?? "");
@@ -139,9 +143,15 @@ export default function BirthForm({ onSubmit, loading, error, initial, compact }
         </p>
       )}
       <button type="submit" disabled={loading}>
-        {loading ? "Revealing your chart…" : error ? "Retry" : compact ? "Update my reading →" : "Reveal my nature →"}
+        {loading
+          ? "Revealing your chart…"
+          : error
+            ? "Retry"
+            : submitLabel ?? (compact ? "Update my reading →" : "Reveal my nature →")}
       </button>
-      {!compact && <p className="form-note">Free. No login to see your reading.</p>}
+      {!compact && note !== null && (
+        <p className="form-note">{note ?? "Free. No login to see your reading."}</p>
+      )}
     </form>
   );
 }
