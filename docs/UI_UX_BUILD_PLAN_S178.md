@@ -73,7 +73,7 @@ Put **Ask in the centre** (the depth engine, as Co–Star centres the Void).
 |---|---|---|
 | **Today** | NEW | daily card: tithi, nakshatra, Moon-through-your-houses, current dasha line, one gentle do/don't, one receipt chip. *The retention surface.* |
 | **Ask** | exists → upgrade | chat agent + every answer ends with 3 tappable chart-grounded follow-ups + receipts + "show the math" drawer; generous free quota. |
-| **People** | rename Friendship | Maitri synastry as a share card (IG-story, both nakshatra glyphs) + "best day to hang out" + friends' daily line. |
+| **People** | rename Friendship | Maitri synastry as a share card (IG-story, both nakshatra glyphs) + friends' daily line. (best-day-to-meet DROPPED S181 — fabricated naming / no calc.) |
 | **Chart** | exists as raw `<pre>` → rebuild | kundli as a beautiful object (N/S Indian square) + dashas timeline, each line with a "why" receipt. |
 | **You** | NEW | profile, saved readings, palm as a light shareable novelty (honestly framed), settings. |
 
