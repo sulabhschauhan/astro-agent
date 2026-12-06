@@ -2,6 +2,46 @@
 
 > ARCHIVES: Sessions 19-66 -> `SESSION_LOG_ARCHIVE_S19-S66.md` (split at S81); Sessions 67-104 -> `SESSION_LOG_ARCHIVE_S67-S104.md` (split at S105); Sessions 105-145 -> `SESSION_LOG_ARCHIVE_S105-S145.md` (split at S146, S151); Sessions 146-160 -> `SESSION_LOG_ARCHIVE_S146-S160.md` (split at S169). This live file holds head-matter + S161 onward.
 
+## S183 (2026-12-06) -- MULTI-BOOK CORPUS PHASE 2a (content-role axis; MC gated OFF) + MARRIAGE PER-KOOTA INTERPRETER (#4): built -> Sulabh live-tested -> ROOT-CAUSED -> re-tagged + prompt-minimised. Continuation after the S182 close. Iterative and Sulabh-driven (build, he tests on dev, diagnose, fix -- twice). **NOTHING PUSHED: every commit below is LOCAL on wip/interpretive-pilot, held at Sulabh's instruction pending his live marriage-reading test.**
+
+### Ratification (S182 NEXT #1)
+Sulabh ratified the 4 multi-book decisions (docs/CORPUS_ROLE_TAGGING_DESIGN.md §7) with ONE CAVEAT: **Mechanism B (per-domain token budget) DEFERRED -- NO hardcoded per-domain token limit for now.** Phase 2a therefore shipped the ROLE AXIS (Mechanism A) ONLY; the existing `HARD_CONTEXT_CEILING` stays the sole backstop (measured safe: heaviest MC-on query = 54.6% of the 500k ceiling).
+
+### Phase 2a -- book-agnostic loader + content-role axis (commits d9f1816, c80d098)
+- **`agent/astro/corpus_registry.py` (NEW):** book registry {BPHS always; MC behind `ASTRO_CORPUS_MC`, default OFF} + merged, role-stamped loaders (file-cached, keyed by the active-book signature so a flag toggle re-reads). Closed role vocab reading/compatibility/muhurta (ON) + remedy/prashna (OFF by construction via `strip_gated_roles`). FAIL-SAFE: an unstamped segment/unit takes its book's default_roles. **MC OFF (default) => BPHS-only merged corpus => BYTE-IDENTICAL to every pre-Phase-2 answer; the whole mechanism is INERT until the flag flips.**
+- `payload_builder._load_chapter_index()` now merges all registered books (IDs stay book-namespaced -> collision-free).
+- `planner.py`: `Plan.roles` (default `["reading"]`); `derive_query_roles` (reading always; +muhurta on the muhurta capability; compatibility only via an explicit caller) + `_roles_for_selection`; role gate in `select_units` (unit-level) and `filter_segments_by_domain` (segment-level, new `dropped_role_miss`); `build_from_plan(roles=...)` resolves once and threads. NO planner-LLM prompt change -> no paid run needed.
+- `scripts/add_mc_corpus_roles.py` (NEW) stamps MC roles into `data/domain_tags_mc.json`.
+- Tests `tests/astro/test_corpus_roles.py` (18): byte-identical-when-off, role gate, id-collision-freedom, koota reachability. Full offline suite otherwise unchanged (5445 pass; the only fails -- 3 `test_nature_reading` gender-stub + 1 flaky `test_trace_sqlite` -- are PRE-EXISTING, confirmed by stashing).
+- Design doc marked RATIFIED + budget deferred; ceiling report `diagnostics/runs/*_mc_role_axis_ceiling.md`.
+
+### #4 -- Marriage per-koota interpreter (commits 979d80d, 261730a, 976f047, c4aa91c, f337978, ffe3cfa, fd90189)
+The LLM layer the deterministic Marriage tab lacked. `agent/astro/marriage_reading.py` + wired into `web/service.marriage_compatibility` (flag `ASTRO_MARRIAGE_READING`, default OFF; needs MC registered for doctrine; FAIL-OPEN to the deterministic view; logs `marriage reading OK ... elapsed=Xs sections=N doctrine_units=M` + stashes reading-meta in the trace). `MarriageCompatResponse.reading`; Marriage.tsx renders the reading card (koota score inline; deterministic one-liner card hidden when the reading is on); api.ts type + CSS. Pipeline (`agent/astro/pipeline`) UNCHANGED.
+
+Iterated on Sulabh's live dev tests:
+1. **Non-fatalistic / forced-politeness lock DROPPED (Sulabh)** for marriage AND friendship -- reverses the S181/S182 non-fatalistic clause + the S175 euphemism posture. REMOVED the band-word abstraction (it flattened a 0.5/5 to "partial"), the "friend" persona, and the "never a verdict" rule. The interpreter now receives the REAL per-koota scores + a MINIMAL prompt (plain English, no jargon, grounded in the source, say honestly what each score means INCLUDING naming a weak/poor/incompatible match). **STANDING PRINCIPLE (Sulabh): MINIMUM INTERFERENCE -- the interpreter is itself an LLM; let it reason over the numbers + doctrine; do NOT pre-digest into bands or mandate tone.** The dead clause was DELETED from CLAUDE.md (reversals are deleted, not logged -> the file shrinks). Scores floor at 0 (`_floor0`: negative -> 0).
+2. **ROOT CAUSE (Sulabh: "diagnose, don't patch"):** reading the FULL MC compat dump showed the `compatibility` role -- from my coarse "any marriage-domain unit -> compatibility" rule -- had swept the ENTIRE Marriage Sanskaras chapter, which is ~85% marriage-MUHURTA + HORARY/prashna, NOT koota matching. So the interpreter was drowning in wedding-timing text (hence vague/padded, slow). **Re-tagged: `compatibility` = the koota-matching SECTION only**, content-bracketed by the book's own headings ("THE EIGHT KOOTAS IN THE MELAPAKA" -> the divisional varga kootas -> stops at the first "...ASCENDANT AT MARRIAGE" muhurta unit): **37 units (mc_p160_c1..mc_p185_c0), ~6.2k tokens -- not 138 units / ~23k.** `add_mc_corpus_roles.py` rewritten to bracket by headings (robust to re-ingest; FAILS LOUD if markers absent). All 8 koota Notes still covered; latency + relevance fixed at the source, no prompt patching.
+3. **Richness truth (from reading the real section):** Gana/Bhakoot/Yoni/Nadi are genuinely rich; Varna/Graha-Maitri moderate; ONLY Vashya + Tara are mechanics-only -- and their standard meaning (influence/control; health/wellbeing) is web-confirmed CONSENSUS doctrine (not fabrication), already carried in `marriage_facts` `covers` glosses. (So the earlier "corpus is thin" read was an artifact of the muhurta dilution.)
+4. **Boundary fail-safe:** scanned all 567 muhurta units for koota terms (30 hits, ALL verified false positives -- koota words in muhurta/vastu/transit contexts) + checked both edges; PINNED by `test_koota_section_boundary_is_tagged_correctly` so a future re-tag can't silently crop koota doctrine (S124 "never crop doctrine").
+
+### Decisions / locks this session
+- Multi-book content-role axis RATIFIED (supersedes S126); per-domain token budget DEFERRED (no hardcoded limit) -- the ceiling is the only backstop.
+- **MINIMUM-INTERFERENCE principle (Sulabh) for LLM readings; the non-fatalistic/politeness MANDATE is DROPPED (marriage + friendship). Reversed locks are DELETED from CLAUDE.md, never logged as reversals.**
+- Role tagging for a MULTI-TOPIC chapter = SECTION-level, content-bracketed by the book's own headings, with a fail-safe boundary test. (The BPHS whole-chapter inclusive principle still holds; MC needed section granularity because its "chapter" bundles three distinct topics -- koota-matching / marriage-muhurta / horary.)
+- Marriage LLM reading is flag-gated OFF (`ASTRO_MARRIAGE_READING`); enabling it live needs a CREDIT-POLICY decision (it adds a real LLM call to the currently no-credit marriage route).
+
+### Backlog added (4a1fcd3, docs/PILOT_BACKLOG.md)
+Audit whether existing BPHS chapter-level tagging over-selects the way MC's marriage chapter did (large multi-topic chapters under one domain + computed-ordinal addressing, S124); would section-heading sub-tagging tighten selection without cropping. Investigation only; raised by Sulabh.
+
+### NEXT SESSION -- START HERE
+1. **PUSH DECISION:** all S183 work is LOCAL on wip (push held all session). A push auto-deploys live, but MC + marriage-reading are both flag-OFF, so a push is byte-identical live until the flags flip. Confirm push.
+2. **Sulabh's live marriage-reading test** -- set `ASTRO_CORPUS_MC=1` + `ASTRO_MARRIAGE_READING=1` (+ `ASTRO_DEV_LOGIN=1` locally), re-run the Marriage tab, judge the prose on the correct 37 koota units (log now reports `elapsed`).
+3. **Extend the learnings to FRIENDSHIP (#3)** + other tabs as applicable: same minimal prompt + role-scoped grounding; Friendship grounds on BPHS pancha-dha maitri doctrine (NOT MC). Then unify the layman voice into ONE shared constant across nature-reveal / marriage / friendship.
+4. **OPEN DECISION (Sulabh, not yet made):** the Ask interpreter -- make it plain-simple like reveal/marriage, or keep expert depth with a plainer voice? Friendship/Marriage/reveal are clearly the "plain" register; Ask is the one with a real tradeoff.
+5. **Credit policy** for the marriage LLM reading before enabling it live.
+6. **Phase 2b:** validate compatibility grounding live; book-aware citation labels in `answer_view` (BPHS-only today); MC in the trace `corpus_version` hash; teach muhurta-selection to select by role (MC ch1-4 are domain-agnostic, so a pure muhurta query won't load them yet).
+7. **Backlog:** the BPHS over-select / sub-tag audit.
+
 ## S182 (2026-12-06) -- UI RESPONSIVE RESTYLE (Phases 1-4) + LAYMAN CLARITY + LOGIN-GATE Today/Friendship/Marriage + GENDER-DERIVED MARRIAGE ROLE + PRINCIPLED REMEDY DECLINE + OUT-OF-SCOPE REFUSAL FIX (all PUSHED LIVE) + MULTI-BOOK CORPUS GROUNDWORK (MC pilot + content-role design -- pushed but INERT; loader change AWAITING RATIFICATION). Long product+architecture session, Sulabh-driven, many worktree subagents (lead reviewed+merged each).
 
 ### Shipped + PUSHED (wip/interpretive-pilot)
