@@ -85,13 +85,17 @@ function DetailsSide({ summary, forceOpen, children }: { summary: string; forceO
   );
 }
 
-// Curiosity starters — plain-language, within the pipeline's domains, worded to
-// pull someone in. Clicking one sends it straight away.
+// Curiosity starters. Chosen at the intersection of what people actually ask
+// astrologers (career + marriage dominate, then money + "what's this period
+// bringing") and where our engine is STRONGEST: dasha-grounded TIMING, which
+// gives specific dated answers instead of vague ones. Each is scoped tight
+// enough to pull a grounded, "wow" reply, not a broad horoscope. Clicking one
+// sends it straight away.
 const ASK_STARTERS: { k: string; q: string }[] = [
-  { k: "Love", q: "What should I know about love and relationships right now?" },
-  { k: "Work & money", q: "How do the next couple of years look for my work and money?" },
-  { k: "You", q: "What are my natural strengths — and my blind spots?" },
-  { k: "Timing", q: "Is this a good time to make a big change in my life?" },
+  { k: "Marriage", q: "When am I likely to get married, and what does my chart say about my married life?" },
+  { k: "Career", q: "Is a job change or career breakthrough coming for me — and roughly when?" },
+  { k: "This period", q: "What major life period am I running now, and what is it bringing over the next 2–3 years?" },
+  { k: "Money", q: "When are my strongest periods for financial growth?" },
 ];
 
 // "/ask" — the metered Q&A (login-gated at send). Needs a revealed chart first.
