@@ -1,28 +1,34 @@
 """Stamp content-ROLE tags onto data/domain_tags_mc.json (S182 Phase 2a).
 
-DECISION THIS SERVES: materialise the compatibility/muhurta role split for MC
-as reviewable, overridable DATA (not loader logic), so a tag-coverage audit and
-a future per-unit human override are possible. BPHS is NOT stamped: it is
-single-role (`reading`) by book, so corpus_registry.BPHS.default_roles supplies
-it uniformly with nothing per-segment to audit.
+DECISION THIS SERVES: `compatibility` role = the Guna Milan KOOTA-MATCHING
+doctrine ONLY. The MC "Marriage Sanskaras" chapter is mostly marriage MUHURTA
+(choosing bride/groom, auspicious months, the 15 muhurtas, 8th-house-at-marriage,
+Visha Ghatis) and HORARY/prashna (widowhood/Mritavatsa "as per the Horary
+Chart"). The koota-matching section is a specific contiguous block inside it:
+from "THE EIGHT KOOTAS IN THE MELAPAKA" through the divisional-varga kootas
+(Varga/Navamsha/Hora/Trimshamsha/Dwadshamsha), ending where marriage-ascendant
+MUHURTA begins ("...ASCENDANT AT MARRIAGE"). Measured: 37 units (mc_p160_c1 ..
+mc_p185_c0), not the whole 138-unit chapter.
 
-THE RULE (grounded in the MC ingest pilot, 20261206T153707Z_mc_ingest_pilot.md):
-  - MC is primarily an electional (muhurta) text. Its ONE body of compatibility
-    doctrine is the Marriage Sanskaras material (Guna Milan / the 8 Ashtakoot
-    kootas), which the pilot captured as the `marriage`-DOMAIN segments.
-  - So: a UNIT carrying any `marriage`-domain segment -> role `compatibility`
-    (this captures all 8 koota Notes, the Phase 2b validation target); every
-    other MC unit -> role `muhurta`. Each segment inherits its unit's role.
+The earlier rule ("any marriage-domain unit -> compatibility") swept the WHOLE
+chapter into compatibility, so the koota interpreter was fed ~85% muhurta/horary
+noise -- the diagnosed cause of vague, padded marriage readings.
 
-This ties role (a book-level axis) to the pilot's own established content map,
-rather than guessing a page boundary. It errs toward making koota content
-reachable for a compatibility query (over-inclusion into `compatibility` is
-safe; a wedding-muhurta paragraph mis-labelled compatibility is not a false
-silence). Re-runnable and idempotent: it rewrites `roles` from scratch each
-time, so fixing the rule here and re-running is the way to correct a mis-label.
+Role split now:
+  - compatibility = the koota-matching block (the 8 kootas + varga kootas).
+  - muhurta       = every OTHER MC unit (marriage timing + general muhurta).
+  (PRASHNA refinement -- the p150-159 "as per the Horary Chart" block is really
+  prashna, gated OFF -- is deferred; lumping it under muhurta is harmless because
+  a compatibility query never loads muhurta or prashna. TODO when prashna is wired.)
 
-Pretty-printed (indent=2, ensure_ascii=False) per the S166 corpus-hygiene lock.
-TOKEN CEILING: trivial (one small JSON rewrite). Python 3.11, -I safe.
+Robust + FAILS LOUD: the block is found by the book's own section HEADINGS, not
+page ids, so a re-ingest that shifts page numbers still tags correctly; if the
+headings are not found (OCR/ingest changed), it RAISES rather than silently
+mis-tagging. Re-runnable/idempotent: rewrites `roles` from scratch each run.
+
+BPHS is not stamped (single-role `reading` by book, supplied by
+corpus_registry.BPHS.default_roles). Pretty-printed (indent=2, ensure_ascii=False)
+per the S166 corpus-hygiene lock. Python 3.11, -I safe (no imports beyond stdlib).
 """
 import json
 import os
@@ -30,46 +36,69 @@ import sys
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MC_TAGS = os.path.join(REPO_ROOT, "data", "domain_tags_mc.json")
+MC_INDEX = os.path.join(REPO_ROOT, "data", "chapter_index_mc.json")
 
-COMPATIBILITY = ["compatibility"]
-MUHURTA = ["muhurta"]
+# Section-heading markers bracketing the koota-matching block (see docstring).
+START_MARKER = "EIGHT KOOTAS IN THE MELAPAKA"   # start of the 8-koota doctrine
+END_MARKER = "ASCENDANT AT MARRIAGE"            # first marriage-MUHURTA unit after it
+
+
+def _norm(text: str) -> str:
+    # Upper-case and drop hyphens so an OCR line-break hyphen ("MAR-\nRIAGE")
+    # doesn't hide a marker. Markers themselves contain no hyphen.
+    return (text or "").upper().replace("-", "")
+
+
+def _koota_unit_ids() -> set:
+    with open(MC_INDEX, encoding="utf-8") as fh:
+        units = json.load(fh)["units"]
+    start = end = None
+    for i, u in enumerate(units):
+        n = _norm(u.get("text") or "")
+        if start is None:
+            if START_MARKER in n:
+                start = i
+        elif END_MARKER in n:
+            end = i
+            break
+    if start is None or end is None:
+        raise SystemExit(
+            "FAIL: koota-section markers not found in chapter_index_mc.json "
+            f"(start={START_MARKER!r} found={start is not None}, "
+            f"end={END_MARKER!r} found={end is not None}). The OCR/ingest changed "
+            "-- re-derive the markers before stamping; refusing to mis-tag.")
+    span = units[start:end]
+    return {u["unit_id"] for u in span}, span[0]["unit_id"], span[-1]["unit_id"]
 
 
 def main() -> int:
+    compat_ids, first, last = _koota_unit_ids()
     with open(MC_TAGS, encoding="utf-8") as fh:
-        data = json.load(fh)
+        tags = json.load(fh)
 
-    # 1. Decide each unit's role from its aggregated domains.
-    unit_role: dict[str, list[str]] = {}
-    for u in data.get("units", []):
-        uid = u["unit_id"]
-        role = COMPATIBILITY if "marriage" in (u.get("domains") or []) else MUHURTA
-        unit_role[uid] = role
-        u["roles"] = list(role)
-
-    # 2. Each segment inherits its owning unit's role (fail-safe: muhurta, MC's
-    #    baseline electional role, if a segment's unit is somehow unknown).
-    compat_segs = muhurta_segs = 0
-    for s in data.get("segments", []):
-        role = unit_role.get(s.get("unit_id"), MUHURTA)
-        s["roles"] = list(role)
-        if role is COMPATIBILITY:
-            compat_segs += 1
+    cu = mu = cs = ms = 0
+    for u in tags.get("units", []):
+        if u["unit_id"] in compat_ids:
+            u["roles"] = ["compatibility"]; cu += 1
         else:
-            muhurta_segs += 1
+            u["roles"] = ["muhurta"]; mu += 1
+    for s in tags.get("segments", []):
+        if s.get("unit_id") in compat_ids:
+            s["roles"] = ["compatibility"]; cs += 1
+        else:
+            s["roles"] = ["muhurta"]; ms += 1
 
-    data["role_vocabulary"] = ["compatibility", "muhurta"]
-    data["roles_stamped_by"] = "scripts/add_mc_corpus_roles.py"
-
+    tags["role_vocabulary"] = ["compatibility", "muhurta"]
+    tags["roles_stamped_by"] = ("scripts/add_mc_corpus_roles.py "
+                                "(content-bracketed koota-matching section)")
     with open(MC_TAGS, "w", encoding="utf-8") as fh:
-        json.dump(data, fh, indent=2, ensure_ascii=False)
+        json.dump(tags, fh, indent=2, ensure_ascii=False)
         fh.write("\n")
 
-    compat_units = sum(1 for r in unit_role.values() if r is COMPATIBILITY)
-    muhurta_units = len(unit_role) - compat_units
+    print(f"koota-matching section: {len(compat_ids)} units ({first} .. {last})")
     print(f"stamped {MC_TAGS}")
-    print(f"  units:    compatibility={compat_units}  muhurta={muhurta_units}")
-    print(f"  segments: compatibility={compat_segs}  muhurta={muhurta_segs}")
+    print(f"  units:    compatibility={cu}  muhurta={mu}")
+    print(f"  segments: compatibility={cs}  muhurta={ms}")
     return 0
 
 
