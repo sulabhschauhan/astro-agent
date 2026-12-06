@@ -17,7 +17,6 @@ from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
-from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
 from agent.astro import accounts
@@ -209,8 +208,8 @@ def _legal_page(name: str) -> FileResponse:
     return FileResponse(path, media_type="text/html")
 
 
-# Legal pages (S177). Registered ABOVE the catch-all StaticFiles("/") mount at
-# the bottom of this file so they resolve before the SPA fallthrough.
+# Legal pages (S177). Registered ABOVE the SPA catch-all at the bottom of this
+# file so they resolve before the index.html fallthrough.
 @app.get("/privacy", include_in_schema=False)
 def privacy():
     return _legal_page("privacy.html")
@@ -228,9 +227,22 @@ def feedback(req: FeedbackRequest):
 
 
 # Serve the built React UI (web-ui/dist) from the SAME container in production.
-# Mounted LAST so /health and /api/* keep priority; guarded so local dev (where
-# Vite serves the UI separately and no dist exists) is unaffected. html=True
-# serves index.html at "/" -- the SPA is a single view, so that is enough.
+# Registered LAST so /health, /api/*, /privacy and /terms keep priority; guarded
+# so local dev (where Vite serves the UI separately and no dist exists) is
+# unaffected. The SPA now uses client-side routing (BrowserRouter: /ask, /today,
+# ...), so a single "/" mount is no longer enough -- a refresh or shared deep
+# link must still return index.html. This catch-all serves a real build file
+# when one exists (JS/CSS/fonts/favicon) and otherwise falls back to index.html.
 _UI_DIST = Path(__file__).resolve().parents[1] / "web-ui" / "dist"
 if _UI_DIST.is_dir():
-    app.mount("/", StaticFiles(directory=str(_UI_DIST), html=True), name="ui")
+    _UI_INDEX = _UI_DIST / "index.html"
+    _UI_ROOT = _UI_DIST.resolve()
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def spa(full_path: str) -> FileResponse:
+        if full_path:
+            candidate = (_UI_DIST / full_path).resolve()
+            # Path-traversal guard: never serve a file outside the dist root.
+            if candidate.is_relative_to(_UI_ROOT) and candidate.is_file():
+                return FileResponse(candidate)
+        return FileResponse(_UI_INDEX)

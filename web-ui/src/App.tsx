@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   ask,
   getMe,
@@ -9,17 +10,39 @@ import {
   type MeResponse,
   type TeaserResponse,
 } from "./api";
-import BirthForm from "./components/BirthForm";
-import ChartPanel from "./components/ChartPanel";
-import Chat from "./components/Chat";
-import Friendship from "./components/Friendship";
-import Marriage from "./components/Marriage";
 import LoginGate from "./components/LoginGate";
-import RevealPanel from "./components/RevealPanel";
-import Today from "./components/Today";
 import type { ChatMessage } from "./components/Message";
 
-type Tab = "ask" | "today" | "friendship" | "marriage";
+// The shared app state every page reads, handed down through the router Outlet
+// (Phase 1 state-lift). It lives here in the layout so navigating between
+// destinations never recomputes the chart or drops the Q&A in progress.
+export interface AppCtx {
+  me: MeResponse | null;
+  birth: BirthDetails | null;
+  teaser: TeaserResponse | null;
+  kundali: string | null;
+  chartLoading: boolean;
+  chartError: string | null;
+  submitBirth: (b: BirthDetails) => void;
+  messages: ChatMessage[];
+  asking: boolean;
+  askError: string | null;
+  send: (q: string) => void;
+  retry: () => void;
+  goAsk: () => void;
+  goReveal: () => void;
+}
+
+// Nav destinations, rendered twice: full labels in the desktop top bar, short
+// labels in the mobile bottom bar (CSS decides which is visible). `end` keeps
+// "/" active only on the exact path, not on every route.
+const NAV = [
+  { to: "/", label: "Your nature", short: "Nature", end: true },
+  { to: "/ask", label: "Ask", short: "Ask", end: false },
+  { to: "/today", label: "Today", short: "Today", end: false },
+  { to: "/friends", label: "Friendship", short: "Friends", end: false },
+  { to: "/match", label: "Marriage", short: "Match", end: false },
+] as const;
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong.");
 
@@ -33,6 +56,9 @@ const PENDING_KEY = "astro_pending_ask";
 type PendingAsk = { birth: BirthDetails; question: string };
 
 export default function App() {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+
   const [me, setMe] = useState<MeResponse | null>(null);
   const [showLogin, setShowLogin] = useState(false);
 
@@ -47,8 +73,6 @@ export default function App() {
   const [askError, setAskError] = useState<string | null>(null);
   const nextId = useRef(1);
   const lastQ = useRef<string | null>(null);
-
-  const [tab, setTab] = useState<Tab>("ask");
 
   // Compute the FREE reveal (chart + deterministic nature read). No login gate.
   const doReveal = async (b: BirthDetails): Promise<boolean> => {
@@ -94,7 +118,8 @@ export default function App() {
     }
   };
 
-  // Resume a pending ask after a login redirect: re-reveal (free) then send.
+  // Resume a pending ask after a login redirect: re-reveal (free), land on the
+  // Ask page, then send.
   const resumePending = async () => {
     const raw = sessionStorage.getItem(PENDING_KEY);
     if (!raw) return;
@@ -108,6 +133,7 @@ export default function App() {
     const ok = await doReveal(p.birth);
     if (ok && p.question) {
       lastQ.current = p.question;
+      navigate("/ask");
       setMessages((m) => [...m, { id: nextId.current++, role: "user", content: p.question }]);
       await runAsk(p.birth, p.question, []);
     }
@@ -125,6 +151,7 @@ export default function App() {
       }
       if (m?.authenticated) await resumePending();
     })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Birth-form submit -> the FREE reveal, for everyone (S178, no gate here).
@@ -178,116 +205,98 @@ export default function App() {
   };
 
   const credits = me?.balance?.remaining_credits;
-  // Per-tab accent (the [data-tab] map in styles.css): Nature+Ask = teal,
-  // Today = coral, Friendship = rose. Drives the whole frame's accent.
-  const tabSlug = tab === "today" ? "today" : tab === "friendship" ? "friend" : tab === "marriage" ? "marriage" : "nature";
+
+  // Per-route accent (the [data-tab] map in styles.css): Nature + Ask = teal,
+  // Today = coral, Friendship = rose, Marriage = crimson.
+  const tabSlug = pathname.startsWith("/today")
+    ? "today"
+    : pathname.startsWith("/friends")
+      ? "friend"
+      : pathname.startsWith("/match")
+        ? "marriage"
+        : "nature";
+
+  const ctx: AppCtx = {
+    me,
+    birth,
+    teaser,
+    kundali,
+    chartLoading,
+    chartError,
+    submitBirth,
+    messages,
+    asking,
+    askError,
+    send,
+    retry,
+    goAsk: () => navigate("/ask"),
+    goReveal: () => navigate("/"),
+  };
 
   return (
-    <main className="app" data-tab={tabSlug}>
-      <header className="app-header">
-        <h1 className="wordmark">Astro<b>Universe</b></h1>
-        <div className="auth-box">
-          {me?.authenticated ? (
-            <>
-              {credits !== undefined && (
-                <span className="credits" title="Free credits remaining">
-                  {credits.toFixed(1)} credits
-                </span>
-              )}
-              <button className="btn btn-ghost" onClick={doLogout}>
-                Log out
+    <div className="shell" data-tab={tabSlug}>
+      <header className="topbar">
+        <div className="topbar-inner">
+          <NavLink to="/" className="wordmark-link" aria-label="AstroUniverse home">
+            <span className="wordmark">
+              Astro<b>Universe</b>
+            </span>
+          </NavLink>
+          <nav className="topnav" aria-label="Primary">
+            {NAV.map((n) => (
+              <NavLink key={n.to} to={n.to} end={n.end}>
+                {n.label}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="auth-box">
+            {me?.authenticated ? (
+              <>
+                {credits !== undefined && (
+                  <span className="credits" title="Free credits remaining">
+                    {credits.toFixed(1)} credits
+                  </span>
+                )}
+                <button className="btn btn-ghost" onClick={doLogout}>
+                  Log out
+                </button>
+              </>
+            ) : (
+              <button className="btn btn-primary" onClick={() => setShowLogin(true)}>
+                Log in / Sign up
               </button>
-            </>
-          ) : (
-            <button className="btn btn-primary" onClick={() => setShowLogin(true)}>
-              Log in / Sign up
-            </button>
-          )}
+            )}
+          </div>
         </div>
       </header>
 
-      <nav className="tabs" role="tablist">
-        <button
-          role="tab"
-          aria-selected={tab === "ask"}
-          className={tab === "ask" ? "tab active" : "tab"}
-          onClick={() => setTab("ask")}
-        >
-          Your nature & chart
-        </button>
-        <button
-          role="tab"
-          aria-selected={tab === "today"}
-          className={tab === "today" ? "tab active" : "tab"}
-          onClick={() => setTab("today")}
-        >
-          Today
-        </button>
-        <button
-          role="tab"
-          aria-selected={tab === "friendship"}
-          className={tab === "friendship" ? "tab active" : "tab"}
-          onClick={() => setTab("friendship")}
-        >
-          Friendship compatibility
-        </button>
-        <button
-          role="tab"
-          aria-selected={tab === "marriage"}
-          className={tab === "marriage" ? "tab active" : "tab"}
-          onClick={() => setTab("marriage")}
-        >
-          Marriage compatibility
-        </button>
-      </nav>
+      <main className="shell-main">
+        <div className="view">
+          <Outlet context={ctx} />
+        </div>
+      </main>
 
-      {tab === "ask" && (
-        <>
-          {!teaser && (
-            <section className="hero">
-              <p className="kicker">Vedic · sidereal · sourced</p>
-              <h2 className="hero-hook">The chart you were born under — read honestly.</h2>
-              <p className="hero-sub">
-                Real astronomy, classical texts, no fear-selling. Not a horoscope generator.
-              </p>
-              <div className="proof">
-                <span><b>BPHS</b> grounded</span>
-                <span><b>JHora</b> accurate</span>
-                <span><b>No</b> fixed fate</span>
-              </div>
-            </section>
-          )}
-          <BirthForm
-            onSubmit={submitBirth}
-            loading={chartLoading}
-            error={chartError}
-            initial={birth ?? me?.profile ?? null}
-          />
-          {teaser && <RevealPanel teaser={teaser} />}
-          {kundali && <ChartPanel kundali={kundali} />}
-          {birth && teaser && (
-            <Chat messages={messages} loading={asking} error={askError} onSend={send} onRetry={retry} />
-          )}
-        </>
-      )}
-      {tab === "today" && (
-        <Today
-            birth={(() => {
-              const b = birth ?? me?.profile ?? null;
-              return b && b.gender ? b : null; // gender is required by the API
-            })()} onNeedBirth={() => setTab("ask")} />
-      )}
-      {tab === "friendship" && <Friendship selfBirth={birth ?? me?.profile ?? null} />}
-      {tab === "marriage" && <Marriage selfBirth={birth ?? me?.profile ?? null} />}
+      <nav className="bottombar" aria-label="Primary (mobile)">
+        {NAV.map((n) => (
+          <NavLink key={n.to} to={n.to} end={n.end}>
+            {n.short}
+          </NavLink>
+        ))}
+      </nav>
 
       {showLogin && (
         <LoginGate me={me} onClose={() => setShowLogin(false)} onLoggedIn={onLoggedIn} />
       )}
+
       <footer className="legal-footer">
-        <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+        <a href="/privacy" target="_blank" rel="noopener noreferrer">
+          Privacy Policy
+        </a>
         <span aria-hidden="true"> &middot; </span>
-        <a href="/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a>
+        <a href="/terms" target="_blank" rel="noopener noreferrer">
+          Terms of Service
+        </a>
       </footer>
-    </main>
+    </div>
   );
 }
