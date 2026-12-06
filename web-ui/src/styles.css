@@ -329,20 +329,33 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 /* ---- Phase 2: reveal two-column + sticky rail + chart-in-a-modal ---------- */
 /* The nature route gets a wider frame so the reveal can use a side rail; the
    birth form / hero stay a comfortable narrow measure. */
-[data-tab="nature"] .view { max-width:1080px; }
-.birth-form, .hero, .edit-details { max-width:560px; width:100%; margin-left:auto; margin-right:auto; }
+[data-tab="nature"] .view { max-width:1200px; }
+.birth-form, .hero { max-width:560px; width:100%; margin-left:auto; margin-right:auto; }
 .hero { max-width:640px; }
-.edit-details > summary { cursor:pointer; font-weight:600; color:var(--muted); }
-.edit-details-body { margin-top:14px; }
-.edit-details-body .birth-form { max-width:none; }
 
-.reveal-layout { display:flex; flex-direction:column; gap:18px; }
+/* Post-reveal: form + identity in a sticky SIDE column, reading in the MAIN area. */
+.reveal-layout { display:flex; flex-direction:column; gap:16px; }
 .reveal-main { display:flex; flex-direction:column; gap:16px; min-width:0; }
-.reveal-rail { display:flex; flex-direction:column; gap:14px; }
+.reveal-rail { display:flex; flex-direction:column; gap:14px; min-width:0; }
 .rail-ask { text-align:center; }
 .reveal-ask-mobile { align-self:stretch; }
 .chart-link { background:transparent; border:1px solid var(--line); color:var(--muted); border-radius:10px; padding:11px 14px; cursor:pointer; font-weight:600; font-size:.86rem; }
 .chart-link:hover { color:var(--ink); border-color:var(--accent-edge); }
+
+/* compact birth form (side column) */
+.reveal-rail .birth-form { max-width:none; margin:0; padding:14px; gap:10px; }
+.reveal-rail .birth-form .row { gap:10px; flex-wrap:nowrap; }
+.reveal-rail .birth-form .row label { min-width:0; flex:1; }
+.reveal-rail .birth-form .hint { margin:0; font-size:.74rem; }
+
+/* mobile collapsed "Your details" summary */
+.side-details { padding:0; overflow:hidden; }
+.side-toggle { width:100%; display:flex; justify-content:space-between; align-items:center; gap:12px; background:transparent; border:0; color:var(--ink); padding:13px 16px; cursor:pointer; text-align:left; font-size:.9rem; }
+.side-toggle > span:first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.side-sum { color:var(--muted); }
+.side-toggle > span:last-child { color:var(--accent); font-weight:600; flex:none; }
+.side-body { padding:0 10px 10px; }
+.side-body .birth-form { border:0; padding:6px; max-width:none; margin:0; }
 
 /* single-column tiles, bigger (two columns made them feel weak) */
 .traits-col { display:flex; flex-direction:column; gap:12px; }
@@ -351,12 +364,19 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 .traits-col .trait .tv { font-size:.95rem; line-height:1.6; }
 
 @media (min-width:880px) {
-  .reveal-layout { display:grid; grid-template-columns:minmax(0,1fr) 320px; align-items:start; gap:22px; }
-  .reveal-rail { position:sticky; top:84px; }
-  .reveal-ask-mobile { display:none; }      /* desktop uses the sticky rail CTA */
+  .reveal-layout { display:grid; grid-template-columns:340px minmax(0,1fr); align-items:start; gap:24px; }
+  .reveal-rail { position:sticky; top:84px; max-height:calc(100vh - 100px); overflow-y:auto; }
+  .reveal-ask-mobile { display:none; }      /* desktop uses the sidebar CTA */
+  /* wide main: tiles in two columns to cut vertical scroll */
+  .traits-col { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); }
 }
 @media (max-width:879px) {
   .rail-ask { display:none; }               /* mobile uses the inline CTA + bottom bar */
+  /* rail children become grid items so the form summary leads, share card trails */
+  .reveal-rail { display:contents; }
+  .reveal-layout > .reveal-main { order:2; }
+  .reveal-rail > .side-details { order:1; }
+  .reveal-rail > .sharecard, .reveal-rail > .chart-link { order:3; }
 }
 
 /* chart modal: the technical detail, opt-in only */

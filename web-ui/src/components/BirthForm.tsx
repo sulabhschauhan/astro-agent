@@ -7,9 +7,11 @@ interface Props {
   loading: boolean;
   error: string | null;
   initial: BirthDetails | null;
+  /** Sidebar variant (post-reveal): terser copy, tighter spacing. */
+  compact?: boolean;
 }
 
-export default function BirthForm({ onSubmit, loading, error, initial }: Props) {
+export default function BirthForm({ onSubmit, loading, error, initial, compact }: Props) {
   const [name, setName] = useState(initial?.name ?? "");
   const [dob, setDob] = useState(initial?.dob ?? "");
   const [tob, setTob] = useState(initial?.tob ?? "");
@@ -80,13 +82,13 @@ export default function BirthForm({ onSubmit, loading, error, initial }: Props) 
   };
 
   return (
-    <form className="card birth-form" onSubmit={submit}>
-      <p className="lbl">Start free</p>
+    <form className={`card birth-form${compact ? " compact" : ""}`} onSubmit={submit}>
+      <p className="lbl">{compact ? "Your details" : "Start free"}</p>
       <label>
         Name
         <input value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" />
       </label>
-      <GenderRadio value={gender} onChange={setGender} name="gender-main" />
+      <GenderRadio value={gender} onChange={setGender} name={compact ? "gender-side" : "gender-main"} />
       <div className="row">
         <label>
           Date of birth
@@ -137,9 +139,9 @@ export default function BirthForm({ onSubmit, loading, error, initial }: Props) 
         </p>
       )}
       <button type="submit" disabled={loading}>
-        {loading ? "Revealing your chart…" : error ? "Retry" : "Reveal my nature →"}
+        {loading ? "Revealing your chart…" : error ? "Retry" : compact ? "Update my reading →" : "Reveal my nature →"}
       </button>
-      <p className="form-note">Free. No login to see your reading.</p>
+      {!compact && <p className="form-note">Free. No login to see your reading.</p>}
     </form>
   );
 }

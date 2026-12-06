@@ -4,6 +4,7 @@
 // pipeline and the components are untouched; this only splits the former
 // single-scroll "ask" tab into real destinations (/, /ask, /today, /friends,
 // /match) so each view is its own page instead of a long column.
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import type { AppCtx } from "./App";
 import BirthForm from "./components/BirthForm";
@@ -47,15 +48,40 @@ export function NaturePage() {
     );
   }
 
-  // Revealed: the reading leads; the form tucks into a collapsible for re-runs.
+  // Revealed: the filled form lives in a sticky side column (editable in place);
+  // the reading fills the main area. Mobile: the form collapses to a summary.
+  const b = c.birth ?? c.me?.profile ?? null;
+  const summary = [b?.name, b?.dob, b?.place?.split(",")[0]].filter(Boolean).join(" · ");
   return (
-    <>
-      <RevealPanel teaser={c.teaser} onAsk={c.goAsk} />
-      <details className="card edit-details">
-        <summary>Change your birth details</summary>
-        <div className="edit-details-body">{form}</div>
-      </details>
-    </>
+    <RevealPanel
+      teaser={c.teaser}
+      onAsk={c.goAsk}
+      side={<DetailsSide summary={summary} forceOpen={!!c.chartError}>{<BirthForm compact onSubmit={c.submitBirth} loading={c.chartLoading} error={c.chartError} initial={b} />}</DetailsSide>}
+    />
+  );
+}
+
+// Side-column wrapper: always open on desktop; a tap-to-edit summary on mobile so
+// the form never pushes the reading down.
+function DetailsSide({ summary, forceOpen, children }: { summary: string; forceOpen: boolean; children: ReactNode }) {
+  const mq = "(min-width: 880px)";
+  const [wide, setWide] = useState(() => window.matchMedia(mq).matches);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia(mq);
+    const f = () => setWide(m.matches);
+    m.addEventListener("change", f);
+    return () => m.removeEventListener("change", f);
+  }, []);
+  if (wide) return <>{children}</>;
+  return (
+    <div className="card side-details">
+      <button type="button" className="side-toggle" aria-expanded={open || forceOpen} onClick={() => setOpen(!open)}>
+        <span><b>Your details</b>{summary && <span className="side-sum"> · {summary}</span>}</span>
+        <span aria-hidden="true">{open || forceOpen ? "▴" : "Edit ▾"}</span>
+      </button>
+      {(open || forceOpen) && <div className="side-body">{children}</div>}
+    </div>
   );
 }
 

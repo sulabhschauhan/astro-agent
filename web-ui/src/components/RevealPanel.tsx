@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { TeaserResponse } from "../api";
 
 /**
@@ -30,9 +30,12 @@ const GRAHA_BY_TITLE: Record<string, string> = {
 export default function RevealPanel({
   teaser,
   onAsk,
+  side,
 }: {
   teaser: TeaserResponse;
   onAsk: () => void;
+  /** The (editable) birth-details block, rendered at the top of the side column. */
+  side?: ReactNode;
 }) {
   const sig = teaser.signature || {};
   const anchors = teaser.anchors || [];
@@ -71,6 +74,28 @@ export default function RevealPanel({
 
   return (
     <div className="reveal-layout">
+      <aside className="reveal-rail">
+        {side}
+        {sig.nakshatra && (
+          <div className="sharecard">
+            <span className="glyph" aria-hidden="true">✶</span>
+            <div className="sc-label">My nakshatra</div>
+            <div className="sc-nk">{sig.nakshatra}</div>
+            {scSub && <div className="sc-sub">{scSub}</div>}
+            {teaser.nakshatra_gloss && <div className="sc-gloss">{teaser.nakshatra_gloss}</div>}
+            <button type="button" className="sc-btn" onClick={shareCard}>↗ Share card</button>
+          </div>
+        )}
+        <button className="btn btn-primary rail-ask" onClick={onAsk}>
+          Ask your chart →
+        </button>
+        {chartRows.length > 0 && (
+          <button type="button" className="chart-link" onClick={() => setShowChart(true)}>
+            See the chart behind this →
+          </button>
+        )}
+      </aside>
+
       <div className="reveal-main">
         <div className="card ident">
           <p className="lbl">Your nature</p>
@@ -115,27 +140,6 @@ export default function RevealPanel({
           </div>
         )}
       </div>
-
-      <aside className="reveal-rail">
-        {sig.nakshatra && (
-          <div className="sharecard">
-            <span className="glyph" aria-hidden="true">✶</span>
-            <div className="sc-label">My nakshatra</div>
-            <div className="sc-nk">{sig.nakshatra}</div>
-            {scSub && <div className="sc-sub">{scSub}</div>}
-            {teaser.nakshatra_gloss && <div className="sc-gloss">{teaser.nakshatra_gloss}</div>}
-            <button type="button" className="sc-btn" onClick={shareCard}>↗ Share card</button>
-          </div>
-        )}
-        <button className="btn btn-primary rail-ask" onClick={onAsk}>
-          Ask your chart →
-        </button>
-        {chartRows.length > 0 && (
-          <button type="button" className="chart-link" onClick={() => setShowChart(true)}>
-            See the chart behind this →
-          </button>
-        )}
-      </aside>
 
       {showChart && chartRows.length > 0 && (
         <div
