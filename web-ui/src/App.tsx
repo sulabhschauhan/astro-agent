@@ -182,6 +182,17 @@ export default function App() {
     setAskError(null);
   };
 
+  // Wordmark = HOME: drop the reveal/session view so the entry form shows
+  // again (birth kept so the form stays pre-filled), then go to "/".
+  const goHome = () => {
+    setTeaser(null);
+    setKundali(null);
+    setMessages([]);
+    setAskError(null);
+    setChartError(null);
+    navigate("/");
+  };
+
   // Ask box send: login-gated (S176). Anonymous -> stash the question + open
   // the modal; the reveal they already see stays on screen.
   const send = (q: string) => {
@@ -237,11 +248,11 @@ export default function App() {
     <div className="shell" data-tab={tabSlug}>
       <header className="topbar">
         <div className="topbar-inner">
-          <NavLink to="/" className="wordmark-link" aria-label="AstroUniverse home">
+          <button type="button" className="wordmark-link" onClick={goHome} aria-label="AstroUniverse home">
             <span className="wordmark">
               Astro<b>Universe</b>
             </span>
-          </NavLink>
+          </button>
           <nav className="topnav" aria-label="Primary">
             {NAV.map((n) => (
               <NavLink key={n.to} to={n.to} end={n.end}>
