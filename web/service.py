@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import os
+import time
 import uuid
 from datetime import date
 
@@ -268,6 +269,7 @@ def marriage_compatibility(you, partner, you_role="groom", user_id=None) -> dict
     """
     run_id = uuid.uuid4().hex[:16]
     view: dict = {}
+    reading_meta: dict = {}
     try:
         chart_you = calculate_chart(you.name, you.dob, you.tob, you.place)
         chart_partner = calculate_chart(
@@ -285,15 +287,24 @@ def marriage_compatibility(you, partner, you_role="groom", user_id=None) -> dict
         # failure leaves reading=None and the deterministic view intact.
         view["reading"] = None
         if os.environ.get("ASTRO_MARRIAGE_READING", "0") == "1":
+            t0 = time.perf_counter()
             try:
                 doctrine = marriage_reading.collect_koota_doctrine()
                 reading = marriage_reading.llm_marriage_reading(facts, doctrine)
                 view["reading"] = reading
-                log.info("marriage reading OK: run_id=%s sections=%d doctrine_units=%d",
-                         run_id, len(reading["sections"]), len(doctrine))
+                elapsed = round(time.perf_counter() - t0, 2)
+                reading_meta = {"ok": True, "elapsed_s": elapsed,
+                                "sections": len(reading["sections"]),
+                                "doctrine_units": len(doctrine),
+                                "model": reading.get("model")}
+                log.info("marriage reading OK: run_id=%s elapsed=%.2fs sections=%d "
+                         "doctrine_units=%d model=%s", run_id, elapsed,
+                         len(reading["sections"]), len(doctrine), reading.get("model"))
             except Exception:  # noqa: BLE001 -- additive; never break the response
-                log.warning("marriage reading failed; serving deterministic view "
-                            "(run_id=%s)", run_id, exc_info=True)
+                elapsed = round(time.perf_counter() - t0, 2)
+                reading_meta = {"ok": False, "elapsed_s": elapsed}
+                log.warning("marriage reading failed after %.2fs; serving deterministic "
+                            "view (run_id=%s)", elapsed, run_id, exc_info=True)
     finally:
         try:
             trace_log.log_trace(
@@ -302,7 +313,8 @@ def marriage_compatibility(you, partner, you_role="groom", user_id=None) -> dict
                     "genders": [getattr(you, "gender", None),
                                 getattr(partner, "gender", None)],
                     "headline": view.get("headline"),
-                    "total_score": view.get("total_score")}},
+                    "total_score": view.get("total_score"),
+                    "reading": reading_meta or None}},
                 None, chart_id=None, user_id=user_id,
                 versions={"schema_version": fact_store.SCHEMA_VERSION})
         except Exception:  # noqa: BLE001 - telemetry is fail-open

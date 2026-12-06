@@ -118,7 +118,14 @@ export default function Marriage({ selfBirth }: { selfBirth: BirthDetails | null
               <p className="lbl">What this means for you two</p>
               {result.reading.sections.map((s, i) => (
                 <div className="reading-section" key={i}>
-                  <h4>{s.title}</h4>
+                  <h4>
+                    <span>{s.label ?? s.title}</span>
+                    {typeof s.score === "number" && typeof s.max === "number" && (
+                      <span className={`koota-score ${s.level === "mindful" ? "mindful" : ""}`}>
+                        {s.score} / {s.max}
+                      </span>
+                    )}
+                  </h4>
                   <p>{s.body}</p>
                 </div>
               ))}
@@ -129,20 +136,24 @@ export default function Marriage({ selfBirth }: { selfBirth: BirthDetails | null
             </div>
           )}
 
-          <div className="card">
-            <p className="lbl">The eight areas</p>
-            {result.kootas.map((k) => (
-              <div className="sig" key={k.koota}>
-                <div className="sl">
-                  {k.label}
-                  <small>{k.line}</small>
+          {/* Deterministic one-liner breakdown: shown only when the explained
+              reading is off, so we never repeat the same koota twice. */}
+          {!result.reading && (
+            <div className="card">
+              <p className="lbl">The eight areas</p>
+              {result.kootas.map((k) => (
+                <div className="sig" key={k.koota}>
+                  <div className="sl">
+                    {k.label}
+                    <small>{k.line}</small>
+                  </div>
+                  <span className={`koota-score ${k.level === "mindful" ? "mindful" : ""}`}>
+                    {k.score} / {k.max}
+                  </span>
                 </div>
-                <span className={`koota-score ${k.level === "mindful" ? "mindful" : ""}`}>
-                  {k.score} / {k.max}
-                </span>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
 
           <div className="card">
             <p className="lbl">Areas to be mindful of</p>

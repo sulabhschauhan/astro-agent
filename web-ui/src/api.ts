@@ -190,7 +190,12 @@ export interface MarriageCompatResponse {
   caveats: string[];
   people: { a?: Person; b?: Person };
   // S182 #4: grounded, non-fatalistic per-koota LLM reading; null when not enabled.
-  reading: { sections: { title: string; body: string }[]; cited_units: string[]; model: string } | null;
+  // Each section is enriched (backend-owned) with the koota's score for inline display.
+  reading: {
+    sections: { title: string; body: string; label?: string; score?: number; max?: number; level?: string }[];
+    cited_units: string[];
+    model: string;
+  } | null;
   run_id: string;
 }
 
