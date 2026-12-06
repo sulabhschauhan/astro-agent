@@ -130,8 +130,7 @@ export default function Marriage({ selfBirth }: { selfBirth: BirthDetails | null
                 </div>
               ))}
               <p className="hint">
-                Grounded in the Muhurtha-Chinthamani — AI-written guidance to talk through
-                together, not a verdict.
+                AI-written, grounded in the Muhurtha-Chinthamani.
               </p>
             </div>
           )}

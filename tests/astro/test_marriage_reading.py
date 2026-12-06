@@ -85,34 +85,35 @@ def test_reading_raises_without_doctrine():
         MR.llm_marriage_reading(_facts(), [], llm=lambda *a, **k: ("x", {}))
 
 
-def test_reading_grounds_but_never_quotes_numbers_and_enriches_score():
+def test_reading_feeds_real_scores_grounds_and_enriches():
     captured = {}
 
     def fake_llm(system, user, *, model, reasoning_effort):
         captured["system"] = system
         captured["user"] = user
         return ("### Varna (temperament & life outlook)\nYour outlooks line up well.\n"
-                "### Nadi (health & progeny harmony)\nAn area worth a gentle talk.\n"
-                "### Overall\nA warm, workable picture to discuss together."), {}
+                "### Nadi (health & progeny harmony)\nA genuine weak spot to face.\n"
+                "### Overall\nAn honest, mixed picture."), {}
 
     doctrine = [{"unit_id": "mc_p161_c2", "text": "Notes: If the Varna of the bridegroom is higher..."}]
     out = MR.llm_marriage_reading(_facts(), doctrine, llm=fake_llm)
 
     titles = [s["title"] for s in out["sections"]]
     assert titles[0].startswith("Varna") and titles[-1] == "Overall"
-    # grounding: the doctrine extract reached the prompt...
+    # the doctrine AND the real scores reach the prompt (no band abstraction)
     assert "Notes: If the Varna" in captured["user"]
-    # ...but the raw total/score number did NOT (band words only -> plain prose)
-    assert "24.5" not in captured["user"] and "/ 36" not in captured["user"]
-    assert "strong" in captured["user"]  # Varna band word
-    # sections enriched with the score the UI shows (from facts, not the LLM text)
+    assert "1 / 1" in captured["user"]          # Varna score
+    assert "0 / 8" in captured["user"]          # Nadi score
+    assert "24.5 / 36" in captured["user"]      # overall total
+    # no leftover persona / forced-politeness steering in the system prompt
+    assert "friend" not in captured["system"].lower()
+    assert "NON-FATALISTIC" not in captured["system"]
+    assert "Plain, everyday English only" in captured["system"]
+    # sections still enriched with the score for the inline UI pill
     varna = next(s for s in out["sections"] if s["title"].startswith("Varna"))
     assert varna["score"] == 1 and varna["max"] == 1
     overall = next(s for s in out["sections"] if s["title"] == "Overall")
     assert "score" not in overall
-    # system prompt carries the non-fatalistic + no-quote guardrails
-    assert "NON-FATALISTIC" in captured["system"]
-    assert "do NOT quote" in captured["system"] or "never meet a word" in captured["system"]
 
 
 def test_reading_raises_on_unparseable_llm_output():

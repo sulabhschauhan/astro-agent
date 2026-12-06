@@ -43,16 +43,13 @@ __all__ = ["MARRIAGE_READING_MODEL", "collect_koota_doctrine",
 
 MARRIAGE_READING_MODEL = "gpt-6-luna"
 
-MARRIAGE_READING_SYSTEM = """You help a couple understand a traditional Indian marriage-compatibility reading (Guna Milan) in warm, plain, everyday English. You are given, per area: what the area is about, this couple's score, and a short extract of the classical source. TRANSLATE each area into a plain, human, practical insight for THIS couple. You are a translator and a friend, not a textbook.
+MARRIAGE_READING_SYSTEM = """You explain a traditional Indian marriage-compatibility result (Guna Milan) to a couple who know nothing about astrology. You are given the eight areas, each with this couple's score out of its maximum (a numeric measure of how well they fit in that area), the overall total out of 36, and the classical source text.
 
-HARD RULES:
-1. PLAIN ENGLISH ONLY, for someone who knows nothing about astrology. NEVER quote, paraphrase, or recite the source's rules, point values, scoring method, Sanskrit terms, star/sign names, or "if X then Y guna" mechanics. The reader must never meet a word or rule they'd have to look up. The source extract is BACKGROUND for you to understand the area -- never material to copy out.
-2. Say what the area means for a real relationship, and what THIS couple's result tends to mean for them day to day -- concrete, everyday texture (how it actually shows up: communication, routines, feeling understood, handling stress), not theory.
-3. Use the score only as strong / solid / partial / an area to nurture -- in words, never numbers, never "out of". Do not state the points; the reader sees those separately.
-4. NON-FATALISTIC, always. Tendencies and talking points, never a verdict. A low area is "worth some gentle attention / a conversation", NEVER "incompatible", "a bad match", or "don't marry". Never tell them what to decide.
-5. Warm, specific, honest, second person ("you two"). 1-2 sentences per area. No padding, no repetition between areas.
+Write one short section per area, then a brief overall.
+- Plain, everyday English only. No astrology jargon, no Sanskrit, no technical terms; if a term is unavoidable, explain it in a few words.
+- Read each score yourself and say honestly what it means for this couple in practical, everyday terms. A low score is a genuine weak spot -- say so plainly; a strong overall or a poor one, name it as it is. Ground your explanation in the supplied source; do not invent rules it does not contain.
 
-FORMAT: one '### <area name>' heading per area you are given, in the given order, using the exact area name I give you (no scores in the heading), then a 1-2 sentence plain insight. End with '### Overall': 2-3 warm sentences on the whole picture, non-fatalistic, closing that this is guidance to talk through together, not a verdict. (You may note once, gently, that this follows a classical Indian matching tradition -- without naming rules or numbers.)"""
+Format: one '### <area name>' heading per area, in the order given, using the exact area name, then 1-2 sentences; end with a '### Overall' section."""
 
 # Name variants to match a computed koota to its source extract (retrieval only;
 # transparent lookup, not content). Keys are the marriage_facts koota keys.
@@ -101,28 +98,6 @@ def collect_koota_doctrine() -> list[dict]:
         return []
 
 
-_BAND_WORD = {"supportive": "strong", "partial": "partial",
-              "mindful": "an area to nurture"}
-
-
-def _band_word(k: dict) -> str:
-    """Plain band word from a koota's level/score (never a number for the LLM)."""
-    try:
-        if k.get("score") is not None and k.get("max") and k["score"] >= k["max"]:
-            return "strong"
-    except TypeError:
-        pass
-    return _BAND_WORD.get(k.get("level"), "partial")
-
-
-def _area_bands(facts: dict) -> list[dict]:
-    """The eight areas as {koota,label,about,band} -- band in WORDS, never a
-    number (the prose must not quote scores)."""
-    return [{"koota": k.get("koota"), "label": k.get("label") or k.get("koota"),
-             "about": k.get("covers"), "band": _band_word(k)}
-            for k in (facts.get("kootas") or [])]
-
-
 def rank_doctrine(doctrine: list[dict]) -> list[dict]:
     """Interpretive 'Notes' units FIRST (the plain, explainable doctrine), then
     the rest in corpus order. So if a length cap bites it trims the raw
@@ -165,25 +140,23 @@ def _doctrine_block(doctrine: list[dict], *, max_chars: int = 120_000) -> tuple[
 
 
 def _build_user_prompt(facts: dict, doctrine: list[dict]) -> tuple[str, list[str]]:
-    """The user message: the eight areas (name + this couple's band word, NO
-    numbers) + one Notes-first classical-source block to translate from.
-    Returns (prompt, included_unit_ids)."""
-    areas = _area_bands(facts)
-    lines = ["THE EIGHT AREAS -- write one '### <area name>' section each, in THIS "
-             "order, using the exact area name. The band is this couple's result:\n"]
-    for a in areas:
-        about = f" — {a['about']}" if a.get("about") else ""
-        lines.append(f"- {a['label']}{about}: {a['band']}")
+    """The user message: the eight areas with this couple's real score/max, the
+    overall total, and the classical source block. Returns (prompt, unit_ids)."""
+    lines = ["THE EIGHT AREAS (write one '### <area name>' section each, in THIS "
+             "order, using the exact area name). Each line: area — what it covers "
+             "— this couple's score out of the maximum:\n"]
+    for k in (facts.get("kootas") or []):
+        label = k.get("label") or k.get("koota")
+        about = f" — {k['covers']}" if k.get("covers") else ""
+        lines.append(f"- {label}{about}: {k.get('score')} / {k.get('max')}")
+    lines.append(f"\nOVERALL TOTAL: {facts.get('total_score')} / {facts.get('max_score')}.")
     mg = facts.get("mangal") or {}
-    whole = f"\nWHOLE PICTURE: overall a '{facts.get('band')}' match in the tradition."
     if isinstance(mg, dict) and mg.get("mutual"):
-        whole += (" Both carry the same Mars (Mangal) pattern, which the tradition "
-                  "says balances out between them.")
-    lines.append(whole)
+        lines.append("Both carry the same Mars (Mangal) placement pattern, which the "
+                     "source says offsets between them.")
     block, included = _doctrine_block(rank_doctrine(doctrine))
-    lines.append("\nCLASSICAL SOURCE (background to understand each area; translate "
-                 "to plain meaning — do NOT quote, recite, or copy its rules, "
-                 "numbers or Sanskrit):\n" + block)
+    lines.append("\nCLASSICAL SOURCE (the koota doctrine, to ground your explanation; "
+                 "explain it in plain words, do not copy it out):\n" + block)
     return "\n".join(lines), included
 
 
