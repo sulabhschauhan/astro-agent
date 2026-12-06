@@ -208,6 +208,35 @@ def test_bug_cancer_sign_is_not_medical():
         assert banned not in src, f"substring scope guard reintroduced: {banned}"
 
 
+def test_remedy_kind_parsed_threaded_and_rendered():
+    """S182. The LLM is not callable offline, so the boundary is tested on the
+    deterministic seam: stubbed planner JSON -> parse -> Plan -> build_from_plan
+    -> answer_view head."""
+    from agent.astro import answer_view as AV
+    remedy = _ok_obj(domains=[], houses=[], in_scope=False, out_of_scope_kind="remedy")
+    plan = P.plan_question("which gemstone should I wear?", llm=stub(remedy),
+                           log_path=os.devnull)
+    assert plan.in_scope is False and plan.out_of_scope_kind == "remedy"
+    built = P.build_from_plan(plan, {})
+    assert built["refused"] and built["out_of_scope_kind"] == "remedy"
+    out = AV.render_user_answer({"kept_claims": [], "declined": [],
+                                 "reason": built["refusal_reason"],
+                                 "out_of_scope_kind": built["out_of_scope_kind"]})
+    assert out == AV.REMEDY_DECLINE_HEAD and "deliberate choice, not a gap" in out
+
+
+def test_non_remedy_plans_have_no_remedy_kind():
+    for q in ("what does my chart say about my career?", "do I have Mangal dosha?"):
+        p = P.plan_question(q, llm=stub(_ok_obj()), log_path=os.devnull)
+        assert p.in_scope is True and p.out_of_scope_kind is None
+    # kind on an in-scope plan, or an unknown kind, is dropped
+    f, _ = P.validate_plan_object(_ok_obj(out_of_scope_kind="remedy"))
+    assert f["out_of_scope_kind"] is None
+    f, _ = P.validate_plan_object(_ok_obj(in_scope=False, domains=[],
+                                          out_of_scope_kind="bogus"))
+    assert f["out_of_scope_kind"] is None
+
+
 def test_bug_child_career_derives_2nd_house():
     """S124 open item 6a: 'will my child succeed in his career' returned
     the USER's Shadbala. The plan must carry whose_chart='other' AND the

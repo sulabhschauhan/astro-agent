@@ -104,6 +104,16 @@ def residual_third_person_verbs(text: str) -> list[str]:
     return [w for w in _RESIDUAL_BARE_NATIVE_RE.findall(text or "")
             if w.lower() not in covered]
 
+# Principled remedy decline (a deliberate product stance, not a gap). Shown when
+# the planner flags out_of_scope_kind == "remedy".
+REMEDY_DECLINE_HEAD = (
+    "We read your chart and your timing honestly — but we don't prescribe "
+    "gemstones, mantras or paid remedies. That's a deliberate choice, not a gap: "
+    "there's no honest evidence those 'fixes' do anything beyond belief, and we "
+    "won't sell you one. What we'll always do is show you clearly what your chart "
+    "is pointing to, so you can act on it yourself."
+)
+
 _CITATION_RE = re.compile(r"\s*\[[A-Za-z0-9_.\-]+\]")
 
 _chapter_titles: Optional[dict[str, str]] = None
@@ -285,7 +295,11 @@ def render_user_answer(result: dict) -> str:
             # live. Keyed on the pipeline's STRUCTURED refused_at, never on the
             # technical refusal_reason text. Doubles as the interim fixed "narrow
             # it" nudge until domain fan-out (the breadth build) lands.
-            if (result.get("trace") or {}).get("refused_at") == "payload_ceiling":
+            if result.get("out_of_scope_kind") == "remedy":
+                # Principled stance, not a limitation: keyed on the planner's
+                # structured flag, never on words in the question.
+                head = REMEDY_DECLINE_HEAD
+            elif (result.get("trace") or {}).get("refused_at") == "payload_ceiling":
                 head = ("Your question touches too many areas of the chart to "
                         "answer reliably in one go. Narrow it to a single focus "
                         "-- for example career, relationships, health, money or "

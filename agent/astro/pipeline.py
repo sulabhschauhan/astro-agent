@@ -1320,6 +1320,7 @@ def answer_question(
         if built.get("refused"):
             return {"answer": f"(no answer) {built.get('refusal_reason', 'refused')}",
                     "refused": True, "reason": built.get("refusal_reason"),
+                    "out_of_scope_kind": built.get("out_of_scope_kind"),
                     "plan": built["plan"],
                     "declined": verdict.declined,
                     "capability_gate_version": verdict.gate_version,

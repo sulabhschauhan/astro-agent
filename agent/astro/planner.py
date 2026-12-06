@@ -239,6 +239,11 @@ class Plan:
     # reading and a computed capability, or purely one. Defaults to [] so every
     # pre-S150 Plan(...) stays valid and a corpus-only question is unchanged.
     capabilities: list[str] = field(default_factory=list)
+    # out_of_scope_kind: WHY an out-of-scope plan was refused, as a structured
+    # flag. Only "remedy" (a request to PRESCRIBE a gemstone/mantra/puja/yantra/
+    # rudraksha/upay) exists today; the user-facing head is keyed on this flag,
+    # never on words in the question (P-030). None for everything else.
+    out_of_scope_kind: Optional[str] = None
     # provenance -- never inferred downstream, always carried
     source: str = "llm"              # "llm" | "llm_retry" | "fallback"
     planner_fallback: bool = False
@@ -304,6 +309,7 @@ WIDEN HERE TOO. Naming only the single most obvious house is a failure, not prec
 
 5. IN_SCOPE -- true if Brihat Parashara Hora Shastra volumes 1-2 could address this question at all. false ONLY if the question is genuinely outside classical natal astrology as those books treat it -- for example a request for medical diagnosis or treatment, legal advice, or a factual question with no chart component. Judge the QUESTION'S INTENT, never a word in it: a question naming the sign Cancer, or the 6th house, or a disease-related yoga, is IN SCOPE as astrology. Only a request for actual medical judgement is out of scope.
 ALSO OUT OF SCOPE, ALWAYS: a question about HOW this system or classical astrology COMPUTES or DERIVES anything -- a formula, a method, a procedure, which technique or varga or strength measure is used, or how a result was arrived at. Those are questions about methodology, not about the native's life, and they are never answered: return "in_scope": false with empty "domains". A question about what a placement, yoga, dasha or period MEANS for the person is a reading and stays IN SCOPE -- the test is whether the answer would describe the person's life or describe the machinery.
+ALSO OUT OF SCOPE, ALWAYS: a request to PRESCRIBE A REMEDY -- a gemstone/ratna, mantra, puja, yantra, rudraksha or upay, i.e. "what should I wear / chant / do / donate / perform to fix, ward off, strengthen or improve X". Return "in_scope": false, "domains": [] and "out_of_scope_kind": "remedy". Be surgical: a question about what a placement, dosha or period MEANS, or whether a dosha is PRESENT ("do I have Mangal dosha?"), stays IN SCOPE -- only a request for a prescriptive FIX is the remedy refusal. For every other question omit "out_of_scope_kind" or set it null.
 
 CAPABILITIES -- some questions are answered from CALCULATION, not from the classical text (for example "which is my luckiest day of the week"). A closed list of these COMPUTED CAPABILITIES is given at the END of these instructions, each with the kind of question it serves. When the user's question asks for one, put its id in the "capabilities" array. A question may be BOTH a corpus reading and a computed capability (fill domains AND capabilities), or purely computed: a question that asks ONLY for a computed capability and needs no classical text is still in_scope TRUE, with "domains": [] and the capability id in "capabilities". Most questions are corpus-only (capabilities empty). NEVER invent a capability id that is not in that list.
 
@@ -317,7 +323,7 @@ CAPABILITIES -- some questions are answered from CALCULATION, not from the class
 8. REASONING -- two or three sentences saying why, naming the house derivations explicitly.
 
 Output STRICT JSON only. No markdown fences, no text before or after, exactly this shape:
-{"domains": ["..."], "houses": [1], "whose_chart": "self", "time_scope": "none", "in_scope": true, "capabilities": [], "muhurta_horizon": null, "reasoning": "..."}"""
+{"domains": ["..."], "houses": [1], "whose_chart": "self", "time_scope": "none", "in_scope": true, "capabilities": [], "muhurta_horizon": null, "out_of_scope_kind": null, "reasoning": "..."}"""
 
 # The computed-capability manifest is appended from the ONE registry
 # (capability_registry), so adding a capability is a single registry row and the
@@ -477,10 +483,16 @@ def validate_plan_object(obj: object) -> tuple[Optional[dict], list[str]]:
         else:
             horizon = {"mode": horizon["mode"], "value": int(value)}
 
+    # out_of_scope_kind: only the known value "remedy" survives, and only on an
+    # out-of-scope plan; anything else is None.
+    kind = obj.get("out_of_scope_kind")
+    kind = "remedy" if (kind == "remedy" and in_scope is False) else None
+
     if errors:
         return None, errors
 
     return {
+        "out_of_scope_kind": kind,
         "domains": domains,
         "houses": houses,
         "whose_chart": whose,
@@ -1067,6 +1079,7 @@ def build_from_plan(
         return {"plan": plan, "selection": None, "payload": None,
                 "tokens": 0, "over_budget": False,
                 "refused": True,
+                "out_of_scope_kind": plan.out_of_scope_kind,
                 "refusal_reason": ("out of scope" if not plan.in_scope
                                    else "no domains planned")}
 

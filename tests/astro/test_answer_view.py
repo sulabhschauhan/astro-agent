@@ -234,6 +234,16 @@ def test_ordinary_empty_answer_keeps_the_corpus_wording():
     assert out.startswith("I can't answer this from your chart")
 
 
+def test_remedy_refusal_renders_principled_head():
+    r = _result(kept_claims=[])
+    r["reason"] = "out of scope"
+    r["out_of_scope_kind"] = "remedy"
+    out = AV.render_user_answer(r)
+    assert out.startswith("We read your chart and your timing honestly")
+    assert "we don't prescribe gemstones, mantras or paid remedies" in out
+    assert "isn't something I can read" not in out
+
+
 # ── S157: over-ceiling refusal is honest, not corpus-silent (LIVE FINDING #2) ──
 
 def _ceiling_result():
