@@ -113,6 +113,22 @@ export default function Marriage({ selfBirth }: { selfBirth: BirthDetails | null
             <p className="hint">{result.caveats[0]}</p>
           </div>
 
+          {result.reading && result.reading.sections.length > 0 && (
+            <div className="card marriage-reading">
+              <p className="lbl">What this means for you two</p>
+              {result.reading.sections.map((s, i) => (
+                <div className="reading-section" key={i}>
+                  <h4>{s.title}</h4>
+                  <p>{s.body}</p>
+                </div>
+              ))}
+              <p className="hint">
+                Grounded in the Muhurtha-Chinthamani — AI-written guidance to talk through
+                together, not a verdict.
+              </p>
+            </div>
+          )}
+
           <div className="card">
             <p className="lbl">The eight areas</p>
             {result.kootas.map((k) => (

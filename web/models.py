@@ -130,6 +130,11 @@ class MarriageCompatResponse(BaseModel):
     mangal_note: Optional[str] = None
     caveats: list[str] = Field(default_factory=list)
     people: dict[str, Any] = Field(default_factory=dict)
+    # reading (S182 #4): the grounded, non-fatalistic per-koota LLM reading when
+    # ASTRO_MARRIAGE_READING is on AND the MC doctrine is available; else null and
+    # the deterministic breakdown above stands alone. Shape:
+    # {sections:[{title,body}], cited_units:[...], model:str}.
+    reading: Optional[dict] = None
     run_id: str
 
 

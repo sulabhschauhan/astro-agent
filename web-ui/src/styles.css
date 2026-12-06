@@ -291,6 +291,10 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 .marriage { display:flex; flex-direction:column; gap:16px; }
 .marriage-result { display:flex; flex-direction:column; gap:12px; }
 .marriage-score { font-family:var(--font-display); font-weight:600; font-size:1.9rem; color:var(--accent-deep); margin:4px 0; }
+/* S182 #4: the grounded per-koota reading (explained pointers beside the score). */
+.marriage-reading .reading-section { margin:0 0 14px; }
+.marriage-reading .reading-section h4 { font-family:var(--font-display); font-weight:600; font-size:1.02rem; color:var(--accent-deep); margin:0 0 4px; }
+.marriage-reading .reading-section p { margin:0; line-height:1.6; color:var(--ink); }
 /* Role picker: the question on its own line, the two options on the next line
    as pill radios (they were hanging off the end of the sentence before). */
 .role-pick { display:flex; flex-direction:column; gap:10px; margin:10px 0 16px; font-size:.92rem; }

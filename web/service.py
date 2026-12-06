@@ -7,10 +7,11 @@ Telemetry is fail-open: it never breaks a response.
 from __future__ import annotations
 
 import logging
+import os
 import uuid
 from datetime import date
 
-from agent.astro import accounts, cost, fact_store, trace_log
+from agent.astro import accounts, cost, fact_store, marriage_reading, trace_log
 from agent.astro.answer_view import render_user_answer
 from agent.astro.marriage_facts import (build_marriage_compatibility,
                                         render_marriage_compatibility)
@@ -277,6 +278,22 @@ def marriage_compatibility(you, partner, you_role="groom", user_id=None) -> dict
             b_time_confident=partner.birth_time_confident)
         view = render_marriage_compatibility(facts)
         _stamp_gender(view, you, partner)
+        # S182 #4: ADD the grounded, non-fatalistic per-koota LLM reading beside
+        # the deterministic breakdown (which always stands). Flag-gated OFF by
+        # default (adds real LLM cost -> a credit-policy decision before prod);
+        # needs MC registered (ASTRO_CORPUS_MC) for the doctrine. FAIL-OPEN: any
+        # failure leaves reading=None and the deterministic view intact.
+        view["reading"] = None
+        if os.environ.get("ASTRO_MARRIAGE_READING", "0") == "1":
+            try:
+                doctrine = marriage_reading.collect_koota_doctrine()
+                reading = marriage_reading.llm_marriage_reading(facts, doctrine)
+                view["reading"] = reading
+                log.info("marriage reading OK: run_id=%s sections=%d doctrine_units=%d",
+                         run_id, len(reading["sections"]), len(doctrine))
+            except Exception:  # noqa: BLE001 -- additive; never break the response
+                log.warning("marriage reading failed; serving deterministic view "
+                            "(run_id=%s)", run_id, exc_info=True)
     finally:
         try:
             trace_log.log_trace(

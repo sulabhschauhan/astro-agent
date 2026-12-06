@@ -189,6 +189,8 @@ export interface MarriageCompatResponse {
   mangal_note: string | null;
   caveats: string[];
   people: { a?: Person; b?: Person };
+  // S182 #4: grounded, non-fatalistic per-koota LLM reading; null when not enabled.
+  reading: { sections: { title: string; body: string }[]; cited_units: string[]; model: string } | null;
   run_id: string;
 }
 
