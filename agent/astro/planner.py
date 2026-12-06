@@ -56,6 +56,7 @@ from typing import Callable, Iterable, Optional
 
 from agent.astro import conversation
 from agent.astro import capability_registry
+from agent.astro import corpus_registry
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DOMAIN_TAGS_PATH = os.path.join(REPO_ROOT, "data", "domain_tags_bphs.json")
@@ -239,6 +240,14 @@ class Plan:
     # reading and a computed capability, or purely one. Defaults to [] so every
     # pre-S150 Plan(...) stays valid and a corpus-only question is unchanged.
     capabilities: list[str] = field(default_factory=list)
+    # roles (S182 Phase 2): the content-ROLE scope of this query -- which of the
+    # corpus's role-slices (reading / compatibility / muhurta) may be retrieved,
+    # ORTHOGONAL to `domains`. Resolved deterministically in build_from_plan
+    # (never emitted by the planner LLM), see derive_query_roles. Defaults to
+    # ["reading"] so every pre-Phase-2 Plan(...) stays valid and behaves exactly
+    # as before: the natal reading corpus is always in scope, and with the MC
+    # book flag off nothing else exists to add.
+    roles: list[str] = field(default_factory=lambda: ["reading"])
     # out_of_scope_kind: WHY an out-of-scope plan was refused, as a structured
     # flag. Only "remedy" (a request to PRESCRIBE a gemstone/mantra/puja/yantra/
     # rudraksha/upay) exists today; the user-facing head is keyed on this flag,
@@ -670,13 +679,76 @@ _TAGS_CACHE: dict[str, dict] = {}
 
 
 def _load_domain_tags(path: str = DOMAIN_TAGS_PATH) -> dict:
+    """The role-bearing domain-tag corpus the selectors read (S182 Phase 2).
+
+    DEFAULT path -> the MERGED multi-book corpus (corpus_registry), with `roles`
+    + `book_id` stamped on every unit/segment. With the MC flag off this is
+    exactly data/domain_tags_bphs.json's segments/units plus a uniform
+    roles=["reading"] stamp -- selection stays byte-identical, because every
+    query includes `reading` (derive_query_roles) and every BPHS segment is
+    reading.
+
+    An EXPLICIT non-default path loads that ONE file (back-compat for callers /
+    tests that pass tags_path=<fixture>), fail-safe-stamping roles=["reading"]
+    on any segment/unit lacking them so the role gate is a no-op for a
+    single-book fixture."""
+    if path == DOMAIN_TAGS_PATH:
+        try:
+            return corpus_registry.load_merged_domain_tags()
+        except corpus_registry.CorpusError as e:
+            raise PlannerError(str(e)) from e
     if path not in _TAGS_CACHE:
         try:
             with open(path, encoding="utf-8") as f:
-                _TAGS_CACHE[path] = json.load(f)
+                data = json.load(f)
         except OSError as e:
             raise PlannerError(f"cannot read domain tags at {path}: {e}") from e
+        for coll in ("segments", "units"):
+            for item in data.get(coll, []) or []:
+                if not item.get("roles"):
+                    item["roles"] = ["reading"]
+        _TAGS_CACHE[path] = data
     return _TAGS_CACHE[path]
+
+
+# --- content-role resolution (S182 Phase 2; see corpus_registry) ------------
+def derive_query_roles(plan) -> list[str]:
+    """The content roles a plan's question needs, resolved DETERMINISTICALLY
+    from the plan -- the planner LLM never emits roles. Always includes
+    `reading` (the natal corpus is the baseline AND the S124 fail-safe: never
+    drop the primary reading corpus). Adds `muhurta` when the muhurta capability
+    is routed. `compatibility` is NOT auto-derived yet: it is requested
+    EXPLICITLY by a caller via build_from_plan(roles=...) -- the Ask planner
+    stays reading-only, so a normal reading answer never loads the MC
+    compatibility slice. OFF roles (remedy/prashna) are stripped by construction."""
+    roles = {"reading"}
+    caps = set(getattr(plan, "capabilities", None) or [])
+    if "muhurta" in caps:
+        roles.add("muhurta")
+    return corpus_registry.strip_gated_roles(sorted(roles))
+
+
+def _resolve_roles(plan, override) -> list[str]:
+    """Final query roles for build_from_plan. An explicit caller `override`
+    wins (always unioned with the fail-safe `reading`); otherwise DERIVE from
+    the plan (capability-aware). OFF roles stripped either way. build_from_plan
+    calls this once, stamps the result on `plan.roles`, and passes it down -- so
+    the derivation happens in exactly one place."""
+    if override:
+        return corpus_registry.strip_gated_roles(sorted(set(override) | {"reading"}))
+    return derive_query_roles(plan)
+
+
+def _roles_for_selection(plan, override) -> list[str]:
+    """Query roles for the SELECTORS (select_units / filter_segments_by_domain).
+    Does NOT derive -- it reads an explicit `override` if given, else the roles
+    already resolved onto `plan.roles` (build_from_plan sets this), else the
+    fail-safe ["reading"]. Always includes `reading`; OFF roles stripped. This
+    keeps a direct selector call consistent with whatever build_from_plan
+    resolved, instead of silently re-deriving a different set."""
+    base = set(override) if override else set(getattr(plan, "roles", None) or ["reading"])
+    base.add("reading")
+    return corpus_registry.strip_gated_roles(sorted(base))
 
 
 def select_units(
@@ -684,17 +756,23 @@ def select_units(
     *,
     tags_path: str = DOMAIN_TAGS_PATH,
     token_budget: int = DEFAULT_TOKEN_BUDGET,
+    roles: Optional[list[str]] = None,
 ) -> UnitSelection:
     """Turn planned domains into chapter-index unit_ids.
 
-    A unit is selected if ANY of the planned domains has at least one
-    tagged segment in it. Union, never intersection -- widen when unsure.
-    Order follows the corpus order in domain_tags, so payload document
-    order is stable run to run.
+    A unit is selected if ANY of the planned domains has at least one tagged
+    segment in it AND the unit's content ROLE is among the query's roles
+    (S182 Phase 2). Union over domains, never intersection -- widen when
+    unsure. The role gate is the multi-book SCOPE router: with the MC book
+    off (default) every unit is BPHS/`reading` and every query includes
+    `reading`, so the gate passes everything and selection is unchanged.
+    Order follows the corpus order in domain_tags, so payload document order
+    is stable run to run.
     """
     tags = _load_domain_tags(tags_path)
     units = tags["units"]
     corpus_tokens = sum(u.get("tokens", 0) for u in units)
+    want_roles = set(_roles_for_selection(plan, roles))
 
     selected: list[str] = []
     per_unit_tokens: dict[str, int] = {}
@@ -702,6 +780,9 @@ def select_units(
 
     for u in units:
         uid = u["unit_id"]
+        u_roles = set(u.get("roles") or ["reading"])
+        if not (u_roles & want_roles):
+            continue
         per_domain = u.get("per_domain", {})
         hit_domains = [d for d in plan.domains
                        if per_domain.get(d, {}).get("segment_count", 0) > 0]
@@ -746,6 +827,7 @@ def filter_segments_by_domain(
     *,
     tags_path: str = DOMAIN_TAGS_PATH,
     keep_segment_ids: frozenset = frozenset(),
+    roles: Optional[list[str]] = None,
 ) -> dict:
     """Return a NEW payload with `kept` narrowed to the planned domains.
 
@@ -761,17 +843,19 @@ def filter_segments_by_domain(
         return payload
 
     tags = _load_domain_tags(tags_path)
-    seg_domains = {
-        s["segment_id"]: (set(s.get("domains") or []), bool(s.get("unfittable")))
+    seg_meta = {
+        s["segment_id"]: (set(s.get("domains") or []), bool(s.get("unfittable")),
+                          set(s.get("roles") or ["reading"]))
         for s in tags["segments"]
     }
     want = set(plan.domains)
+    want_roles = set(_roles_for_selection(plan, roles))
 
     out = dict(payload)
     new_segments = []
     counts = {"kept_domain_match": 0, "kept_failsafe_untagged": 0,
               "kept_failsafe_unknown_id": 0, "dropped_domain_miss": 0,
-              "already_dropped": 0}
+              "dropped_role_miss": 0, "already_dropped": 0}
     tokens_before = 0
     tokens_after = 0
 
@@ -789,12 +873,27 @@ def filter_segments_by_domain(
             tokens_after += s.get("tokens", 0)
             new_segments.append(s)
             continue
-        entry = seg_domains.get(s["segment_id"])
-        if entry is None:
+        meta = seg_meta.get(s["segment_id"])
+        # Role gate (S182 Phase 2) -- BEFORE the domain check. A segment whose
+        # content role is outside the query's roles is dropped as scope, not
+        # relevance (e.g. an MC `muhurta` page never loads for a `reading`
+        # question). FAIL-SAFE: an unknown id has no stored role -> treated as
+        # `reading`, and every query includes `reading`, so it passes here and
+        # is kept below as failsafe_unknown_id (never silently role-dropped).
+        seg_roles = meta[2] if meta else {"reading"}
+        if not (seg_roles & want_roles):
+            counts["dropped_role_miss"] += 1
+            s["kept"] = False
+            s["domain_filter"] = "dropped_role_miss"
+            s["role_drop_reason"] = (
+                f"roles {sorted(seg_roles)}, query wanted {sorted(want_roles)}")
+            new_segments.append(s)
+            continue
+        if meta is None:
             counts["kept_failsafe_unknown_id"] += 1
             s["domain_filter"] = "failsafe_unknown_id"
         else:
-            doms, unfittable = entry
+            doms, unfittable, _seg_roles = meta
             if not doms or unfittable:
                 counts["kept_failsafe_untagged"] += 1
                 s["domain_filter"] = "failsafe_untagged"
@@ -815,6 +914,7 @@ def filter_segments_by_domain(
     out["segments"] = new_segments
     out["domain_filter"] = {
         "planned_domains": list(plan.domains),
+        "query_roles": sorted(want_roles),
         "counts": counts,
         "segment_tokens_before": tokens_before,
         "segment_tokens_after": tokens_after,
@@ -1056,6 +1156,7 @@ def build_from_plan(
     *,
     token_budget: int = DEFAULT_TOKEN_BUDGET,
     include_kp: bool = True,
+    roles: Optional[list[str]] = None,
 ) -> dict:
     """Everything `plan_and_build` does AFTER the plan exists.
 
@@ -1085,7 +1186,14 @@ def build_from_plan(
                 "refusal_reason": ("out of scope" if not plan.in_scope
                                    else "no domains planned")}
 
-    selection = select_units(plan, token_budget=token_budget)
+    # Content-role scope (S182 Phase 2). Resolved once here and threaded into
+    # BOTH the unit selection and the segment filter so they agree. Also stamped
+    # onto the plan for the trace. With the MC book off this is ["reading"] and
+    # changes nothing.
+    resolved_roles = _resolve_roles(plan, roles)
+    plan.roles = resolved_roles
+
+    selection = select_units(plan, token_budget=token_budget, roles=resolved_roles)
 
     # Fact-driven yoga grounding (Phase 2, S136), UNIFIED with domain selection.
     # OFF (default): fired_keys is empty, nothing is added, the payload is
@@ -1110,7 +1218,8 @@ def build_from_plan(
 
     payload = payload_builder.build_payload(chart_facts, unit_ids=unit_ids)
     payload = filter_segments_by_domain(payload, plan,
-                                        keep_segment_ids=frozenset(yoga_seg_ids))
+                                        keep_segment_ids=frozenset(yoga_seg_ids),
+                                        roles=resolved_roles)
     tokens = payload_tokens(payload)
     exceeds = tokens > HARD_CONTEXT_CEILING
     est_real = int(tokens * APPROX_TO_REAL_RATIO)
@@ -1118,6 +1227,7 @@ def build_from_plan(
         "plan": plan,
         "selection": selection,
         "payload": payload,
+        "roles": resolved_roles,
         "birth_time_gate": {
             "include_kp": include_kp,
             "kp_units_excluded": sorted(kp_excluded),

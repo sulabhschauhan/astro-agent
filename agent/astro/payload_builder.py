@@ -236,19 +236,18 @@ def apply_range_header(clean_text, segment_bounds, printed_verses):
 
 
 def _load_chapter_index():
+    """All registered books' chapter-index units, merged in book order (S182
+    Phase 2). With the MC flag off (default) the registry is BPHS-only, so this
+    returns exactly data/chapter_index_bphs.json's units -- byte-identical to
+    the single-book behaviour this function had before. The merge is the one
+    seam the book-agnostic loader needs; unit_ids stay book-namespaced so the
+    `_short_tag_map` prefix strip and every downstream id are unchanged for
+    BPHS and collision-free for MC (`mc_...`)."""
+    from agent.astro import corpus_registry
     try:
-        with open(CHAPTER_INDEX_PATH, "r", encoding="utf-8") as f:
-            raw = f.read()
-    except OSError as e:
-        raise PayloadBuildError(f"cannot read chapter index at {CHAPTER_INDEX_PATH}: {e}") from e
-    try:
-        data = json.loads(raw)
-    except json.JSONDecodeError as e:
-        raise PayloadBuildError(f"chapter index at {CHAPTER_INDEX_PATH} is not valid JSON: {e}") from e
-    units = data.get("units")
-    if not isinstance(units, list) or not units:
-        raise PayloadBuildError(f"chapter index at {CHAPTER_INDEX_PATH} has no non-empty 'units' list")
-    return units
+        return corpus_registry.load_merged_chapter_index()
+    except corpus_registry.CorpusError as e:
+        raise PayloadBuildError(str(e)) from e
 
 
 def _short_tag_map(all_units):
