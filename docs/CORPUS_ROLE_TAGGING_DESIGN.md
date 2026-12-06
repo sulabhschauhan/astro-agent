@@ -1,7 +1,23 @@
 # Multi-Book Corpus: Content-Role Tagging + Per-Domain Budget — Design & Decision
 
-Status: **PROPOSED — awaiting Sulabh's ratification before any core change.** (S182 design, Dec 2026.)
+Status: **RATIFIED + Phase 2a BUILT.** (S182 design, Dec 2026.) Sulabh ratified all
+four decisions with ONE caveat: **the Mechanism-B per-domain token budget (§3) is
+DEFERRED — no hardcoded per-domain token limit for now.** Phase 2a therefore shipped
+the ROLE AXIS (Mechanism A, §2) ONLY; the existing `HARD_CONTEXT_CEILING` in
+`planner.py` remains the sole backstop. Measurement confirms the caveat is safe at
+current scale: the heaviest MC-on query (marriage + compatibility) is 272,975
+approx-tokens — 54.6% of the 500k ceiling — so nothing overflows without a budget
+(see `diagnostics/runs/*_mc_role_axis_ceiling.md`).
 Grounded in the MC ingest pilot (`diagnostics/runs/20261206T153707Z_mc_ingest_pilot.md`, commit `3aa1e3d`).
+
+**Phase 2a implementation (this session):**
+- `agent/astro/corpus_registry.py` — the book registry + merged, role-stamped loaders. MC is gated behind `ASTRO_CORPUS_MC` (default OFF → BPHS-only → byte-identical to every pre-Phase-2 answer).
+- `scripts/add_mc_corpus_roles.py` — stamps `roles` into `data/domain_tags_mc.json` (compatibility = MC units bearing a `marriage`-domain segment, i.e. the Guna Milan koota material incl. all 8 koota Notes; muhurta = the rest). BPHS is single-role (`reading`) by book, supplied by the registry default (its 5251-segment file is not stamped).
+- `agent/astro/planner.py` — `Plan.roles`; `derive_query_roles`/`_roles_for_selection`; role gate in `select_units` (unit-level, the real control for MC's chunk-grain whole-chapter units) and `filter_segments_by_domain` (segment-level). Roles resolved deterministically in `build_from_plan` — **no planner-LLM prompt change**, so no paid run was needed.
+- `agent/astro/payload_builder.py` — `_load_chapter_index()` merges all registered books.
+- `tests/astro/test_corpus_roles.py` — 18 tests pin the byte-identical-when-off guarantee, the role gate, id-collision-freedom, and end-to-end koota-Note reachability.
+
+**Known Phase-2a limitation (not a defect):** `select_units` requires a domain hit, so MC's domain-agnostic electional chapters (1–4: auspicious muhurtas, nakshatras, sankrantis, gochara) won't load for a pure muhurta query until muhurta-selection learns to select by role alone. Out of scope for 2a — compatibility/Guna Milan is the validation target. Also deferred to 2b: book-aware citation labels in `answer_view` (BPHS-only today), and MC in the trace `corpus_version` hash — both correct while MC is off.
 
 ## 1. Problem
 
@@ -66,11 +82,11 @@ The role axis handles most load. The **backstop**, for a hot domain (marriage) f
 - **Phase 2b:** validate — a compatibility question grounds on MC; the marriage tab grounds per-koota on MC Notes; marriage-domain stays under ceiling; citations carry provenance.
 - **Phase 3 gate:** only if 2a/2b pass cleanly → Lal Kitab (`remedy`, gated OFF), then the remaining books (mechanical, cheaper models).
 
-## 7. Decisions for ratification
+## 7. Decisions — RATIFIED (with one caveat)
 
-1. **Adopt the content-role axis** (supersede S126)? 
-2. **The role vocabulary** in §2 — as-is, or changes?
-3. **Adopt the per-domain token budget with priority-by-source** (the breadth posture, extending S124/S140)?
-4. **The role↔gate map** — `remedy` + `prashna` OFF, rest ON?
+1. **Adopt the content-role axis** (supersede S126)? — **YES.** Built in Phase 2a.
+2. **The role vocabulary** in §2 — as-is. **YES, as-is.**
+3. **Adopt the per-domain token budget with priority-by-source**? — **DEFERRED (Sulabh's caveat): no hardcoded per-domain token limit for now.** Mechanism A alone handles current scale under the existing ceiling; revisit only if/when a measured query actually approaches the ceiling on one domain. S124/S140's "never narrow" posture is therefore UNCHANGED for now (no priority-by-source narrowing shipped).
+4. **The role↔gate map** — `remedy` + `prashna` OFF, rest ON? — **YES.** Enforced by `corpus_registry.strip_gated_roles` (a query's roles can never include an OFF role).
 
-Nothing in `agent/astro/*` loaders or the corpus schema changes until these are ratified.
+Phase 2a is built and merged; Phase 2b (flip `ASTRO_CORPUS_MC=1` in a controlled validation, confirm live grounding + provenance, then decide on the live default) is next.
