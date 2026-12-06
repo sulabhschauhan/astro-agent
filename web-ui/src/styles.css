@@ -363,7 +363,9 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 /* Full-width tiles stacked one by one (never a side-by-side grid), bigger text. */
 .traits-col { display:flex; flex-direction:column; gap:14px; }
 .traits-col .trait { padding:20px 24px; }
-.traits-col .trait .tl { font-size:.74rem; margin-bottom:8px; }
+/* The area name is the HEADING: bigger + bold + dark, larger than the body. */
+.traits-col .trait .tl { font-size:1.25rem; font-weight:700; letter-spacing:0; text-transform:none; color:var(--ink); margin-bottom:10px; }
+.traits-col .trait .gdot { width:10px; height:10px; margin-right:9px; }
 .traits-col .trait .tv { font-size:1.06rem; line-height:1.7; max-width:78ch; }
 
 @media (min-width:880px) {
