@@ -98,6 +98,11 @@ def collect_koota_doctrine() -> list[dict]:
         return []
 
 
+def _floor0(x):
+    """A score never goes below zero: a negative value reads as 0."""
+    return max(0, x) if isinstance(x, (int, float)) else x
+
+
 def rank_doctrine(doctrine: list[dict]) -> list[dict]:
     """Interpretive 'Notes' units FIRST (the plain, explainable doctrine), then
     the rest in corpus order. So if a length cap bites it trims the raw
@@ -148,8 +153,8 @@ def _build_user_prompt(facts: dict, doctrine: list[dict]) -> tuple[str, list[str
     for k in (facts.get("kootas") or []):
         label = k.get("label") or k.get("koota")
         about = f" — {k['covers']}" if k.get("covers") else ""
-        lines.append(f"- {label}{about}: {k.get('score')} / {k.get('max')}")
-    lines.append(f"\nOVERALL TOTAL: {facts.get('total_score')} / {facts.get('max_score')}.")
+        lines.append(f"- {label}{about}: {_floor0(k.get('score'))} / {k.get('max')}")
+    lines.append(f"\nOVERALL TOTAL: {_floor0(facts.get('total_score'))} / {facts.get('max_score')}.")
     mg = facts.get("mangal") or {}
     if isinstance(mg, dict) and mg.get("mutual"):
         lines.append("Both carry the same Mars (Mangal) placement pattern, which the "
@@ -197,7 +202,7 @@ def llm_marriage_reading(facts: dict, doctrine: list[dict], *, llm=None,
             aliases = _KOOTA_NAME_ALIASES.get(key, (str(key).lower(),))
             if any(a in title_low for a in aliases):
                 sec["label"] = k.get("label")
-                sec["score"] = k.get("score")
+                sec["score"] = _floor0(k.get("score"))
                 sec["max"] = k.get("max")
                 sec["level"] = k.get("level")
                 break

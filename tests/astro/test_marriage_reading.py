@@ -80,6 +80,24 @@ def test_all_eight_koota_notes_survive_the_cap(monkeypatch):
 
 # ── llm_marriage_reading ─────────────────────────────────────────────────────
 
+def test_negative_score_floors_to_zero():
+    captured = {}
+    facts = {"total_score": -2, "max_score": 36, "band": "x", "mangal": {},
+             "kootas": [{"koota": "Varna", "label": "Varna", "covers": "c",
+                         "score": -1, "max": 1, "level": "mindful"}]}
+
+    def fake_llm(system, user, *, model, reasoning_effort):
+        captured["user"] = user
+        return "### Varna\nweak.\n### Overall\nok.", {}
+
+    out = MR.llm_marriage_reading(facts, [{"unit_id": "u", "text": "Varna doctrine"}],
+                                  llm=fake_llm)
+    assert "-1" not in captured["user"] and "0 / 1" in captured["user"]
+    assert "-2" not in captured["user"]  # total floored too
+    varna = next(s for s in out["sections"] if s["title"] == "Varna")
+    assert varna["score"] == 0
+
+
 def test_reading_raises_without_doctrine():
     with pytest.raises(ValueError):
         MR.llm_marriage_reading(_facts(), [], llm=lambda *a, **k: ("x", {}))
