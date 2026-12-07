@@ -81,6 +81,46 @@ _LEVEL_LINE = {
     "mindful": "An area to be mindful of -- worth a conversation.",
 }
 
+_SIGNS = ("Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra",
+          "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces")
+
+
+def _koota_pairing(key: str, d: dict, boy_sign: int, girl_sign: int) -> dict:
+    """The SPECIFIC classical category each partner falls into on this koota --
+    the per-pairing data the engine already computes in KootaResult.details and
+    that the interpreter needs to describe WHAT this couple's match is (e.g.
+    Vashya Keeta x Manava), not just the score. 'boy'/'girl' follow the groom/
+    bride role slot (directional kootas are role-aware). Raw category names only;
+    plain-English glossing is the interpreter's job (marriage_reading)."""
+    d = d or {}
+    if key == "Varna":
+        return {"boy": d.get("boy_varna"), "girl": d.get("girl_varna")}
+    if key == "Vashya":
+        return {"boy": d.get("boy_vashya_group"), "girl": d.get("girl_vashya_group")}
+    if key == "Tara":
+        return {"boy": d.get("boy_to_girl_category"), "girl": d.get("girl_to_boy_category"),
+                "boy_count": d.get("boy_to_girl_count"),
+                "girl_count": d.get("girl_to_boy_count")}
+    if key == "Yoni":
+        return {"boy": d.get("boy_yoni"), "girl": d.get("girl_yoni"),
+                "same": d.get("is_same_yoni")}
+    if key == "GrahaMaitri":
+        return {"boy": d.get("boy_moon_sign_lord"), "girl": d.get("girl_moon_sign_lord"),
+                "boy_rel": d.get("boy_relation_to_girl_lord"),
+                "girl_rel": d.get("girl_relation_to_boy_lord")}
+    if key == "Gana":
+        return {"boy": d.get("boy_gana"), "girl": d.get("girl_gana")}
+    if key == "Bhakoot":
+        bs = _SIGNS[boy_sign] if 0 <= boy_sign < 12 else None
+        gs = _SIGNS[girl_sign] if 0 <= girl_sign < 12 else None
+        return {"boy": bs, "girl": gs, "boy_lord": d.get("boy_moon_sign_lord"),
+                "girl_lord": d.get("girl_moon_sign_lord"),
+                "dosha_type": d.get("dosha_type"), "cancellation": d.get("cancellation")}
+    if key == "Nadi":
+        return {"boy": d.get("boy_nadi"), "girl": d.get("girl_nadi"),
+                "dosha": d.get("dosha")}
+    return {}
+
 
 def _mangal_view(chart: dict) -> dict:
     """Restate compute_mangal_dosha for one native, framed softly."""
@@ -126,6 +166,7 @@ def build_marriage_compatibility(chart_a: dict, chart_b: dict,
             "koota": key, "label": label, "covers": covers,
             "score": k.score, "max": k.max_score,
             "level": _level(k.score, k.max_score),
+            "pairing": _koota_pairing(key, k.details, boy.moon_sign, girl.moon_sign),
         })
 
     def person(chart, tc):

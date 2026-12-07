@@ -156,3 +156,37 @@ def test_reading_raises_on_unparseable_llm_output():
     with pytest.raises(ValueError):
         MR.llm_marriage_reading(_facts(), doctrine,
                                 llm=lambda *a, **k: ("no headings here", {}))
+
+
+# ── per-pairing richness + beyond mode ───────────────────────────────────────
+
+def _facts_with_pairing():
+    return {
+        "total_score": 27.5, "max_score": 36, "band": "Preferable", "mangal": {},
+        "kootas": [
+            {"koota": "Vashya", "label": "Vashya (mutual influence)",
+             "covers": "how naturally you sway and adapt to each other",
+             "score": 1, "max": 2, "level": "partial",
+             "pairing": {"boy": "Keeta", "girl": "Manava"}},
+            {"koota": "Yoni", "label": "Yoni (physical & instinctive harmony)",
+             "covers": "natural chemistry", "score": 1, "max": 4, "level": "partial",
+             "pairing": {"boy": "Vyaghra", "girl": "Ashwa", "same": False}},
+        ],
+    }
+
+
+def test_prompt_carries_the_specific_pairing_and_axis():
+    captured = {}
+
+    def fake_llm(system, user, *, model, reasoning_effort):
+        captured["user"] = user
+        return "### Vashya\nx\n### Yoni\ny\n### Overall\nz", {}
+
+    MR.llm_marriage_reading(_facts_with_pairing(),
+                            [{"unit_id": "u", "text": "koota doctrine"}], llm=fake_llm)
+    u = captured["user"]
+    # the plain-English glossed pairing is in the prompt (not just the score)
+    assert "insect type (Keeta)" in u and "human type (Manava)" in u
+    assert "Tiger (Vyaghra)" in u and "Horse (Ashwa)" in u
+    # the koota's human axis is named so the model describes the right thing
+    assert "instinctive temperament" in u

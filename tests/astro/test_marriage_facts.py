@@ -69,3 +69,21 @@ def test_uncertain_time_caveat(charts):
     f = build_marriage_compatibility(*charts, b_time_confident=False)
     v = render_marriage_compatibility(f)
     assert any("birth time is uncertain" in c for c in v["caveats"])
+
+
+def test_each_koota_surfaces_its_specific_pairing(charts):
+    """The per-pairing categories the engine computes (e.g. Vashya Keeta x
+    Manava) must reach the fact block -- the data the interpreter needs to
+    describe WHAT the match is, not just the score. Previously discarded."""
+    a, b = charts
+    f = build_marriage_compatibility(a, b)
+    by = {k["koota"]: k for k in f["kootas"]}
+    # every koota carries a pairing with both partners' category resolved
+    for key in ("Varna", "Vashya", "Tara", "Yoni", "GrahaMaitri", "Gana",
+                "Bhakoot", "Nadi"):
+        p = by[key].get("pairing")
+        assert p and p.get("boy") is not None and p.get("girl") is not None, key
+    # the pairing is role-directional: swapping the role swaps groom/bride
+    bride = build_marriage_compatibility(a, b, a_role="bride")
+    by_bride = {k["koota"]: k for k in bride["kootas"]}
+    assert by["Vashya"]["pairing"]["boy"] == by_bride["Vashya"]["pairing"]["girl"]

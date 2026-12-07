@@ -43,13 +43,126 @@ __all__ = ["MARRIAGE_READING_MODEL", "collect_koota_doctrine",
 
 MARRIAGE_READING_MODEL = "gpt-6-luna"
 
-MARRIAGE_READING_SYSTEM = """You explain a traditional Indian marriage-compatibility result (Guna Milan) to a couple who know nothing about astrology. You are given the eight areas, each with this couple's score out of its maximum (a numeric measure of how well they fit in that area), the overall total out of 36, and the classical source text.
+# ── plain-English glosses for the classical category names (transparent lookup,
+# not content): the SAME category each koota calculator emits -> a word a layman
+# reads. Sourced from the Muhurtha-Chinthamani's own English renderings (yoni
+# animal list p.167; vashya speculum p.160) + standard ayurvedic nadi mapping.
+_VARNA_GLOSS = {
+    "Brahmin": "reflective, principled", "Kshatriya": "assertive, leading",
+    "Vaishya": "practical, enterprising", "Shudra": "hard-working, service-minded",
+}
+_VASHYA_GLOSS = {
+    "Chatushpada": "four-footed (quadruped) type", "Manava": "human type",
+    "Jalachara": "water-dwelling type", "Vanachara": "wild / forest-roaming type",
+    "Keeta": "insect type",
+}
+_YONI_GLOSS = {
+    "Ashwa": "Horse", "Gaja": "Elephant", "Mesha": "Ram", "Sarpa": "Serpent",
+    "Shwana": "Dog", "Marjara": "Cat", "Mushaka": "Rat", "Gow": "Cow",
+    "Mahisha": "Buffalo", "Vyaghra": "Tiger", "Mriga": "Deer", "Vanara": "Monkey",
+    "Nakula": "Mongoose", "Simha": "Lion",
+}
+_NADI_GLOSS = {
+    "Adi": "Vata (air) pulse-group", "Madhya": "Pitta (fire) pulse-group",
+    "Antya": "Kapha (water) pulse-group",
+}
+_GANA_GLOSS = {
+    "Deva": "divine / gentle temperament", "Manushya": "human / balanced temperament",
+    "Rakshasa": "intense / strong-willed temperament",
+}
 
-Write one short section per area, then a brief overall.
+# What human axis each koota actually measures -- used (a) to say what the area
+# is about, and (b) in BEYOND mode to tell the model which slice of each
+# person's character is 'in alignment' with this koota (never the whole nature).
+_KOOTA_THEME = {
+    "Varna": "life-outlook, values and sense of purpose",
+    "Vashya": "mutual influence, energy levels and give-and-take",
+    "Tara": "shared fortune and each other's well-being",
+    "Yoni": "instinctive temperament and physical chemistry",
+    "GrahaMaitri": "mental rapport, thinking and communication",
+    "Gana": "everyday temperament and disposition",
+    "Bhakoot": "emotional bond, home and family life",
+    "Nadi": "constitution, vitality and health",
+}
+
+
+def _gloss(table: dict, val) -> str:
+    """'<plain> (<Raw>)' if we have a gloss, else the raw value, else '?'."""
+    if not val:
+        return "unknown"
+    g = table.get(val)
+    return f"{g} ({val})" if g else str(val)
+
+
+def _describe_pairing(key: str, p: dict) -> tuple[str, str] | None:
+    """(types_line, relation_line) in plain words for one koota, from the raw
+    pairing marriage_facts surfaced. None if there is no pairing data (older
+    facts / tests) -- the prompt then falls back to score-only."""
+    if not p:
+        return None
+    boy, girl = p.get("boy"), p.get("girl")
+    if boy is None and girl is None:
+        return None
+    if key == "Varna":
+        types = f"groom: {_gloss(_VARNA_GLOSS, boy)}; bride: {_gloss(_VARNA_GLOSS, girl)}"
+        rel = "the same class" if boy == girl else "two different classes"
+    elif key == "Vashya":
+        types = f"groom: {_gloss(_VASHYA_GLOSS, boy)}; bride: {_gloss(_VASHYA_GLOSS, girl)}"
+        rel = "the same type" if boy == girl else "two different types"
+    elif key == "Tara":
+        types = (f"groom's star toward bride: {boy}; bride's star toward groom: {girl}")
+        bl, gl = str(boy).upper(), str(girl).upper()
+        if bl == "AUSPICIOUS" and gl == "AUSPICIOUS":
+            rel = "both directions auspicious"
+        elif bl == "INAUSPICIOUS" and gl == "INAUSPICIOUS":
+            rel = "both directions inauspicious"
+        else:
+            rel = "one direction auspicious, the other not"
+    elif key == "Yoni":
+        types = f"groom: {_gloss(_YONI_GLOSS, boy)}; bride: {_gloss(_YONI_GLOSS, girl)}"
+        rel = ("the same animal (closest match)" if p.get("same")
+               else "two different animal natures")
+    elif key == "GrahaMaitri":
+        types = f"groom's ruling planet: {boy}; bride's ruling planet: {girl}"
+        br, gr = p.get("boy_rel"), p.get("girl_rel")
+        if boy == girl or "same_lord" in (br or "", gr or ""):
+            rel = "ruled by the same planet"
+        else:
+            rel = f"the two planets regard each other as {br}/{gr}"
+    elif key == "Gana":
+        types = f"groom: {_gloss(_GANA_GLOSS, boy)}; bride: {_gloss(_GANA_GLOSS, girl)}"
+        rel = "the same temperament group" if boy == girl else "different temperament groups"
+    elif key == "Bhakoot":
+        types = f"groom's Moon sign: {boy}; bride's Moon sign: {girl}"
+        if p.get("cancellation"):
+            rel = "a sign-distance caution that is classically cancelled"
+        elif p.get("dosha_type"):
+            rel = "an adverse sign-distance pattern (a classical caution)"
+        else:
+            rel = "a favourable sign distance"
+    elif key == "Nadi":
+        types = f"groom: {_gloss(_NADI_GLOSS, boy)}; bride: {_gloss(_NADI_GLOSS, girl)}"
+        rel = ("the SAME pulse-group (classically a caution for health & children)"
+               if p.get("dosha") else "different pulse-groups (classically favourable)")
+    else:
+        return None
+    return types, rel
+
+
+_FORMAT_RULE = (
+    "Format: one '### <area name>' heading per area, in the order given, using the "
+    "exact area name, then the paragraph; end with a '### Overall' section (3-4 "
+    "sentences giving the honest overall picture).")
+
+MARRIAGE_READING_SYSTEM = """You explain a traditional Indian marriage-compatibility result (Guna Milan) to a couple who know nothing about astrology. You are given eight areas. For each you get: the two classical 'types' this couple falls into on that area, how those two types relate (for example the same, well-matched, or opposed), what human axis that area measures, this couple's score out of the area's maximum, and the classical source text.
+
+Write one full, descriptive paragraph per area (about 4-6 sentences), then a brief overall.
 - Plain, everyday English only. No astrology jargon, no Sanskrit, no technical terms; if a term is unavoidable, explain it in a few words.
-- Read each score yourself and say honestly what it means for this couple in practical, everyday terms. A low score is a genuine weak spot -- say so plainly; a strong overall or a poor one, name it as it is. Ground your explanation in the supplied source; do not invent rules it does not contain.
+- Name the two types in plain words and explain what THIS SPECIFIC pairing classically means for the couple on that area's axis -- the understanding, friction or ease it tends to bring in everyday life. Be concrete and readable, the way a seasoned astrologer would describe that exact combination, not a one-line verdict.
+- The two types, their relationship, and the score are your ANCHOR and the verdict: describe what they mean, do not soften a weak match into vagueness. A low score is a genuine weak spot -- say so plainly; a strong one, say that too.
+- Ground every explanation in the two types, their stated relationship, this area's axis, and the supplied source. Describe the received meaning of this pairing; do not invent a rule the tradition does not hold.
 
-Format: one '### <area name>' heading per area, in the order given, using the exact area name, then 1-2 sentences; end with a '### Overall' section."""
+""" + _FORMAT_RULE
 
 # Name variants to match a computed koota to its source extract (retrieval only;
 # transparent lookup, not content). Keys are the marriage_facts koota keys.
@@ -145,15 +258,25 @@ def _doctrine_block(doctrine: list[dict], *, max_chars: int = 120_000) -> tuple[
 
 
 def _build_user_prompt(facts: dict, doctrine: list[dict]) -> tuple[str, list[str]]:
-    """The user message: the eight areas with this couple's real score/max, the
-    overall total, and the classical source block. Returns (prompt, unit_ids)."""
+    """The user message: the eight areas with THIS couple's specific type-pairing
+    + relationship + axis + real score/max, the overall total, and the classical
+    source block. Returns (prompt, unit_ids)."""
     lines = ["THE EIGHT AREAS (write one '### <area name>' section each, in THIS "
-             "order, using the exact area name). Each line: area — what it covers "
-             "— this couple's score out of the maximum:\n"]
+             "order, using the exact area name). For each area:\n"]
     for k in (facts.get("kootas") or []):
         label = k.get("label") or k.get("koota")
+        key = k.get("koota")
         about = f" — {k['covers']}" if k.get("covers") else ""
-        lines.append(f"- {label}{about}: {_floor0(k.get('score'))} / {k.get('max')}")
+        lines.append(f"\n- {label}{about}")
+        theme = _KOOTA_THEME.get(key)
+        if theme:
+            lines.append(f"  area axis: {theme}")
+        desc = _describe_pairing(key, k.get("pairing") or {})
+        if desc:
+            types_line, relation_line = desc
+            lines.append(f"  the two types: {types_line}")
+            lines.append(f"  how the two types relate: {relation_line}")
+        lines.append(f"  this couple's score: {_floor0(k.get('score'))} / {k.get('max')}")
     lines.append(f"\nOVERALL TOTAL: {_floor0(facts.get('total_score'))} / {facts.get('max_score')}.")
     mg = facts.get("mangal") or {}
     if isinstance(mg, dict) and mg.get("mutual"):
