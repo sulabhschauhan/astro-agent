@@ -150,4 +150,8 @@ class FriendCompatResponse(BaseModel):
     overlay_signals: list[Any] = Field(default_factory=list)
     caveats: list[str] = Field(default_factory=list)
     people: dict[str, Any] = Field(default_factory=dict)
+    # reading (S183 #3): a warm, number-free plain-English translation of the
+    # signals above when ASTRO_FRIENDSHIP_READING is on; else null and the
+    # deterministic signals stand alone. Shape: {sections:[{title,body}], model}.
+    reading: Optional[dict] = None
     run_id: str

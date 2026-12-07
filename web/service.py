@@ -12,7 +12,8 @@ import time
 import uuid
 from datetime import date
 
-from agent.astro import accounts, cost, fact_store, marriage_reading, trace_log
+from agent.astro import (accounts, cost, fact_store, friendship_reading,
+                         marriage_reading, trace_log)
 from agent.astro.answer_view import render_user_answer
 from agent.astro.marriage_facts import (build_marriage_compatibility,
                                         render_marriage_compatibility)
@@ -234,6 +235,7 @@ def friend_compatibility(you, friend, user_id=None) -> dict:
     """
     run_id = uuid.uuid4().hex[:16]
     view: dict = {}
+    reading_meta: dict = {}
     try:
         chart_you = calculate_chart(you.name, you.dob, you.tob, you.place)
         chart_friend = calculate_chart(
@@ -244,6 +246,29 @@ def friend_compatibility(you, friend, user_id=None) -> dict:
             b_time_confident=friend.birth_time_confident)
         view = render_friend_compatibility(facts)
         _stamp_gender(view, you, friend)
+        # S183 #3: ADD a warm, number-free plain-English reading beside the
+        # deterministic signals (which always stand). Flag-gated OFF by default
+        # (adds real LLM cost); NO corpus needed (translate-the-signals, S183).
+        # FAIL-OPEN: any failure leaves reading=None and the view intact.
+        view["reading"] = None
+        if os.environ.get("ASTRO_FRIENDSHIP_READING", "0") == "1":
+            t0 = time.perf_counter()
+            try:
+                reading = friendship_reading.llm_friendship_reading(facts)
+                view["reading"] = reading
+                elapsed = round(time.perf_counter() - t0, 2)
+                reading_meta = {"ok": True, "elapsed_s": elapsed,
+                                "sections": len(reading["sections"]),
+                                "model": reading.get("model")}
+                log.info("friendship reading OK: run_id=%s elapsed=%.2fs sections=%d "
+                         "model=%s", run_id, elapsed, len(reading["sections"]),
+                         reading.get("model"))
+            except Exception:  # noqa: BLE001 -- additive; never break the response
+                elapsed = round(time.perf_counter() - t0, 2)
+                reading_meta = {"ok": False, "elapsed_s": elapsed}
+                log.warning("friendship reading failed after %.2fs; serving "
+                            "deterministic view (run_id=%s)", elapsed, run_id,
+                            exc_info=True)
     finally:
         try:
             trace_log.log_trace(
@@ -252,7 +277,8 @@ def friend_compatibility(you, friend, user_id=None) -> dict:
                     "genders": [getattr(you, "gender", None),
                                 getattr(friend, "gender", None)],
                     "headline": view.get("headline"),
-                    "one_line": view.get("one_line")}},
+                    "one_line": view.get("one_line"),
+                    "reading": reading_meta or None}},
                 None, chart_id=None, user_id=user_id,
                 versions={"schema_version": fact_store.SCHEMA_VERSION})
         except Exception:  # noqa: BLE001 - telemetry is fail-open
