@@ -59,7 +59,12 @@ export default function Message({ m }: { m: ChatMessage }) {
       </div>
     );
   }
-  const cannot = m.refused || !!m.declined;
+  // Only a GENUINE refusal (no real answer) shows the "I can't answer that" head.
+  // A declined SUB-capability (e.g. an exact child count) must NOT trigger it when
+  // the interpreter still delivered a full answer -- that produced the contradictory
+  // "I can't answer that" banner sitting on top of a complete reading.
+  const hasAnswer = !!(m.content && m.content.trim());
+  const cannot = (m.refused || !!m.declined) && !hasAnswer;
   return (
     <div className="msg assistant">
       <div className={`bubble${cannot ? " cannot" : ""}`}>
@@ -74,7 +79,7 @@ export default function Message({ m }: { m: ChatMessage }) {
             They need interpreter data the expert-mode pipeline keeps INTERNAL (S141
             "citations internal") + a follow-ups field the API doesn't return. Add
             only once the API exposes them — never a pipeline/LLM call from here. */}
-        {m.declined && m.declined !== m.content && <p className="declined-note">{m.declined}</p>}
+        {m.declined && !hasAnswer && m.declined !== m.content && <p className="declined-note">{m.declined}</p>}
         {m.runId && <FeedbackButtons runId={m.runId} />}
       </div>
     </div>
