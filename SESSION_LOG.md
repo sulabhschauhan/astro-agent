@@ -2,6 +2,48 @@
 
 > ARCHIVES: Sessions 19-66 -> `SESSION_LOG_ARCHIVE_S19-S66.md` (split at S81); Sessions 67-104 -> `SESSION_LOG_ARCHIVE_S67-S104.md` (split at S105); Sessions 105-145 -> `SESSION_LOG_ARCHIVE_S105-S145.md` (split at S146, S151); Sessions 146-160 -> `SESSION_LOG_ARCHIVE_S146-S160.md` (split at S169). This live file holds head-matter + S161 onward.
 
+## S185 (2026-12-08) -- SHIP S183/S184 TO PROD + RETIRE PER-FEATURE FLAGS + INTERPRETER VOICE REWRITE (one astrologer, answer-first, real-life age-aware timing) + READING TIMEOUT FIX + LIVE PROD DEBUG (false "I can't" banner, ghost-cookie 402, wider layout). Sulabh-driven, iterative: build -> he live-tests on prod -> diagnose via Railway logs/telemetry -> fix. **ALL PUSHED LIVE** (wip/interpretive-pilot auto-deploys to Railway).
+
+### Shipped the held S183+S184 work to prod
+Pushed the 14 held commits (S183 multi-book role axis + S184 marriage/friendship readings) to wip -> Railway. Flags were OFF at first -> byte-identical. Diff reviewed clean (no secrets/DB/birth-data).
+
+### S185 flag retirement (commit 6aa4a4d) -- "dev on/off flags don't scale" (Sulabh)
+Per-feature/per-book env flags were dev toggles (book N+1 => a new flag). Replaced with the registry pattern + ONE global kill-switch per concern:
+- **MC is now a PERMANENT active book** (new `corpus_registry.Book.active`; `registered_books()` returns all active books). Per-book `ASTRO_CORPUS_MC` RETIRED. Single global kill-switch `ASTRO_CORPUS_MINIMAL=1` -> BPHS-only baseline. A reading query still selects BPHS only (MC has no `reading` role) -> natal answers unchanged; MC surfaces on marriage/compatibility + muhurta. Future book = a `Book(active=True)` entry + data, never a flag.
+- **`web/features.py` (NEW): ONE product switch `llm_readings_enabled()`** (kill-switch `ASTRO_READINGS_OFF`) governs ALL LLM narrative readings. Marriage + friendship readings now ON for the pilot. Credit cost accepted (pilot = free; credit policy still open).
+- Tests + docs updated; offline suite green (5461 pass; only the pre-existing 3 nature_reading gender-stubs + flaky trace_sqlite).
+
+### Reading prod timeout fix (commit 0d87f9c)
+Marriage reading returned the TERSE deterministic view in prod. Root cause (Railway deploy logs, run_id ea32a9bd5f67429c): `marriage reading failed after 61.41s; openai.APITimeoutError`. The readings reuse `nature_teaser._default_llm` which hardcoded `OpenAI(timeout=20.0)`; x the SDK's default retries ~= 60s, and a per-koota reasoning call (8 kootas) does not finish in 20s. Fix: `_default_llm` gains `timeout`+`max_retries` params (nature teaser unchanged at 20s); marriage passes 120s + max_retries=0 (one real attempt), friendship 90s. "Worked in dev" = that run landed just under the cap.
+
+### Interpreter voice rewrite (commit d6aadc3) -- the big one, SUPERSEDES S145
+Driven by Sulabh's review of Gitesh's 5 prod answers (pulled from `qa_content`). The prompt ITSELF engineered the complaints -> fix the prompt, not the symptoms. Rewrote `EXPERT_SYSTEM`:
+- **ANSWER-FIRST:** open with what the chart DOES say and COMMIT to the leaning; never lead with "I can't". Distinguishes giving the chart's interpretive leaning (the astrologer's job) from inventing a placement/date (still forbidden). A genuine limit = one short clause AFTER the answer.
+- **ONE VOICE (supersedes S145 labelled-second-opinion):** deleted the section that ORDERED "give it as a labelled second opinion / name the system / never blend / keep Lal Kitab separate". Now: weigh techniques internally, speak as ONE astrologer, NEVER "KP says / classically / second opinion / Lal Kitab finds". Agreement -> more confidence; real disagreement -> the astrologer's own measured uncertainty; a lens that adds nothing is omitted (never "a method found nothing").
+- **REAL-LIFE AGE-AWARE TIMING (no hardcoding):** the fact block now carries the native's DATE OF BIRTH + today's date (`pipeline._fact_block` `birth_date` param; DOB from `chart.meta.local_datetime`). The LLM works out age at each window's date, drops windows implausible for that age/matter, never surfaces a decades-out "lifetime" window (killed the 2076/2078 leak), and recognises an event may have ALREADY happened (the "Gitesh already settled abroad" case). Sulabh's ruling: common sense, per-topic, LLM-reasoned, NOT hardcoded ranges; pass DOB, let the LLM compute the age.
+- Live-validated: "how many kids" -> "leans toward two children"; "will i settle abroad and when" -> "Yes... now-2027" with NO far-future window. The voice works.
+
+### Live prod debugging (Railway, via the browser)
+- **Validated the deploy**: confirmed each commit went live (deploy "successful", service Online).
+- **Pulled Gitesh's 5 Q&A from prod telemetry** (`qa_content` on the `/app/appdata` volume) and reviewed from a layman-UX + astrologer lens through the agent roster -> found the far-future-window leak, the "second opinion" machinery, over-hedging, residual jargon -> drove the voice rewrite.
+- **False "I can't answer that" banner FIXED (commit aee94bf):** `Message.tsx` set `cannot = refused || !!declined`, so a declined SUB-capability (exact child count / D7) showed the bold "I can't answer that -- I don't compute that yet" banner ON TOP of a full, correct answer. Fix: banner + decline note only on a GENUINE refusal (`hasAnswer` guard). The interpreter voice was already fine underneath -- the banner was masking it. (Confirmed from Sulabh's screenshot: the "two children" body was correct beneath the banner.)
+- **Wider layout (commits 09ba227, 89a6f4e):** Ask page was capped at 820px (narrow vs screen) -> 1100px; Friendship + Marriage brought 1000 -> 1100 to match.
+- **Ghost-cookie 402 DIAGNOSED (NOT yet fixed):** Sulabh got "402 Out of free credits -- used your 10" while his account (`6a7c...`, `/app/appdata/accounts.sqlite`) had 7.4 credits left. Root cause: the session is a signed cookie carrying only `user_id`, read WITHOUT checking the user exists; his cookie holds a stale/ghost `user_id` from an earlier DB generation (pre-volume) -> `get_balance(ghost)` = granted 0 -> remaining 0 -> false 402 with a HARDCODED "10" message (`web/main.py:158-161`). Fix for him: a fresh (incognito) login re-mints the cookie to his real user. A credits-table top-up was BLOCKED by the auto-mode classifier (prod billing write) -- left to Sulabh.
+
+### Marriage/friendship reading prompts -- reviewed, NO change (Sulabh asked explicitly)
+Both already embody today's voice learnings (they ORIGINATED them, S183/S184): plain layman English, commit-don't-hedge ("a low score is a genuine weak spot -- say so plainly"), name weak matches. Answer-first / one-voice / age-timing are N/A (single-lens, non-predictive readings). No edits -- per the standing "only change what impacts answers".
+
+### Decisions / locks this session
+- **MC PERMANENT ACTIVE BOOK + READINGS ON; PER-FEATURE/PER-BOOK FLAGS RETIRED -> REGISTRY + ONE GLOBAL KILL-SWITCH PER CONCERN (Sulabh).** Future book = a registry `Book(active=True)` entry + data files, NEVER a new env flag. Kill-switches: `ASTRO_CORPUS_MINIMAL` (BPHS-only), `ASTRO_READINGS_OFF` (deterministic-only).
+- **INTERPRETER SPEAKS AS ONE ASTROLOGER, ANSWER-FIRST, REAL-LIFE AGE-AWARE TIMING (Sulabh); SUPERSEDES S145 labelled-second-opinion.** DOB+today in the fact block; the LLM reasons age/plausibility, nothing hardcoded. Both moved to CLAUDE.md Locked Decisions.
+
+### NEXT SESSION -- START HERE
+1. **Sulabh's full live validation** of the new voice (Ask) + the new friendship reading on prod (fresh incognito login to dodge the ghost cookie).
+2. **Ghost-cookie 402 bug (OPEN):** make the ask gate treat an unknown `user_id` as re-auth (401), not a false 402; stop hardcoding "10" in the message.
+3. **Credit policy** for the now-on marriage/friendship readings (real LLM cost on currently no-credit routes).
+4. Optional: the planner routes "how many kids" to a sub-capability it then declines -- harmless now that the banner is hidden, but it's a false-decline note worth a look.
+5. Doc housekeeping owed: the S145 labelled-second-opinion prompt rule is superseded (recorded); no stale CLAUDE.md lock to delete (S145 lived only in the prompt).
+
 ## S184 (2026-12-07) -- MARRIAGE READING: FIX THE ONE-LINERS (surface the per-koota pairing + describe it richly) + FRIENDSHIP READING (new, translate-the-signals) + BPHS OVER-SELECT AUDIT. Sulabh-driven; began from his complaint that the marriage per-koota reading was terse one-liners despite the whole MC koota corpus being fed. **ALL LOCAL on wip/interpretive-pilot -- NOT pushed (push still held per S183 #1).**
 
 ### Marriage reading -- root-caused + fixed (commit 90ea520)
