@@ -310,7 +310,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 /* ---- Phase 4: Today / Friendship / Marriage inherit the wider shell -------- */
 /* The two-person compatibility forms get a touch more room so the two columns
    sit comfortably side by side. */
-[data-tab="friend"] .view, [data-tab="marriage"] .view { max-width:1000px; }
+[data-tab="friend"] .view, [data-tab="marriage"] .view { max-width:1100px; }
 .signal p { font-size:.95rem; }
 .friend-oneline { font-size:1.02rem; }
 .caveats p, .today-why p { font-size:.86rem; }
