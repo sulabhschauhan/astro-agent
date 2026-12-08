@@ -392,7 +392,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 .chart-modal pre { white-space:pre-wrap; overflow:auto; font-family:var(--font-mono); font-size:.78rem; line-height:1.5; max-height:300px; background:var(--ink-800); border:1px solid var(--line); border-radius:8px; padding:12px; margin-top:10px; }
 
 /* ---- Phase 3: Ask as a hero page (its main feature, not a buried footer) --- */
-.ask-page { max-width:820px; width:100%; margin-left:auto; margin-right:auto; display:flex; flex-direction:column; gap:16px; }
+.ask-page { max-width:1100px; width:100%; margin-left:auto; margin-right:auto; display:flex; flex-direction:column; gap:16px; }
 .ask-hero { text-align:center; padding:14px 0 2px; }
 .ask-title { font-family:var(--font-display); font-weight:600; font-size:2rem; line-height:1.12; margin:0; color:var(--ink); }
 .ask-sub { color:var(--muted); font-size:1rem; max-width:36em; margin:10px auto 0; line-height:1.55; }
