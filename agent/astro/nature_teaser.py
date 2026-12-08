@@ -345,14 +345,20 @@ def build_fact_bundle(chart: dict, gender: str | None = None) -> dict:
 
 
 def _default_llm(system: str, user: str, *, model: str,
-                 reasoning_effort: str | None) -> tuple[str, dict]:
-    """Live plain-text call. reasoning_effort best-effort, falls back to none."""
+                 reasoning_effort: str | None,
+                 timeout: float = 20.0, max_retries: int = 2) -> tuple[str, dict]:
+    """Live plain-text call. reasoning_effort best-effort, falls back to none.
+
+    `timeout` bounds EACH attempt (the SDK default is ~10 min): a slow/hanging API
+    must RAISE so the caller's try/except falls back to its deterministic view
+    rather than stalling the request. 20s with the SDK's default retries suits the
+    small, cached, pre-login nature teaser. The longer per-koota marriage /
+    friendship readings legitimately take ~45-70s, so they pass a much larger
+    `timeout` AND max_retries=0 (ONE real attempt -- not the ~3x pile-up that made
+    a 20s cap fail at ~60s in prod). See marriage_reading / friendship_reading.
+    """
     from openai import OpenAI  # lazy: import only on a live call
-    # Bound the call (default is ~10 min): a slow/hanging API must RAISE quickly so
-    # service.nature_teaser's try/except falls back to the deterministic template
-    # rather than stalling a pre-login request. Only the first visitor per chart
-    # ever makes this call (the reading is cached), so a 20s cap is comfortable.
-    client = OpenAI(timeout=20.0)
+    client = OpenAI(timeout=timeout, max_retries=max_retries)
     kwargs = dict(model=model, messages=[{"role": "system", "content": system},
                                          {"role": "user", "content": user}])
     if reasoning_effort:

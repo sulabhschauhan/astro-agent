@@ -38,10 +38,18 @@ from agent.astro.nature_teaser import parse_reading_sections, _default_llm
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["MARRIAGE_READING_MODEL", "collect_koota_doctrine",
-           "rank_doctrine", "llm_marriage_reading"]
+__all__ = ["MARRIAGE_READING_MODEL", "MARRIAGE_READING_TIMEOUT",
+           "collect_koota_doctrine", "rank_doctrine", "llm_marriage_reading"]
 
 MARRIAGE_READING_MODEL = "gpt-6-luna"
+# The per-koota reading legitimately takes ~45-70s (a reasoning model writing a
+# grounded paragraph for each of the 8 kootas + an overall), so it needs far more
+# than the nature teaser's 20s. Generously bounded + a SINGLE attempt (the live
+# default path passes max_retries=0) so a genuinely hung call still RAISES and the
+# web caller falls back to the deterministic view rather than stalling. This is
+# the fix for the prod APITimeoutError: the shared 20s cap x SDK retries died at
+# ~61s before the reading could finish.
+MARRIAGE_READING_TIMEOUT = 120.0
 
 # ── plain-English glosses for the classical category names (transparent lookup,
 # not content): the SAME category each koota calculator emits -> a word a layman
@@ -308,9 +316,17 @@ def llm_marriage_reading(facts: dict, doctrine: list[dict], *, llm=None,
     if not doctrine:
         raise ValueError("no koota doctrine available (MC book not registered?)")
     user, included_units = _build_user_prompt(facts, doctrine)
-    call = llm if llm is not None else _default_llm
-    content, _usage = call(MARRIAGE_READING_SYSTEM, user, model=model,
-                           reasoning_effort="low")
+    # The live default path gets the long, single-attempt timeout (this reading is
+    # slow by design); an injected test `llm` keeps the plain contract (no timeout
+    # kwarg), so stubs are unaffected.
+    if llm is not None:
+        content, _usage = llm(MARRIAGE_READING_SYSTEM, user, model=model,
+                              reasoning_effort="low")
+    else:
+        content, _usage = _default_llm(MARRIAGE_READING_SYSTEM, user, model=model,
+                                       reasoning_effort="low",
+                                       timeout=MARRIAGE_READING_TIMEOUT,
+                                       max_retries=0)
     sections = parse_reading_sections(content)
     if not sections:
         raise ValueError("marriage reading LLM returned no parseable sections")

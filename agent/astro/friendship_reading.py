@@ -37,9 +37,16 @@ from agent.astro.nature_teaser import parse_reading_sections, _default_llm
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["FRIENDSHIP_READING_MODEL", "llm_friendship_reading"]
+__all__ = ["FRIENDSHIP_READING_MODEL", "FRIENDSHIP_READING_TIMEOUT",
+           "llm_friendship_reading"]
 
 FRIENDSHIP_READING_MODEL = "gpt-6-luna"
+# Several warm paragraphs from a reasoning model -- smaller than the marriage
+# reading but still well past the nature teaser's 20s. Generously bounded + a
+# SINGLE attempt (the live default path passes max_retries=0) so a hung call still
+# RAISES and the caller falls back to the deterministic view. Same class of fix as
+# the marriage-reading prod APITimeoutError.
+FRIENDSHIP_READING_TIMEOUT = 90.0
 
 # Plain word for each signal valence (the same vocabulary friend_compatibility's
 # renderer uses for its headline) -- so the prompt reads in plain English.
@@ -116,9 +123,17 @@ def llm_friendship_reading(facts: dict, *, llm=None,
     if not signals:
         raise ValueError("no friendship signals to read")
     user = _build_user_prompt(facts)
-    call = llm if llm is not None else _default_llm
-    content, _usage = call(FRIENDSHIP_READING_SYSTEM, user, model=model,
-                           reasoning_effort="low")
+    # The live default path gets the long, single-attempt timeout; an injected
+    # test `llm` keeps the plain contract (no timeout kwarg), so stubs are
+    # unaffected.
+    if llm is not None:
+        content, _usage = llm(FRIENDSHIP_READING_SYSTEM, user, model=model,
+                              reasoning_effort="low")
+    else:
+        content, _usage = _default_llm(FRIENDSHIP_READING_SYSTEM, user, model=model,
+                                       reasoning_effort="low",
+                                       timeout=FRIENDSHIP_READING_TIMEOUT,
+                                       max_retries=0)
     sections = parse_reading_sections(content)
     if not sections:
         raise ValueError("friendship reading LLM returned no parseable sections")
