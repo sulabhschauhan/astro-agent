@@ -4,10 +4,11 @@ Covers corpus_registry (the book registry + merged, role-stamped loaders) and
 the planner role gate (select_units / filter_segments_by_domain /
 derive_query_roles). No LLM, no network -- pure on-disk corpus.
 
-THE LOAD-BEARING GUARANTEE this file pins: with the MC book flag OFF (default),
-the merged corpus is BYTE-IDENTICAL to the BPHS-only corpus, so every existing
-answer is unchanged. MC content enters selection ONLY when the flag is on AND
-the query's roles ask for it. A reading query never loads MC.
+THE LOAD-BEARING GUARANTEE this file pins: MC is a permanent active book, but a
+reading query (roles=["reading"]) still selects BPHS only, because MC carries no
+`reading` role -- so every existing natal answer is unchanged. MC content enters
+selection ONLY when the query's roles ask for compatibility/muhurta. The single
+global kill-switch (ASTRO_CORPUS_MINIMAL) drops to the BPHS-only baseline.
 """
 import json
 import os
@@ -20,15 +21,23 @@ from agent.astro import planner as P
 
 @pytest.fixture(autouse=True)
 def _clean_corpus_env(monkeypatch):
-    """Each test starts with MC OFF and a cleared cache, and leaves no state."""
-    monkeypatch.delenv(CR.MC_ENV_FLAG, raising=False)
+    """Each test starts with the full (MC-active) corpus and a cleared cache,
+    and leaves no state."""
+    monkeypatch.delenv(CR.CORPUS_MINIMAL_FLAG, raising=False)
     CR._reset_caches()
     yield
     CR._reset_caches()
 
 
 def _mc_on(monkeypatch):
-    monkeypatch.setenv(CR.MC_ENV_FLAG, "1")
+    """MC is active by default now; just ensure the kill-switch is off."""
+    monkeypatch.delenv(CR.CORPUS_MINIMAL_FLAG, raising=False)
+    CR._reset_caches()
+
+
+def _minimal(monkeypatch):
+    """Engage the global kill-switch -> BPHS-only baseline."""
+    monkeypatch.setenv(CR.CORPUS_MINIMAL_FLAG, "1")
     CR._reset_caches()
 
 
@@ -40,25 +49,26 @@ def _plan(domains, caps=None):
 
 # ── registry ────────────────────────────────────────────────────────────────
 
-def test_bphs_always_registered_mc_gated_off_by_default():
-    assert CR.registered_book_ids() == ("bphs",)
-
-
-def test_mc_registered_only_when_flag_on(monkeypatch):
-    _mc_on(monkeypatch)
+def test_both_books_active_by_default():
     assert CR.registered_book_ids() == ("bphs", "mc")
 
 
-def test_flag_toggle_invalidates_merged_cache(monkeypatch):
-    off = len(CR.load_merged_chapter_index())
-    _mc_on(monkeypatch)
-    on = len(CR.load_merged_chapter_index())
-    assert on > off  # MC units appended
+def test_minimal_flag_drops_to_bphs_only(monkeypatch):
+    _minimal(monkeypatch)
+    assert CR.registered_book_ids() == ("bphs",)
+
+
+def test_kill_switch_invalidates_merged_cache(monkeypatch):
+    full = len(CR.load_merged_chapter_index())
+    _minimal(monkeypatch)
+    minimal = len(CR.load_merged_chapter_index())
+    assert full > minimal  # the kill-switch drops MC units
 
 
 # ── merged loaders + role stamping ───────────────────────────────────────────
 
-def test_merged_tags_off_is_bphs_only_all_reading():
+def test_minimal_flag_is_bphs_only_all_reading(monkeypatch):
+    _minimal(monkeypatch)
     tags = CR.load_merged_domain_tags()
     assert tags["books"] == ["bphs"]
     assert tags["segments"], "expected BPHS segments"
@@ -121,16 +131,18 @@ def test_resolve_roles_override_always_unions_reading():
 
 # ── select_units role gate ───────────────────────────────────────────────────
 
-def test_select_units_mc_off_has_no_mc_units():
+def test_reading_query_has_no_mc_units():
+    # MC is active, but a reading-only plan (default roles) gates it out.
     sel = P.select_units(_plan(["marriage"]))
     assert not any(u.startswith("mc_") for u in sel.unit_ids)
 
 
 def test_select_units_reading_only_is_byte_identical(monkeypatch):
-    off = set(P.select_units(_plan(["marriage"])).unit_ids)
+    _minimal(monkeypatch)
+    minimal = set(P.select_units(_plan(["marriage"])).unit_ids)
     _mc_on(monkeypatch)
-    on = set(P.select_units(_plan(["marriage"]), roles=["reading"]).unit_ids)
-    assert on == off, "reading-only selection changed when MC was registered"
+    full = set(P.select_units(_plan(["marriage"]), roles=["reading"]).unit_ids)
+    assert full == minimal, "reading-only selection changed when MC was active"
 
 
 def test_select_units_compatibility_pulls_mc_marriage_units(monkeypatch):

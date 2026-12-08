@@ -26,6 +26,7 @@ from agent.astro.today_facts import build_today_view
 from agent.astro.static_facts import build_static_facts
 from agent.chart_calculator import (calculate_chart, format_kundali_context,
                                     geocode_place_candidates)
+from web import features
 
 log = logging.getLogger(__name__)
 
@@ -247,11 +248,12 @@ def friend_compatibility(you, friend, user_id=None) -> dict:
         view = render_friend_compatibility(facts)
         _stamp_gender(view, you, friend)
         # S183 #3: ADD a warm, number-free plain-English reading beside the
-        # deterministic signals (which always stand). Flag-gated OFF by default
-        # (adds real LLM cost); NO corpus needed (translate-the-signals, S183).
+        # deterministic signals (which always stand). ON for the pilot via the
+        # single readings switch (features.llm_readings_enabled; adds real LLM
+        # cost); NO corpus needed (translate-the-signals, S183).
         # FAIL-OPEN: any failure leaves reading=None and the view intact.
         view["reading"] = None
-        if os.environ.get("ASTRO_FRIENDSHIP_READING", "0") == "1":
+        if features.llm_readings_enabled():
             t0 = time.perf_counter()
             try:
                 reading = friendship_reading.llm_friendship_reading(facts)
@@ -306,13 +308,14 @@ def marriage_compatibility(you, partner, you_role="groom", user_id=None) -> dict
             b_time_confident=partner.birth_time_confident)
         view = render_marriage_compatibility(facts)
         _stamp_gender(view, you, partner)
-        # S182 #4: ADD the grounded, non-fatalistic per-koota LLM reading beside
-        # the deterministic breakdown (which always stands). Flag-gated OFF by
-        # default (adds real LLM cost -> a credit-policy decision before prod);
-        # needs MC registered (ASTRO_CORPUS_MC) for the doctrine. FAIL-OPEN: any
-        # failure leaves reading=None and the deterministic view intact.
+        # S182 #4: ADD the grounded per-koota LLM reading beside the deterministic
+        # breakdown (which always stands). ON for the pilot via the single
+        # readings switch (features.llm_readings_enabled; adds real LLM cost). MC
+        # is a permanent active book (corpus_registry), so the koota doctrine is
+        # always available. FAIL-OPEN: any failure leaves reading=None and the
+        # deterministic view intact.
         view["reading"] = None
-        if os.environ.get("ASTRO_MARRIAGE_READING", "0") == "1":
+        if features.llm_readings_enabled():
             t0 = time.perf_counter()
             try:
                 doctrine = marriage_reading.collect_koota_doctrine()

@@ -14,7 +14,8 @@ from agent.astro import marriage_reading as MR
 
 @pytest.fixture(autouse=True)
 def _clean(monkeypatch):
-    monkeypatch.delenv(CR.MC_ENV_FLAG, raising=False)
+    # MC is a permanent active book now; ensure the global kill-switch is off.
+    monkeypatch.delenv(CR.CORPUS_MINIMAL_FLAG, raising=False)
     CR._reset_caches()
     yield
     CR._reset_caches()
@@ -37,12 +38,13 @@ def _facts():
 
 # ── retrieval ────────────────────────────────────────────────────────────────
 
-def test_collect_doctrine_empty_when_mc_off():
+def test_collect_doctrine_empty_under_minimal_corpus(monkeypatch):
+    monkeypatch.setenv(CR.CORPUS_MINIMAL_FLAG, "1")
+    CR._reset_caches()
     assert MR.collect_koota_doctrine() == []
 
 
-def test_collect_doctrine_has_koota_units_when_mc_on(monkeypatch):
-    monkeypatch.setenv(CR.MC_ENV_FLAG, "1")
+def test_collect_doctrine_has_koota_units_by_default(monkeypatch):
     CR._reset_caches()
     doc = MR.collect_koota_doctrine()
     assert doc, "expected MC compatibility doctrine when MC registered"
@@ -68,7 +70,6 @@ def test_koota_section_boundary_is_tagged_correctly(monkeypatch):
     SECTION must be role=compatibility, and the adjacent marriage-MUHURTA units
     must NOT be -- so re-tagging can't silently crop koota content into the
     muhurta bucket (where a compatibility query would never load it)."""
-    monkeypatch.setenv(CR.MC_ENV_FLAG, "1")
     CR._reset_caches()
     tags = CR.load_merged_domain_tags()
     role = {u["unit_id"]: set(u.get("roles") or []) for u in tags["units"]}
@@ -84,7 +85,6 @@ def test_all_eight_koota_notes_survive_the_cap(monkeypatch):
     """The regression guard: every koota's actual Notes unit must reach the
     prompt. Name-matching dropped four (GrahaMaitri/Bhakoot don't even name
     their koota); Notes-first + whole-feed keeps all eight."""
-    monkeypatch.setenv(CR.MC_ENV_FLAG, "1")
     CR._reset_caches()
     doctrine = MR.collect_koota_doctrine()
     _, included = MR._build_user_prompt(

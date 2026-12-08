@@ -20,10 +20,10 @@ GROUNDING / HONESTY (do not weaken -- the S181/S182 non-fatalistic locks):
   - Plain language for a layman; Sanskrit koota names explained in-line.
 
 RETRIEVAL is deterministic tagged selection (S166), multi-book via corpus_registry
-(S182 Phase 2): the MC `compatibility`-role units ARE the koota doctrine. Empty
-when the MC book is not registered (ASTRO_CORPUS_MC off) -- then there is no
-doctrine to ground on and the caller skips the reading (fail-open), so this
-module is inert until MC is flipped on, exactly like the rest of Phase 2.
+(S182 Phase 2): the MC `compatibility`-role units ARE the koota doctrine. MC is
+a permanent active book, so the doctrine is normally present; it is empty only
+under the global kill-switch (ASTRO_CORPUS_MINIMAL=1, BPHS-only baseline) -- then
+there is no doctrine to ground on and the caller skips the reading (fail-open).
 
 Python 3.11. No network except the one live LLM call (injectable for tests).
 """
@@ -181,7 +181,7 @@ _KOOTA_NAME_ALIASES: dict[str, tuple[str, ...]] = {
 def collect_koota_doctrine() -> list[dict]:
     """The MC `compatibility`-role units -- the Guna Milan koota doctrine -- as
     [{unit_id, text}], in corpus order, Devanagari stripped. Deterministic, no
-    LLM. EMPTY when the MC book is not registered (ASTRO_CORPUS_MC off): there
+    LLM. EMPTY only under the global kill-switch (ASTRO_CORPUS_MINIMAL=1): there
     is then no doctrine to ground on and the caller skips the reading.
 
     Selection is by ROLE, not by a hardcoded per-koota unit map (S182): every

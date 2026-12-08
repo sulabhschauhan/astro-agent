@@ -15,7 +15,8 @@ Usage:
   # LIVE (one paid gpt-6-luna call): also run the reading and write the prose.
   python scripts/compare_marriage_readings.py --live
 
-Needs ASTRO_CORPUS_MC=1 (the MC koota doctrine) for any real reading.
+MC (the koota doctrine) is a permanent active book now, so no env flag is needed;
+ASTRO_CORPUS_MINIMAL=1 would disable it (BPHS-only) and empty the reading.
 """
 from __future__ import annotations
 

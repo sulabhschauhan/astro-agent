@@ -18,14 +18,17 @@ selection, now multi-book) and supersedes S126's single-axis lock for the
 multi-book-load reason recorded in the design doc.
 
 BOOKS
-  - BPHS is the natal READING corpus and is ALWAYS registered.
+  - BPHS is the natal READING corpus.
   - MC (Muhurtha-Chinthamani) adds COMPATIBILITY (Guna Milan koota doctrine) and
-    MUHURTA (electional) and is registered ONLY when ASTRO_CORPUS_MC=1
-    (default OFF). With MC off, the merged corpus is BYTE-IDENTICAL to the
-    BPHS-only corpus every earlier session shipped -- the whole Phase 2
-    mechanism is INERT until the flag is flipped, exactly as the MC pilot
-    (3aa1e3d) shipped inert. Flipping it on is a deliberate, measured step
-    (Phase 2b), not this module's default.
+    MUHURTA (electional).
+  Both are ACTIVE by default: every book listed with active=True is part of the
+  corpus. Adding a book is a registry entry (a Book with active=True) plus its
+  data files -- NEVER a new per-book env flag. The SINGLE global kill-switch
+  ASTRO_CORPUS_MINIMAL=1 drops the corpus to the BPHS-only reading baseline
+  (byte-identical to the pre-multi-book corpus) for an emergency revert without
+  a redeploy. MC carries only compatibility/muhurta roles (no `reading`), so a
+  general reading query (roles=["reading"]) still selects BPHS only -- MC
+  surfaces solely on the marriage/compatibility route and on muhurta queries.
 
 ROLE <-> GATE MAP (design decision #4, ratified):
   reading, compatibility, muhurta -> ON (loadable).
@@ -67,9 +70,10 @@ ROLES: tuple[str, ...] = ("reading", "compatibility", "muhurta", "remedy", "pras
 # query's resolved roles are stripped of these before selection.
 GATED_OFF_ROLES: frozenset[str] = frozenset({"remedy", "prashna"})
 
-# The env flag that admits MC into the registry. Default OFF -> BPHS-only ->
-# byte-identical to every pre-Phase-2 answer. See module docstring.
-MC_ENV_FLAG = "ASTRO_CORPUS_MC"
+# The SINGLE global kill-switch (not per-book): drop the corpus to the BPHS-only
+# reading baseline for an emergency revert without a redeploy. Adding a book is a
+# registry entry (active=True), never a new env flag. See module docstring.
+CORPUS_MINIMAL_FLAG = "ASTRO_CORPUS_MINIMAL"
 
 
 class CorpusError(Exception):
@@ -83,6 +87,7 @@ class Book:
     chapter_index_path: str            # data/chapter_index_<book>.json
     domain_tags_path: str              # data/domain_tags_<book>.json
     default_roles: tuple[str, ...]     # fail-safe roles for an unclassified seg
+    active: bool = True                # listed-and-active => part of the corpus
 
 
 BPHS = Book(
@@ -115,13 +120,15 @@ _ALL_BOOKS: dict[str, Book] = {b.book_id: b for b in (BPHS, MC)}
 
 
 def registered_books() -> list[Book]:
-    """The ACTIVE books, in corpus order (BPHS first). MC only when its flag is
-    on. Re-read on every call so a test (or a deploy) toggling the env flag
+    """The ACTIVE books, in corpus order (BPHS first). Every book listed with
+    active=True is part of the corpus -- adding a book is a registry entry, not a
+    new env flag. The single global kill-switch CORPUS_MINIMAL_FLAG drops the
+    corpus to the BPHS-only reading baseline (byte-identical to the pre-multi-
+    book corpus). Re-read on every call so a deploy toggling the kill-switch
     takes effect without a process restart."""
-    books = [BPHS]
-    if os.environ.get(MC_ENV_FLAG, "0") == "1":
-        books.append(MC)
-    return books
+    if os.environ.get(CORPUS_MINIMAL_FLAG, "0") == "1":
+        return [BPHS]
+    return [b for b in _ALL_BOOKS.values() if b.active]
 
 
 def registered_book_ids() -> tuple[str, ...]:

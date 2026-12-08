@@ -11,7 +11,7 @@ approx-tokens — 54.6% of the 500k ceiling — so nothing overflows without a b
 Grounded in the MC ingest pilot (`diagnostics/runs/20261206T153707Z_mc_ingest_pilot.md`, commit `3aa1e3d`).
 
 **Phase 2a implementation (this session):**
-- `agent/astro/corpus_registry.py` — the book registry + merged, role-stamped loaders. MC is gated behind `ASTRO_CORPUS_MC` (default OFF → BPHS-only → byte-identical to every pre-Phase-2 answer).
+- `agent/astro/corpus_registry.py` — the book registry + merged, role-stamped loaders. MC is now a **permanent active book** (S185); a reading query still selects BPHS only (MC carries no `reading` role), so natal answers are unchanged. Adding a future book is a registry entry (`active=True`), never a new env flag. The single global kill-switch `ASTRO_CORPUS_MINIMAL=1` drops to the BPHS-only baseline for an emergency revert.
 - `scripts/add_mc_corpus_roles.py` — stamps `roles` into `data/domain_tags_mc.json` (compatibility = MC units bearing a `marriage`-domain segment, i.e. the Guna Milan koota material incl. all 8 koota Notes; muhurta = the rest). BPHS is single-role (`reading`) by book, supplied by the registry default (its 5251-segment file is not stamped).
 - `agent/astro/planner.py` — `Plan.roles`; `derive_query_roles`/`_roles_for_selection`; role gate in `select_units` (unit-level, the real control for MC's chunk-grain whole-chapter units) and `filter_segments_by_domain` (segment-level). Roles resolved deterministically in `build_from_plan` — **no planner-LLM prompt change**, so no paid run was needed.
 - `agent/astro/payload_builder.py` — `_load_chapter_index()` merges all registered books.
@@ -89,4 +89,4 @@ The role axis handles most load. The **backstop**, for a hot domain (marriage) f
 3. **Adopt the per-domain token budget with priority-by-source**? — **DEFERRED (Sulabh's caveat): no hardcoded per-domain token limit for now.** Mechanism A alone handles current scale under the existing ceiling; revisit only if/when a measured query actually approaches the ceiling on one domain. S124/S140's "never narrow" posture is therefore UNCHANGED for now (no priority-by-source narrowing shipped).
 4. **The role↔gate map** — `remedy` + `prashna` OFF, rest ON? — **YES.** Enforced by `corpus_registry.strip_gated_roles` (a query's roles can never include an OFF role).
 
-Phase 2a is built and merged; Phase 2b (flip `ASTRO_CORPUS_MC=1` in a controlled validation, confirm live grounding + provenance, then decide on the live default) is next.
+Phase 2a was built and merged; Phase 2b made MC a **permanent active book** (S185, Sulabh ratified) — the per-book `ASTRO_CORPUS_MC` flag was retired in favour of a registry `active` property plus one global kill-switch (`ASTRO_CORPUS_MINIMAL`). A general reading query still selects BPHS only, so natal answers are unchanged; MC surfaces on the marriage/compatibility route and on muhurta queries.
