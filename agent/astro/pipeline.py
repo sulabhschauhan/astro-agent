@@ -88,7 +88,8 @@ _NATIVE_GENDERS = ("male", "female", "other")
 
 
 def _fact_block(chart_facts: dict, display_zone: str = tz_display.UT,
-                native_gender: Optional[str] = None) -> str:
+                native_gender: Optional[str] = None,
+                birth_date: Optional[str] = None) -> str:
     """Render the chart facts the Interpreter is allowed to reason from.
 
     GROWTH CONTRACT: every class of fact rendered here MUST have a matching key
@@ -119,6 +120,13 @@ def _fact_block(chart_facts: dict, display_zone: str = tz_display.UT,
     _g = (native_gender or "").strip().lower()
     if _g in _NATIVE_GENDERS:
         lines.append(f"Native's stated gender: {_g}.")
+    # DOB + today so the interpreter can work out the native's age NOW and at any
+    # period's date, and apply real-world common sense to timing (S185: no
+    # hard-coded age ranges -- the interpreter reasons, like a human astrologer).
+    if birth_date:
+        import datetime as _dtb
+        lines.append(f"Native's date of birth: {birth_date}. "
+                     f"Today's date: {_dtb.date.today().isoformat()}.")
 
     # House lords. The named form is used when chart_facts carries `house_lords`
     # (S130); the bare form is the pre-S130 shape and stays byte-identical for
@@ -1409,8 +1417,11 @@ def answer_question(
     _display_zone = tz_display.resolve_display_zone(
         display_tz, _bd.get("lat"), _bd.get("lon"))
 
+    _meta = (chart or {}).get("meta") or {}
+    _ldt = _meta.get("local_datetime")
+    _dob = _ldt.date().isoformat() if hasattr(_ldt, "date") else None
     fact_block = _fact_block(chart_facts, display_zone=_display_zone,
-                             native_gender=native_gender)
+                             native_gender=native_gender, birth_date=_dob)
 
     # MODEL ROUTING (S145): choose the interpreter model by the MEASURED payload
     # size (known now, before the call). Small enough for gpt-5's 400k window ->
