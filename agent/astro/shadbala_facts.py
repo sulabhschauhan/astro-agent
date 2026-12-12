@@ -25,6 +25,7 @@ from __future__ import annotations
 import logging
 
 from agent.calculations.strength.shadbala_totals import compute_shadbala_totals
+from agent.calculations.strength.ishta_kashta import compute_ishta_kashta
 
 logger = logging.getLogger(__name__)
 
@@ -57,12 +58,26 @@ def build_shadbala_facts(chart: dict) -> dict:
         if not isinstance(totals, dict) or not totals:
             return {}
 
+        # Ishta/Kashta Phala (BPHS Ch.27; JHora-validated, agent/calculations/
+        # strength/ishta_kashta.py). This is the benefic/malefic QUALITY of a
+        # graha -- NOT its ranking capacity (that is `ratio`). Surfaced per planet
+        # so the timing ranker can tag a window gainful/strained WITHOUT letting
+        # it reorder (S186: using Ishta as a rank lever inverts a strong-but-
+        # strained period below a weak-but-benefic one). Its own fail-soft: a
+        # failure here costs only the quality tag, never the strength block.
+        ik: dict = {}
+        try:
+            ik = compute_ishta_kashta(chart) or {}
+        except Exception as exc:  # noqa: BLE001 -- quality tag is optional
+            logger.warning("ishta/kashta omitted (quality tag only): %s", exc)
+            ik = {}
+
         planets: dict[str, dict] = {}
         caveat = ""
         for low, row in totals.items():
             name = _TITLE.get(low, str(low).capitalize())
             ratio = row["ratio"]
-            planets[name] = {
+            entry = {
                 "rupa": row["shadbala_rupa"],
                 "ratio": ratio,
                 # ratio >= 1.0 == meets the BPHS minimum (_MIN_REQUIRED in
@@ -70,6 +85,12 @@ def build_shadbala_facts(chart: dict) -> dict:
                 "meets_minimum": ratio >= 1.0,
                 "rank": row["rank"],
             }
+            ik_row = ik.get(low)
+            if isinstance(ik_row, dict) and ik_row.get("net") is not None:
+                entry["ishta_phala"] = ik_row.get("ishta_phala")
+                entry["kashta_phala"] = ik_row.get("kashta_phala")
+                entry["net"] = ik_row.get("net")   # ishta - kashta; +benefic / -malefic
+            planets[name] = entry
             caveat = caveat or row.get("caveat", "")
 
         # Shadbala is defined for exactly 7 grahas; a different count means a

@@ -134,6 +134,93 @@ def _sig_weight(tier_map, house: int) -> float:
     return _TIER_WEIGHT.get(tier, _TIER_WEIGHT_FLAT)
 
 
+# SHADBALA CAPACITY MULTIPLIER (S186 -- the dasha-lord-strength layer).
+# WHY: the significator term above answers DIRECTION (which target houses the
+# acting lord signifies, and how strongly it signifies them -- KP hierarchy).
+# It does NOT answer CAPACITY: classical dasha doctrine (BPHS Ch.27; "a planet
+# strong in Shadbala gives the full results of its dasha, a weak one meagre
+# results") says a period delivers in proportion to the acting lord's strength.
+# This scales ONLY the significator term by the acting (antardasha) lord's
+# Shadbala ratio = total_rupa / required_rupa, so a weak lord that merely TOUCHES
+# a target house no longer outranks a strong lord on the same house count.
+#
+# WHY THE RATIO, NOT ISHTA/KASHTA PHALA (measured S186, both charts): Ishta Phala
+# is a benefic-TENDENCY measure (sqrt(uchcha*chesta)); our engine already derives
+# direction/benefic-ness from the KP significator, so Ishta double-counts it and
+# mis-demotes a strong FUNCTIONAL benefic that sits far from its exaltation
+# (e.g. a strong 10th-lord low on uchcha). The six-fold TOTAL ratio is pure
+# capacity -- the correct complement to a direction engine -- and is the only
+# measure that satisfied both ground-truth charts without deterioration.
+#
+# THRESHOLD DISCIPLINE:
+#   JUSTIFICATION -- centred at 1.0 = the classical "meets required strength"
+#     point (ratio = total/required), so a lord at exactly its required Shadbala
+#     leaves the score BYTE-IDENTICAL to the pre-S186 model. The DIRECTION
+#     (stronger -> up, weaker -> down, monotonic) is doctrine, not a fit.
+#   SCOPE GUARD -- clamped to [_STRENGTH_LO, _STRENGTH_HI] so one factor can
+#     never dominate the additive score; a planet with no Shadbala entry (the two
+#     nodes Rahu/Ketu -- Shadbala is defined for the 7 classical grahas only) ->
+#     NEUTRAL 1.0, never penalised. Absent/empty strength map -> all 1.0 =
+#     byte-identical (the default, which every pre-S186 caller and test keeps).
+#   TUNING NOTE -- the CLAMP BOUNDS are the one free parameter; widen/narrow them
+#     only on a multi-chart back-test (probe_timing_backtest_baseline.py), never
+#     to make a particular window win. The centre (1.0) and monotonicity are not
+#     tunable (they are doctrine).
+_STRENGTH_LO = 0.5
+_STRENGTH_HI = 1.5
+
+
+def _strength_mult(strength_map, lord) -> float:
+    """Capacity multiplier for the acting lord from its Shadbala ratio.
+
+    `strength_map` is {planet_name: ratio} or None. A lord absent from the map
+    (the nodes, or no Shadbala supplied at all) -> 1.0 (NEUTRAL, never penalised),
+    which also makes the default (None) byte-identical to the pre-S186 ranker.
+    The ratio is clamped to [_STRENGTH_LO, _STRENGTH_HI]."""
+    if not strength_map or lord not in strength_map:
+        return 1.0
+    ratio = strength_map.get(lord)
+    try:
+        r = float(ratio)
+    except (TypeError, ValueError):
+        return 1.0
+    return max(_STRENGTH_LO, min(_STRENGTH_HI, r))
+
+
+# ISHTA/KASHTA QUALITY TAG (S186 -- a DESCRIPTOR, never a rank lever).
+# Ishta/Kashta Phala (net = ishta - kashta, BPHS Ch.27) is the acting lord's
+# benefic-vs-malefic TENDENCY -- the lived "gainful vs draining" texture of a
+# period. It is DELIBERATELY NOT in the score: scoring by it inverts a strong-
+# but-strained window below a weak-but-benefic one (measured S186, both ground-
+# truth charts). So it rides ALONGSIDE each window as a qualitative label the
+# interpreter may convey, and it NEVER changes the order (which stays capacity-
+# driven via the Shadbala ratio).
+#   THRESHOLD DISCIPLINE: the +/-15 band is a DESCRIPTOR cut, not a score gate --
+#   it only chooses the wording of a label that carries no ranking weight, so it
+#   cannot reorder or drop a window. net is on the JHora [0,60]-each scale, so
+#   +/-15 is a quarter-scale lean; widen/narrow it freely, it is cosmetic. A lord
+#   with no Ishta (the two nodes) -> no tag.
+_QUALITY_GAINFUL = 15.0
+_QUALITY_STRAINED = -15.0
+
+
+def _quality_tag(net_map, lord) -> str | None:
+    """A gainful/strained/mixed label from the acting lord's Ishta-Kashta net,
+    or None when no Ishta is available (nodes / absent map). PURE METADATA --
+    the caller must never let it touch a score."""
+    if not net_map or lord not in net_map:
+        return None
+    try:
+        net = float(net_map[lord])
+    except (TypeError, ValueError):
+        return None
+    if net >= _QUALITY_GAINFUL:
+        return "gainful"
+    if net <= _QUALITY_STRAINED:
+        return "strained"
+    return "mixed"
+
+
 # THRESHOLD (S158, ruled by Sulabh): a timing answer LEADS with the strongest
 # converging window inside this many years from now, not the lifetime peak.
 #   JUSTIFICATION -- product ruling, not a fit to any chart: "when will X improve"
@@ -261,6 +348,8 @@ def rank_windows(
     natal_saturn_house: int | None,
     *,
     signator_tiers: dict[str, dict[int, int | None]] | None = None,
+    planet_strength: dict[str, float] | None = None,
+    planet_net: dict[str, float] | None = None,
 ) -> list[dict]:
     """Score every antardasha by convergence toward `target_houses`.
 
@@ -307,8 +396,11 @@ def rank_windows(
             # role weight scaled by the acting lord's KP tier for that house. With
             # no tier map this is sum(weights[h]) -- byte-identical to pre-S161.
             tier_map = (signator_tiers or {}).get(ad_lord) or {}
-            sig_score = W_SIG * sum(weights[h] * _sig_weight(tier_map, h)
-                                    for h in sig_all)
+            # S186: scale the significator (DIRECTION) term by the acting lord's
+            # Shadbala CAPACITY. Default (no map / node) -> 1.0 = byte-identical.
+            strength = _strength_mult(planet_strength, ad_lord)
+            sig_score = W_SIG * strength * sum(weights[h] * _sig_weight(tier_map, h)
+                                               for h in sig_all)
 
             t = transit_periods.get(f"{ad_lord}|{start}") or {}
             hl = t.get("saturn_house_from_lagna")
@@ -347,6 +439,17 @@ def rank_windows(
                                 "contact on a target house [milestone]")
             if jupiter_hits:
                 why_bits.append(f"Jupiter transit contacts {','.join(map(str, jupiter_hits))}")
+            if sig_hits and abs(strength - 1.0) >= 0.01:
+                why_bits.append(
+                    f"{ad_lord} Shadbala capacity x{strength:.2f} "
+                    f"({'strong' if strength > 1.0 else 'weak'} deliverer)")
+            # QUALITY TAG (S186): Ishta/Kashta of the acting lord -- gainful vs
+            # strained TEXTURE. Metadata only; computed AFTER score, added to no
+            # term, so it can never reorder. None for nodes / absent Ishta.
+            quality = _quality_tag(planet_net, ad_lord)
+            if quality in ("gainful", "strained"):
+                why_bits.append(f"period texture: {quality} "
+                                f"(Ishta/Kashta of {ad_lord})")
 
             out.append({
                 "md_lord": md_lord, "ad_lord": ad_lord,
@@ -355,6 +458,7 @@ def rank_windows(
                 "sig_hits": sig_hits, "md_supports": md_supports,
                 "transit_hits": transit_hits, "is_saturn_return": is_return,
                 "jupiter_hits": jupiter_hits,
+                "quality": quality,
                 "why": "; ".join(why_bits),
             })
 
@@ -396,8 +500,24 @@ def build_timing_ranking(
         sat = ((chart_facts.get("planet_positions") or {}).get("Saturn") or {})
         natal_saturn_house = sat.get("house") if isinstance(sat.get("house"), int) else None
 
+        # Shadbala CAPACITY (S186). {planet: total/required ratio} for the 7
+        # classical grahas; nodes have no Shadbala -> omitted -> neutral in the
+        # ranker. Absent/malformed shadbala -> empty map -> byte-identical to the
+        # pre-S186 ranker (capacity scaling simply does not apply).
+        planet_strength = {}
+        planet_net = {}
+        for _p, _v in (((chart_facts.get("shadbala") or {}).get("planets")) or {}).items():
+            if isinstance(_v, dict) and isinstance(_v.get("ratio"), (int, float)):
+                planet_strength[_p] = float(_v["ratio"])
+            # S186 quality tag: Ishta/Kashta net (added by shadbala_facts). Absent
+            # on an older fact block -> no tag, ranking unchanged.
+            if isinstance(_v, dict) and isinstance(_v.get("net"), (int, float)):
+                planet_net[_p] = float(_v["net"])
+
         windows = rank_windows(tree, sigs, periods, weights, natal_saturn_house,
-                               signator_tiers=tiers)
+                               signator_tiers=tiers,
+                               planet_strength=planet_strength or None,
+                               planet_net=planet_net or None)
         if not windows:
             return {}
         # FIVE-YEAR LEAD (S158). The strongest window overlapping the next five
