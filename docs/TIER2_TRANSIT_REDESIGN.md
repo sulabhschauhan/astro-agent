@@ -1,9 +1,37 @@
 # Tier 2 — Transit Sub-Model Redesign (SCOPING, not built)
 
-**Status:** SCOPING ONLY as of S187. No code written. This document is the case
-for a change that needs Sulabh's ratification before any implementation, exactly
-like `docs/CORPUS_ROLE_TAGGING_DESIGN.md`. Every doctrinal claim below is pinned
-to a verified source (repo book file:line, or a labelled web tradition).
+**Status:** CONCLUDED S187 — transit-as-window-ranker is NOT viable; keep the
+significator+capacity core. The scope below is retained as the record of what was
+considered and why it was dropped. Do NOT re-open the transit ranker redesign
+without a NEW vetted mechanism and a measurement that beats its base rate.
+
+## 0. OUTCOME (S187 — measured, concluded; read this first)
+
+Two vetted transit mechanisms were measured on the AA N=10 sample with a null model
+(event date vs 40 random dates/chart). BOTH failed to discriminate:
+
+- **KP star-agreement** (`scripts/probe_kp_agreement.py`): event vs random ~identical
+  (mean agreeing-bodies 7.41 vs 7.31; P(any)=1.00 both). The KP significator table is
+  so broad that a timer is in a significator's star at almost any date — near-saturated.
+  Its only narrower (sub-lord) is a PROMISE gate per the S186 lock, not a ranker.
+- **Ashtakavarga transit favourability** (`scripts/probe_av_transit.py`): slow-planet
+  SAV and FAVORABLE-rate at events ~= random (ALL lift −0.55 SAV, −0.05 fav; career
+  even went the wrong way). And PVR's own constraint (quoted in `av_transit_scorer`)
+  says AV transit "can only be used to fine-tune a prediction to a few days" — a
+  day-scale tool, never a multi-year WINDOW ranker. We were misusing it.
+
+**Conclusion:** at the window/date granularity we can compute, transit does not add a
+discriminating signal — consistent with doctrine (transit is a subordinate, day-scale
+fine-tuner nested in the dasha). The honest ranker is the **significator (KP tiers) +
+Shadbala capacity** core; W_ACT/W_JUP stay as minimal corroboration (the S187 ablation
+showed W_ACT still helps DEATH). The Saturn-return bonus (W_RET) was removed (Tier 1,
+commit f5c771a). No further transit scoring is wired. Honest ceiling: marriage/career
+timing stays modest; death is sharpest; there is no interpretation oracle.
+
+---
+
+**Original scope (retained as record):** Every doctrinal claim below is pinned to a
+verified source (repo book file:line, or a labelled web tradition).
 
 **Provenance:** S186 pilot finance-timing miss → S187 built an AA-rated N=10
 Astro-Databank back-test (`scripts/probe_timing_backtest_adb.py`,
