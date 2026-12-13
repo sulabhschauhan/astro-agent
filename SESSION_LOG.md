@@ -2,6 +2,45 @@
 
 > ARCHIVES: Sessions 19-66 -> `SESSION_LOG_ARCHIVE_S19-S66.md` (split at S81); Sessions 67-104 -> `SESSION_LOG_ARCHIVE_S67-S104.md` (split at S105); Sessions 105-145 -> `SESSION_LOG_ARCHIVE_S105-S145.md` (split at S146, S151); Sessions 146-160 -> `SESSION_LOG_ARCHIVE_S146-S160.md` (split at S169). This live file holds head-matter + S161 onward.
 
+## S186 (2026-12-13) -- TIMING-RANKER STRENGTH LAYER (Shadbala capacity for RANKING + Ishta/Kashta as a QUALITY TAG), driven by a pilot finance-timing miss + a 2nd ground-truth chart. Deep diagnose -> source-vetted -> tested-before-implement -> committed+pushed+deployed. **The METHOD DISCIPLINE here is the main takeaway; do not re-derive, do not get swayed.** (No real birth data in this log, per the standing rule.)
+
+### What triggered it
+A pilot user's finance Q&A on prod returned a wrong financial timeline: it led with "late 2018-2020 is your strongest window," **omitted his real best period**, and framed his student years as an income period. Pulled the full run from prod telemetry (Railway console -> `qa_content` + `trace.timing_ranking` on the `/app/appdata` volume). Reproduced locally and compared against a 2nd chart whose owner's events we know, as a second ground truth.
+
+### Root-cause chain (ALL verified, not assumed)
+1. **The interpreter is FAITHFUL** -- it reported the deterministic `timing_ranker`'s #1 window verbatim. The wrong dates are the RANKER's, not the LLM's. (S185 voice work held: it correctly suppressed the far-future lifetime peak.)
+2. The false "strongest" window was the **domain-blind Saturn-return bonus** (`W_RET=2.0`, the largest weight): natal Saturn aspects two of the wealth houses, so the Saturn return fired +2.0 on those windows. **BUT demoting the return is SPLIT EVIDENCE** -- on the 2nd chart the SAME return window was genuinely that person's best, so the bonus did the RIGHT thing there. **=> DO NOT touch W_RET without multi-chart + source basis. Parked.**
+
+### Candidate fixes -- TESTED against 2 ground-truth charts, most REJECTED (recorded so they are not re-proposed)
+- **Loss-house cancellation (6/8/12 negative for wealth):** REJECTED -- creates inversions in BOTH charts (a planet signifies gain AND loss houses, so subtracting on loss-signification crashes genuinely-good periods).
+- **Earning-age floor in the ranker:** WITHDRAWN -- **Sulabh ruling: the calculator just calculates; age/plausibility is the INTERPRETER's job** (DOB already in the fact block, S185). A calculator does not model "what cancels / couldn't have earned yet."
+- **KP sub-lord decider as a RANKING lever:** REJECTED for ranking -- measured, it does NOT discriminate windows. **WHY (pinned from KP Readers primary text):** the cuspal sub-lord is a **PROMISE/DENIAL gate** ("will the matter fructify at all") -- NOT a magnitude ranker. Different question. (Astro-secrets KP Pt3 l.2189+ "sub lord is the deciding factor"; money houses = 2,6,10,11 at Pt3 l.2850-2886; a planet gives its STAR LORD's results first even at max strength -- Pt2 l.4812-4843.)
+- **Ishta/Kashta Phala as a RANKING lever:** REJECTED for ranking -- it inverts a STRONG-but-strained period below a WEAK-but-benefic one; it FAILS the pilot (a strong functional 10th-lord far from exaltation has low Ishta, so Ishta demotes his best window). Ishta double-counts the DIRECTION the KP significators already supply.
+
+### What WORKED and was implemented (the only validated change)
+- **RANKING = Shadbala TOTAL RATIO (capacity) on the antardasha significator term.** `clamp(total/required, 0.5, 1.5)`, centred at 1.0 (meets-required = byte-identical to pre-S186); nodes neutral; absent map = byte-identical (every old caller/test safe). **Reasoning (source-anchored):** KP significators already give DIRECTION (which houses, how strongly); BPHS Ch.27 says a dasha delivers in proportion to its lord's STRENGTH -- the missing CAPACITY term. The six-fold TOTAL ratio (not Ishta) is the right complement to a direction engine. Fixes the pilot's one confirmed inversion (his real-best antardashas rise above his "normal" one), preserves the 2nd chart's ordering, marriage anchor stays #1.
+- **QUALITY = Ishta/Kashta net as a per-window DESCRIPTOR tag** (gainful / strained / mixed), surfaced in `why` for the interpreter, **computed AFTER the score, added to no term -> NEVER reorders** (verified: ordering byte-identical with/without the tag). Ishta IS vetted + real: it captures benefic-vs-malefic TEXTURE. It MATCHES the 2nd chart's lived texture (a known expense-squeeze reads strained; an income-rise reads gainful) but **CONTRADICTS the pilot's self-report** (his "best" window reads malefic, his "normal" reads benefic). **Kept per Sulabh: Ishta is fundamentally vetted; don't drop doctrine because a pilot's self-reported "best" may be a generalized number -- he will re-validate with the pilot.**
+- **`shadbala_facts`** now exposes `ishta_phala/kashta_phala/net` per planet (JHora-validated `ishta_kashta` module, fail-soft). **`fact_store` SCHEMA_VERSION 8->9** so cached charts rebuild to get `net` (the ratio ranking uses `ratio`, already in v8, so it works on stale files; only the quality tag needs the bump).
+
+### Regression + live outcome
+- Full offline suite: **5461 pass**, 0 new failures (only the 3 pre-existing `nature_reading` gender-stub fails, exactly the S185 baseline). Validated through the real production path.
+- **Commits (pushed to wip/interpretive-pilot -> Railway):** `a7f9c8c` (ranker: ratio weighting + Ishta tag), `2af9c21` (schema v8->v9).
+- **Pilot's NEW LLM answer** (ran gpt-6-luna on his VERBATIM question, history=[], no hardcoding): now surfaces the right career-and-income sub-window (inside his real best period); the false "strongest" headline is GONE; student years reframed as learning/skill not income; Ishta texture surfaced ("though expenses could also rise"). **One remaining over-rate:** a weak-but-benefic recent window is still called "notable" though the pilot said it was normal -- a data point for his re-validation.
+
+### STANDING METHOD DISCIPLINE (Sulabh, this session -- the thing not to lose)
+1. **TEST BEFORE IMPLEMENT, then VERIFY FROM SOURCE BOOKS -- never jump to a conclusion.** Exactly as done here for KP (sub-lord) and Ishta: pin the rule in the primary text (KP Readers, BPHS) BEFORE coding. A fix that merely "improves the numbers" on a chart is NOT accepted until grounded in a renowned vetted source.
+2. **NO hardcoding, NO manually-designed heuristics.** Only FUNDAMENTAL, renowned, vetted-source mechanisms. Parameters from calcs; importance/doctrine from the corpus (same spirit as the longevity lock). Research the books + JSON we already have; online search only legitimate sources.
+3. **N=2 is too thin.** Use **AA-rated (birth-certificate) Astro-Databank** charts for timing validation.
+4. **VALIDATE ON MARRIAGE / CAREER / DEATH ONLY -- NOT wealth.** Wealth dates are not reliably documented (an entrepreneur can start under huge loan / at a loss), so the ranking can't be verified on them. **Sulabh's thesis: fix the fundamentals on marriage/career/death and finance is fundamentally fixed too** (same ranker, same planner-emitted houses).
+5. **Chart-MATH correctness:** validate vs JPL Horizons (DE441; MIT harness RoxyAPI/astrology-api-benchmark) + JHora/AstroSage. Distinct from timing validation.
+6. There is **NO "question->expected answer" oracle** for interpretation (matches the fidelity-not-truth charter); only chart-math and event-TIMING are verifiable.
+
+### NEXT SESSION -- START HERE
+1. Build a small timing backtest from **AA-rated ADB charts** (marriage/career/death events ONLY): run our ranker, check the real event lands in a high-ranked window. Turns N=2 into a real sample.
+2. Before changing ANYTHING from that: pin the mechanism in a vetted source book (we have KP Readers, BPHS, Phaladeepika, Saravali, Lal Kitab, Tajika PDFs + the domain-tag JSONs). No hardcoding.
+3. Open/parked: the **W_RET (Saturn-return) domain-blindness** -- split evidence; only revisit with ADB N>2 + a source basis.
+4. Pilot re-validation owed (Sulabh): confirm the "normal vs notable" recent window, and whether the "best period" was a generalized number -- feeds the Ishta-tag question.
+
 ## S185 (2026-12-08) -- SHIP S183/S184 TO PROD + RETIRE PER-FEATURE FLAGS + INTERPRETER VOICE REWRITE (one astrologer, answer-first, real-life age-aware timing) + READING TIMEOUT FIX + LIVE PROD DEBUG (false "I can't" banner, ghost-cookie 402, wider layout). Sulabh-driven, iterative: build -> he live-tests on prod -> diagnose via Railway logs/telemetry -> fix. **ALL PUSHED LIVE** (wip/interpretive-pilot auto-deploys to Railway).
 
 ### Shipped the held S183+S184 work to prod
