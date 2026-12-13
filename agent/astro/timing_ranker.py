@@ -26,14 +26,12 @@ weights 1.0 the scoring is byte-identical to S144. A house at weight 0.0 is
 nothing to the score and is not reported as a hit. The math is fully additive,
 so a future negative weight (a penalising house) needs no code change here.
 
-THE FOUR SIGNALS (all already computed elsewhere; this only scores them):
+THE SIGNALS (all already computed elsewhere; this only scores them):
   1. significator convergence -- does the ANTARDASHA lord signify a target
      house (KP, agent.calculations.kp.significator_engine)?  [+W_SIG * weight each]
   2. mahadasha theme -- does the MD lord signify a POSITIVE-weight target house?  [+W_MD]
   3. transit corroboration -- does transiting Saturn CONTACT a positive-weight
      target house during the sub-period?  [+W_ACT]
-  4. Saturn RETURN -- Saturn transiting its OWN natal house whose natal position
-     contacts a positive-weight target house.  [+W_RET]
 
 WEIGHTS (THRESHOLD DISCIPLINE -- justified independently of any chart's
 "right" answer; NEVER tune these so a particular window wins):
@@ -46,22 +44,22 @@ WEIGHTS (THRESHOLD DISCIPLINE -- justified independently of any chart's
   W_ACT 1.0  -- a slow-planet transit contacting a target house is the
                 classical dasha-transit cross-check; on par with one
                 significator hit.
-  W_RET 2.0  -- a Saturn return (own natal house) re-activating its natal
-                contact on a target house is milestone-grade. W_RET > W_ACT
-                because a return is categorically rarer/stronger than a passing
-                aspect -- a first-principles ordering, not a fit to any answer.
-                SCOPE GUARD: fires only when the natal Saturn position actually
-                contacts a POSITIVE-weight target house, so it can never reward an
-                astrologically irrelevant return.
-  TUNING NOTE: W_RET is the pivotal weight. If more reference charts show a
-  return over-/under-weighted, adjust HERE with a recorded justification -- do
-  not add per-scenario logic in the interpreter prompt.
+  (W_RET, a standalone Saturn-RETURN bonus, was REMOVED S187. It was dual-
+  invalidated: (1) measured net-harmful on an AA-rated N=10 Astro-Databank
+  back-test -- removing it improved or tied EVERY event category (marriage/
+  career/death) with no new misses (scripts/probe_saturn_ablation.py); (2)
+  unsourced -- it fired on Saturn over its OWN NATAL house (the WESTERN return,
+  a maturation marker), which classical Vedic gochara does not make an event
+  trigger, and BPHS/KP make Saturn's transit SUBORDINATE to the dasha ("what is
+  not indicated in the natal chart cannot materialize", KP Readers). Do NOT
+  re-add a Saturn-return term without a source basis. Detail -> SESSION_LOG S187.
+  Reshaping the WHOLE transit sub-model to be subordinate/gated is Tier 2.)
 
-TRANSIT SCOPE: Saturn AND Jupiter. Saturn carries the 3rd/7th/10th aspects,
-its Sade-Sati phase and the return bonus; Jupiter (the natural marriage/
-children benefic) carries its 5th/7th/9th aspects as a positive activation
-(W_JUP). Both come from build_transit_facts's per-antardasha snapshot. Other
-transiting bodies are not yet scored.
+TRANSIT SCOPE: Saturn AND Jupiter. Saturn carries the 3rd/7th/10th aspects;
+Jupiter (the natural marriage/children benefic) carries its 5th/7th/9th aspects
+as a positive activation (W_JUP). Both come from build_transit_facts's
+per-antardasha snapshot. Other transiting bodies are not yet scored (Tier 2
+would add the KP timers Sun/Moon/Rahu/Ketu and subordinate transit to the dasha).
 
 Python 3.11.
 """
@@ -75,7 +73,9 @@ logger = logging.getLogger(__name__)
 W_SIG = 1.0
 W_MD = 0.5
 W_ACT = 1.0
-W_RET = 2.0
+# W_RET (Saturn-return bonus) REMOVED S187 -- dual-invalidated (net-harmful on the
+# AA N=10 back-test + unsourced Western concept subordinate to the dasha). See the
+# module docstring. Do not re-add without a source basis.
 W_JUP = 1.0    # Jupiter transit (the natural marriage/children benefic) contacting a
                # target house -- a first-order positive activation, symmetric to
                # Saturn's W_ACT. No return concept (Jupiter's 12-yr cycle is not
@@ -358,19 +358,16 @@ def rank_windows(
     first. Each item:
         {md_lord, ad_lord, start, end, phase, score,
          sig_hits: [houses], md_supports: bool, transit_hits: [houses],
-         is_saturn_return: bool, jupiter_hits: [houses], why: str}
+         jupiter_hits: [houses], why: str}
     Reported *_hits list only POSITIVE-weight houses (the ones that scored).
     Pure and deterministic; never raises for ordinary malformed rows (skips
-    them). `natal_saturn_house` None disables only the return signal.
+    them). `natal_saturn_house` is accepted for signature stability (and the
+    planned Tier-2 transit redesign, which will use natal positions) but NO
+    LONGER affects scoring -- the Saturn-RETURN bonus was removed S187.
     """
     weights = _normalise_targets(target_houses)
     targets = set(weights)                       # every house is still a valid match
     positive = {h for h, w in weights.items() if w > 0}
-    natal_contact = (_saturn_contact_houses(natal_saturn_house)
-                     if natal_saturn_house else set())
-    # A return only matters if the natal contact lands on a house that actually
-    # counts (positive weight) -- a return onto a zeroed obstacle house is noise.
-    natal_return_relevant = bool(natal_contact & positive)
 
     out: list[dict] = []
     for node in mahadasha_tree or []:
@@ -405,13 +402,9 @@ def rank_windows(
             t = transit_periods.get(f"{ad_lord}|{start}") or {}
             hl = t.get("saturn_house_from_lagna")
             transit_hits: list[int] = []
-            is_return = False
             if isinstance(hl, int):
                 contact = _saturn_contact_houses(hl) & targets
                 transit_hits = sorted(h for h in contact if weights[h] > 0)
-                is_return = (natal_saturn_house is not None
-                             and hl == natal_saturn_house
-                             and natal_return_relevant)
 
             jl = t.get("jupiter_house_from_lagna")
             jupiter_hits: list[int] = []
@@ -422,7 +415,6 @@ def rank_windows(
             score = (sig_score
                      + (W_MD if md_supports else 0.0)
                      + (W_ACT if transit_hits else 0.0)
-                     + (W_RET if is_return else 0.0)
                      + (W_JUP if jupiter_hits else 0.0))
             if score <= 0:
                 continue  # a window with no signal toward the target is not a candidate
@@ -434,9 +426,6 @@ def rank_windows(
                 why_bits.append(f"under {md_lord} MD (also a significator)")
             if transit_hits:
                 why_bits.append(f"Saturn transit contacts {','.join(map(str, transit_hits))}")
-            if is_return:
-                why_bits.append("Saturn RETURN to natal house re-firing its natal "
-                                "contact on a target house [milestone]")
             if jupiter_hits:
                 why_bits.append(f"Jupiter transit contacts {','.join(map(str, jupiter_hits))}")
             if sig_hits and abs(strength - 1.0) >= 0.01:
@@ -456,7 +445,7 @@ def rank_windows(
                 "start": start, "end": ad.get("end"), "phase": phase,
                 "score": round(score, 2),
                 "sig_hits": sig_hits, "md_supports": md_supports,
-                "transit_hits": transit_hits, "is_saturn_return": is_return,
+                "transit_hits": transit_hits,
                 "jupiter_hits": jupiter_hits,
                 "quality": quality,
                 "why": "; ".join(why_bits),
@@ -582,8 +571,7 @@ def render_ranking(ranking: dict, limit: int = 6) -> str:
         f"{','.join(map(str, targets))} -- KP significators of the acting lords "
         f"plus Saturn/Jupiter-transit corroboration; higher = stronger multi-system "
         f"agreement). Treat this as a computed FACT: EXPLAIN the windows in plain "
-        f"terms; do NOT re-order them from your own priors. A Saturn RETURN "
-        f"re-firing a natal contact is a milestone trigger, not an obstacle.",
+        f"terms; do NOT re-order them from your own priors.",
         "",
         "HOW TO LEAD THE ANSWER:",
     ]

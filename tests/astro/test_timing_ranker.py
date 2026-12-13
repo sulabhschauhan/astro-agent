@@ -6,11 +6,17 @@ house-from-lagna / dasha windows for the Sulabh reference chart, transcribed
 from a live pilot fact block, so the test validates the actual production case
 without needing swisseph.
 
-Covers: (1) the marriage ranking matches the desktop benchmark (Mercury-Rahu
-top, Mercury-Mercury second) and is DERIVED, not tuned; (2) the ranker is
-domain-neutral -- changing the target houses reorders the windows; (3) the
-Saturn-return scope guard -- the milestone bonus fires only when natal Saturn
-actually contacts a target house.
+Covers: (1) the marriage ranking is SIGNIFICATOR-DRIVEN (Mercury-Mercury, which
+signifies the core marriage houses 2 & 7, tops) and is DERIVED, not tuned;
+(2) the ranker is domain-neutral -- changing the target houses reorders the
+windows; (3) natal Saturn is inert -- the Saturn-RETURN bonus was removed S187.
+
+S187: the Saturn-return bonus (W_RET=2.0) was removed as dual-invalidated
+(net-harmful on an AA N=10 back-test + unsourced; see the module docstring and
+SESSION_LOG S187). Pre-S187 these tests asserted Mercury-Rahu topped marriage
+"because the return breaks the tie" -- that was the over-trusted S144 design-fit
+anchor. With the return gone, Mercury-Mercury correctly tops on SIGNIFICATOR
+convergence alone (2 hits on 2 & 7), which is the source-faithful signal.
 """
 from __future__ import annotations
 
@@ -59,20 +65,24 @@ def _rank(target, natal=_NATAL_SATURN_HOUSE):
     return tr.rank_windows(_tree(), _SIG, _periods(), target, natal)
 
 
-def test_marriage_top_window_is_mercury_rahu():
+def test_marriage_top_window_is_mercury_mercury():
+    # S187: significator-driven. Mercury-Mercury signifies BOTH core marriage
+    # houses 2 & 7 (two sig hits), so it tops -- no Saturn-return bonus involved.
     w = _rank({2, 7, 11})
     top = w[0]
-    assert (top["md_lord"], top["ad_lord"], top["start"]) == ("Mercury", "Rahu", "28 Jan 2018")
-    assert top["is_saturn_return"] is True
-    assert top["sig_hits"] == [2] and top["transit_hits"] == [7]
+    assert (top["md_lord"], top["ad_lord"], top["start"]) == ("Mercury", "Mercury", "1 Aug 2008")
+    assert "is_saturn_return" not in top              # the return signal is gone (S187)
+    assert top["sig_hits"] == [2, 7] and top["transit_hits"] == [7]
 
 
-def test_marriage_second_is_mercury_mercury_below_rahu():
+def test_mercury_rahu_now_ranks_below_mercury_mercury_after_return_removed():
+    # S187 regression: pre-S187 Mercury-Rahu (28 Jan 2018) topped ONLY because the
+    # Saturn return added +2.0. With the return removed it must fall below the
+    # significator-driven Mercury-Mercury -- the whole point of the S187 change.
     w = _rank({2, 7, 11})
-    second = w[1]
-    assert (second["md_lord"], second["ad_lord"]) == ("Mercury", "Mercury")
-    assert second["is_saturn_return"] is False
-    assert w[0]["score"] > second["score"]           # the return breaks the tie
+    mm = next(x for x in w if (x["md_lord"], x["ad_lord"]) == ("Mercury", "Mercury"))
+    mr = next(x for x in w if (x["md_lord"], x["ad_lord"]) == ("Mercury", "Rahu"))
+    assert mm["score"] > mr["score"]
 
 
 def test_venus_never_tops_marriage():
@@ -93,12 +103,17 @@ def test_ranker_is_domain_neutral():
     assert any(x["sig_hits"] for x in career_venus)    # Venus signifies 6,10 -> real for career
 
 
-def test_saturn_return_scope_guard():
-    # If natal Saturn sat in a house whose contacts miss the target set, the
-    # return bonus must NOT fire even when Saturn transits that house.
-    # Natal Saturn in house 5 contacts {5,7,11,2}; against target {6,10} -> no contact.
-    w = tr.rank_windows(_tree(), _SIG, _periods(), {6, 10}, natal_saturn_house=5)
-    assert all(x["is_saturn_return"] is False for x in w)
+def test_natal_saturn_house_is_inert_after_return_removal():
+    # S187: the Saturn-RETURN bonus is gone. natal_saturn_house is still accepted
+    # (signature stability + reserved for the Tier-2 transit redesign) but must NOT
+    # change any score -- natal in 1, in 5, or None all produce identical rankings,
+    # and no window carries the old is_saturn_return key.
+    base = {(x["md_lord"], x["ad_lord"], x["start"]): x["score"]
+            for x in tr.rank_windows(_tree(), _SIG, _periods(), {2, 7, 11}, None)}
+    for natal in (1, 5, 11):
+        w = tr.rank_windows(_tree(), _SIG, _periods(), {2, 7, 11}, natal)
+        assert {(x["md_lord"], x["ad_lord"], x["start"]): x["score"] for x in w} == base
+        assert all("is_saturn_return" not in x for x in w)
 
 
 def test_no_signal_windows_are_dropped():
@@ -141,16 +156,15 @@ def test_weighted_all_ones_equals_set_path():
     assert [(_key(a), a["score"]) for a in from_set] == [(_key(b), b["score"]) for b in from_dict]
 
 
-def test_marriage_role_weighted_top_still_mercury_rahu_same_score():
+def test_marriage_role_weighted_top_still_mercury_mercury_same_score():
     # The whole point: zeroing the 8th must NOT disturb the validated #1 window.
+    # S187: the #1 is now Mercury-Mercury (significator-driven); it signifies 2 & 7,
+    # not 8, so zeroing the 8th leaves its score unchanged.
     flat = _rank({2, 7, 8, 11})            # planner's raw emission (8 included)
     weights = hr.weighted_targets(["marriage"], [2, 7, 8, 11])
     weighted = tr.rank_windows(_tree(), _SIG, _periods(), weights, _NATAL_SATURN_HOUSE)
     top = weighted[0]
-    assert (top["md_lord"], top["ad_lord"], top["start"]) == ("Mercury", "Rahu", "28 Jan 2018")
-    assert top["is_saturn_return"] is True
-    # Mercury-Rahu scores only on promotion houses (2 sig, 7 transit) + return,
-    # so its score is unchanged whether or not the 8th is zeroed.
+    assert (top["md_lord"], top["ad_lord"], top["start"]) == ("Mercury", "Mercury", "1 Aug 2008")
     flat_top = next(w for w in flat if _key(w) == _key(top))
     assert top["score"] == flat_top["score"]
 
@@ -190,7 +204,7 @@ def test_build_timing_ranking_reports_only_positive_houses():
     weights = hr.weighted_targets(["marriage"], [2, 7, 8, 11])
     ranking = tr.build_timing_ranking(facts, weights)
     assert ranking["target_houses"] == [2, 7, 11]
-    assert ranking["windows"][0]["ad_lord"] == "Rahu"
+    assert ranking["windows"][0]["ad_lord"] == "Mercury"   # S187: significator-driven top
 
 
 # --- S158: five-year lead window ------------------------------------------------
@@ -201,7 +215,7 @@ def _syn_facts(periods_extra=None, ads=None):
     """A controlled synthetic chart: one MD 'M' whose lord and three AD lords all
     signify house 7, so every window scores 1.5 (1 significator + 0.5 MD). C also
     gets a Saturn transit contacting 7 (+1 -> 2.5), making it the lifetime peak.
-    Saturn natal house is None, so the return bonus is disabled."""
+    Saturn natal house is None (immaterial since S187 removed the return bonus)."""
     sig = {"M": [7], "A": [7], "B": [7], "C": [7]}
     ads = ads if ads is not None else [
         {"lord": "A", "start": "1 Jan 2020", "end": "1 Jan 2022"},   # past of 2027
@@ -215,7 +229,7 @@ def _syn_facts(periods_extra=None, ads=None):
         "dasha_periods": {"mahadasha_tree": tree},
         "kp_planet_significations": {"planet_significations": sig},
         "transits": {"periods": periods},
-        "planet_positions": {"Saturn": {"house": None}},  # disable return bonus
+        "planet_positions": {"Saturn": {"house": None}},  # natal Saturn (inert since S187)
     }
 
 
