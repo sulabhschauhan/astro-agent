@@ -87,7 +87,10 @@ def build_transit_facts(chart: dict, chart_facts: dict) -> dict:
                                          "sade_sati_phase": str,
                                          "jupiter_sign": str | None,
                                          "jupiter_house_from_lagna": int | None,
-                                         "jupiter_retrograde": bool | None}, ...}}
+                                         "jupiter_retrograde": bool | None,
+                                         "all_bodies": {"<graha>": {"house_from_lagna": int,
+                                                                    "house_from_moon": int,
+                                                                    "nakshatra": int}, ...}}, ...}}
         Never raises.
     """
     try:
@@ -160,7 +163,16 @@ def _snapshot(period_row: dict, natal_asc_lon: float, natal_moon_lon: float,
     # Saturn-only view was blind to. Same snapshot, no extra ephemeris call;
     # fail-soft to None if Jupiter is somehow absent from the placements.
     jupiter = next((p for p in snap.placements if p.planet_name == "Jupiter"), None)
+    # Tier 2 Phase A: every graha's transit context from the SAME snapshot (data
+    # availability only -- nothing renders or scores from this yet).
+    all_bodies = {
+        p.planet_name: {"house_from_lagna": p.house_from_lagna,
+                        "house_from_moon": p.house_from_moon,
+                        "nakshatra": p.nakshatra}
+        for p in snap.placements
+    }
     return {
+        "all_bodies": all_bodies,
         "saturn_sign": _SIGN_NAMES[saturn_sign_0],
         "saturn_house_from_lagna": saturn.house_from_lagna,
         "saturn_house_from_moon": saturn.house_from_moon,

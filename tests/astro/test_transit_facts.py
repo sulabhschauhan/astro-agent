@@ -79,7 +79,9 @@ def test_build_transit_facts_basic_shape_and_correctness():
                           # S144: Jupiter transit added (marriage/children benefic),
                           # from the same gochara snapshot -- fed to timing_ranker.
                           "jupiter_sign", "jupiter_house_from_lagna",
-                          "jupiter_retrograde"}
+                          "jupiter_retrograde",
+                          # Tier 2 Phase A: all-graha transit context (data only).
+                          "all_bodies"}
     assert isinstance(entry["saturn_sign"], str)
     assert 1 <= entry["saturn_house_from_lagna"] <= 12
     assert 1 <= entry["saturn_house_from_moon"] <= 12

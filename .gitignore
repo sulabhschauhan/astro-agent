@@ -134,3 +134,6 @@ web-ui/*.tsbuildinfo
 
 # CUG tester DB snapshots pulled from prod (PII, never commit)
 data/_cug_snapshots/
+
+# S187 Tier-2 guard: local fact-block snapshot (contains chart-derived data; never commit)
+diagnostics/factblock_baseline.txt
