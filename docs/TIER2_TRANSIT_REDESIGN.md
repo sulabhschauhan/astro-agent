@@ -28,6 +28,14 @@ showed W_ACT still helps DEATH). The Saturn-return bonus (W_RET) was removed (Ti
 commit f5c771a). No further transit scoring is wired. Honest ceiling: marriage/career
 timing stays modest; death is sharpest; there is no interpretation oracle.
 
+**BACKLOG (vetted-by-source only, future, SEPARATE track — not timing-ranker accuracy):**
+the **cuspal sub-lord PROMISE/DENIAL gate** — KP-vetted (KP Readers; the passage the
+S186 lock cites), answering "is this house's matter PROMISED at all in the nativity?"
+It is a GATE, not a window ranker, so it does not conflict with the S186
+sub-lord-is-not-a-ranker lock. Not built. EXCLUDED per Sulabh (S187): improving the
+planner's target-house selection (a real input-quality issue, esp. career — our weakest
+domain — but NOT classical-source doctrine, so it fails the "vetted by the sources" bar).
+
 ---
 
 **Original scope (retained as record):** Every doctrinal claim below is pinned to a
