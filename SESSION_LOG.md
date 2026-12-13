@@ -2,6 +2,29 @@
 
 > ARCHIVES: Sessions 19-66 -> `SESSION_LOG_ARCHIVE_S19-S66.md` (split at S81); Sessions 67-104 -> `SESSION_LOG_ARCHIVE_S67-S104.md` (split at S105); Sessions 105-145 -> `SESSION_LOG_ARCHIVE_S105-S145.md` (split at S146, S151); Sessions 146-160 -> `SESSION_LOG_ARCHIVE_S146-S160.md` (split at S169). This live file holds head-matter + S161 onward.
 
+## S187 (2026-12-13) -- REMOVE W_RET (Saturn-return bonus) + CONCLUDE the TRANSIT REDESIGN, both on an AA-rated N=10 Astro-Databank back-test + source-pinning. Method-first, cautious, one-change-at-a-time, every change guarded by a fact-block DIFF (not just pytest). **ALL PUSHED + DEPLOYED GREEN** (wip/interpretive-pilot -> Railway, after Sulabh lifted the hold). (No real birth data in this log.)
+
+### What triggered it
+Continuation of S186. Sulabh: "build the AA-rated back-test to turn N=2 into a real sample, then only source-vetted changes, no manual design." Then a direct question: is SATURN skewing the ranking, and are our MANUAL weights the problem?
+
+### Method (the thing to keep)
+Parallel subagents (per Sulabh's standing request): 2 sonnet (gather 10 PUBLIC-figure Rodden-AA charts -> `scripts/adb_charts.py`; build the multi-chart back-test) + 1 opus (source-pin Saturn's timing role in the repo books, quotes I then VERIFIED myself). Built `scripts/probe_timing_backtest_adb.py` (honest metrics: strict in-horizon #1 + N>3 discriminating subset vs a chance baseline -- the raw "top-3" headline is inflated by small-N auto-hits) and `scripts/probe_saturn_ablation.py` (monkeypatch module weights, measure-only).
+
+### W_RET removed (Tier 1 -- the one validated improvement)
+DUAL-INVALIDATED: (1) ablation -- removing W_RET=2.0 improved or tied EVERY category with 0 new drops (ALL strict#1 34->38%, disc@3 61->72%, marriage 33->42%, death/career unchanged); it helps nothing. (2) doctrine (verified) -- W_RET fired on Saturn over its OWN NATAL house = the WESTERN return (maturation marker), not the Moon-keyed Sade Sati; KP (file L5532) "what is not indicated in the Natal Chart cannot materialize" + BPHS (L4708) Saturn death-timing is Ashtakavarga-based AND dasha-gated => transit is SUBORDINATE, never co-equal. Removed the weight + is_return logic + is_saturn_return key + the interpreter-prompt return line; `natal_saturn_house` kept inert. Marriage ranking is now SIGNIFICATOR-driven (Mercury-Mercury over the old return-propped Mercury-Rahu -- the over-trusted S144 design-fit anchor). 5 return-dependent tests re-pinned with S187 justification. 5462 offline pass (3 pre-existing nature_reading fails = baseline).
+
+### Transit redesign CONCLUDED -- not a viable window-ranker (Tier 2)
+Scoped `docs/TIER2_TRANSIT_REDESIGN.md`. Phase A (plumbing, zero result impact proven): `transit_facts._snapshot` now exposes `all_bodies` (all 9 grahas' house + nakshatra, reusing compute_gochara). Then measured TWO vetted transit mechanisms on the sample with a null model (event date vs 40 random dates/chart), BOTH null: **KP star-agreement** (`probe_kp_agreement.py`) -- near-saturated (significator table so broad a timer is in a significator's star at almost any date; its only narrower, the sub-lord, is a PROMISE gate per the S186 lock, not a ranker); **Ashtakavarga transit** (`probe_av_transit.py`, via the project's own PVR-cited `score_av_transit`) -- events ~= random, and PVR's OWN constraint says AV transit "can only fine-tune to a few days" (day-scale, not a window ranker). Cross-dasha agreement = not a vetted rule (dropped). DECISION: keep the significator (KP tiers)+Shadbala-capacity core; W_ACT/W_JUP stay minimal corroboration (ablation: W_ACT helps DEATH); no further transit scoring. Recorded in the doc section 0 so no future session re-opens it. BACKLOG (vetted, separate track, NOT built): cuspal sub-lord PROMISE/DENIAL gate.
+
+### The guard (Sulabh's concern, operationalised)
+`scripts/probe_factblock_diff.py` renders the full interpreter-visible deterministic surface (fact block + marriage/career/death rankings) across 11 charts; IDENTICAL before/after = provably zero result impact (the guard for silent result-changes pytest CANNOT catch -- there is no LLM-answer oracle). Stayed IDENTICAL through Phase A and both measurement probes. Baseline gitignored (chart-derived).
+
+### Outcome
+Commits `f5c771a` (W_RET removal) .. `5dccb1e` (backlog) -- 6 total. Sulabh lifted the push-hold; PUSHED (`f712f7f..5dccb1e`) and verified DEPLOYED GREEN on Railway (active deploy = 5dccb1e, "Deployment successful", Online). Honest ceiling acknowledged: marriage/career timing stays modest, DEATH is sharpest, no interpretation oracle. Validation-method + source-pinning discipline held throughout (test -> verify-from-source -> measure-with-null-model -> guard -> one change at a time).
+
+### Carry-forward
+Sulabh's pilot revalidation of the W_RET change (now live). Vetted backlog: cuspal sub-lord PROMISE gate. Explicitly EXCLUDED (not source-doctrine): planner target-house-selection quality (the real career weakness, but an engineering issue, not a vetted lever).
+
 ## S186 (2026-12-13) -- TIMING-RANKER STRENGTH LAYER (Shadbala capacity for RANKING + Ishta/Kashta as a QUALITY TAG), driven by a pilot finance-timing miss + a 2nd ground-truth chart. Deep diagnose -> source-vetted -> tested-before-implement -> committed+pushed+deployed. **The METHOD DISCIPLINE here is the main takeaway; do not re-derive, do not get swayed.** (No real birth data in this log, per the standing rule.)
 
 ### What triggered it
