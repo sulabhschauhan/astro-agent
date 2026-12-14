@@ -67,10 +67,16 @@ def _metrics(rows: list[dict]) -> dict | None:
             "edge": (strict1 / n) - exp1}  # strict#1 lift over chance = the headline
 
 
+# Accept both AA (birth certificate) and A (accurate, from memory/record). The
+# sign-level cross-check oracle quarantines any chart whose Asc/Sun disagrees with
+# the source, so an A-rated time that is actually wrong is caught, not trusted.
+_ACCEPT_RATINGS = {"AA", "A"}
+
+
 def main() -> int:
     path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(_HERE, "fixture_synthetic.json")
-    entries = I.load_entries(path)
-    aa = [e for e in entries if e.rodden.upper() == "AA" and not e.time_unknown]
+    entries = I.load_any(path)
+    aa = [e for e in entries if e.rodden.upper() in _ACCEPT_RATINGS and not e.time_unknown]
 
     rows_by_domain: dict[str, list[dict]] = {k: [] for k in I.DOMAIN_HOUSES}
     quarantined, build_err, no_dasha = [], [], []

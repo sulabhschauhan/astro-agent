@@ -74,3 +74,36 @@ def test_distinct_sevcodes_report():
     rep = I.distinct_sevcodes(entries)
     # the escape-hatch code is present and flagged kind=None
     assert rep["Something : Unclassified Thing"]["kind"] is None
+
+
+def test_load_native_and_sign_oracle(tmp_path):
+    """Hand-compiled native format: loads, maps event kinds directly, and the
+    sign-level cross-check passes with a correct position and quarantines a wrong one."""
+    import json
+    from agent.chart_calculator import SIGNS
+    rec = {"name": "Native, Test", "rodden": "AA", "gender": "M",
+           "dob": "1961-08-04", "tob": "19:24", "time_source": "test",
+           "place": "Honolulu, USA", "lat": 21.3069, "lon": -157.8583,
+           "events": [{"kind": "marriage", "date": "1992-10-03", "desc": "m", "source": "x"},
+                      {"kind": "career", "date": "2008-11-04", "desc": "c", "source": "x"},
+                      {"kind": "wealth", "date": "2000-01-01", "desc": "excluded", "source": "x"}]}
+    p = tmp_path / "native.json"
+    p.write_text(json.dumps([rec]), encoding="utf-8")
+    entries = I.load_native(str(p))
+    assert len(entries) == 1
+    e = entries[0]
+    assert e.rodden == "AA" and e.dob_iso == "1961-08-04"
+    # marriage+career map; the unknown "wealth" kind is dropped from dated_events
+    assert sorted(ev.kind for ev in e.dated_events()) == ["career", "marriage"]
+
+    chart = C.build_chart(e)
+    ayan = chart["meta"]["ayanamsha_lahiri"]
+    # correct tropical signs -> cross-check OK
+    sun_trop = SIGNS[int(((chart["planetary_positions"]["Sun"]["longitude"] + ayan) % 360) // 30)]
+    asc_trop = SIGNS[int(((chart["meta"]["asc_lon_sidereal"] + ayan) % 360) // 30)]
+    e.pos_adb["sun_sign"] = sun_trop[:3].lower()
+    e.pos_adb["asc_sign"] = asc_trop[:3].lower()
+    assert C.cross_check(e, chart)["ok"], "correct signs should pass"
+    # a deliberately wrong ascendant sign -> quarantined
+    e.pos_adb["asc_sign"] = SIGNS[(SIGNS.index(asc_trop) + 3) % 12][:3].lower()
+    assert not C.cross_check(e, chart)["ok"], "wrong Asc sign should fail"

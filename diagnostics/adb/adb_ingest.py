@@ -326,6 +326,80 @@ def load_entries(path: str) -> list[AdbEntry]:
     return [_entry_from_xml(x) for x in root.findall("adb_entry")]
 
 
+def _dmy(iso: str) -> str:
+    try:
+        y, m, d = (int(x) for x in iso.split("-"))
+        return f"{d} {_MONTHS[m]} {y}"
+    except (ValueError, IndexError, AttributeError):
+        return iso or ""
+
+
+def load_native(path: str) -> list[AdbEntry]:
+    """Load a HAND-COMPILED public-figure file (our own schema, NOT ADB's) -> entries.
+
+    Native record: {name, rodden, gender, dob(ISO), tob, time_source, place, lat, lon,
+    pos{sun_sign, asc_sign, ...}, events:[{kind, date(ISO), desc, source}]}. Events
+    carry `kind` directly (no sevcode map). `pos` signs are full names ("Leo"); they
+    are stored as ADB's 3-letter lowercase abbr so cross_check's sign path works.
+    Birth-time confidence lives in `rodden` + `time_source` (our Rodden equivalent).
+    """
+    with open(path, encoding="utf-8") as f:
+        recs = json.load(f)
+    if isinstance(recs, dict):                      # tolerate {"charts":[...]}
+        recs = recs.get("charts") or recs.get("entries") or []
+    out: list[AdbEntry] = []
+    for i, r in enumerate(recs):
+        pos = r.get("pos") or {}
+
+        def _abbr(sign):
+            return str(sign)[:3].lower() if sign else ""
+        events = []
+        for ev in r.get("events") or []:
+            kind = str(ev.get("kind", "")).lower().strip()
+            iso = ev.get("date") or None
+            yr = None
+            if iso and len(iso) >= 4 and iso[:4].isdigit():
+                yr = int(iso[:4])
+            events.append(AdbEvent(sevcode=ev.get("kind", ""),
+                                   kind=kind if kind in DOMAIN_HOUSES else None,
+                                   date_iso=iso if (iso and len(iso) == 10) else None,
+                                   year=yr, notes=ev.get("desc", "")))
+        try:
+            lat = float(r.get("lat")) if r.get("lat") is not None else float("nan")
+            lon = float(r.get("lon")) if r.get("lon") is not None else float("nan")
+        except (TypeError, ValueError):
+            lat = lon = float("nan")
+        out.append(AdbEntry(
+            adb_id=f"native:{i}", name=r.get("name", ""),
+            rodden=str(r.get("rodden", "")).upper(), gender=str(r.get("gender", "")),
+            dob_dmy=_dmy(r.get("dob", "")), dob_iso=r.get("dob") or None,
+            tob=r.get("tob", ""), time_type=r.get("time_source", ""),
+            time_unknown=not r.get("tob"), lat=lat, lon=lon,
+            place=r.get("place", ""), country=r.get("place", ""),
+            jd_ut_adb=None,
+            pos_adb={"sun_sign": _abbr(pos.get("sun_sign")), "sun_degmin": "",
+                     "moon_sign": _abbr(pos.get("moon_sign")), "moon_degmin": "",
+                     "asc_sign": _abbr(pos.get("asc_sign")), "asc_degmin": ""},
+            events=events,
+        ))
+    return out
+
+
+def load_any(path: str) -> list[AdbEntry]:
+    """Dispatch by content: an ADB export (wrapped in 'astrodatabank_export' or a
+    .xml) vs our hand-compiled NATIVE array. Keeps run_adb_scorecard format-agnostic."""
+    if path.lower().endswith(".xml"):
+        return load_entries(path)
+    try:
+        with open(path, encoding="utf-8") as f:
+            doc = json.load(f)
+    except (OSError, ValueError):
+        return load_entries(path)
+    if isinstance(doc, dict) and "astrodatabank_export" in doc:
+        return load_entries(path)
+    return load_native(path)
+
+
 def distinct_sevcodes(entries: list[AdbEntry]) -> dict[str, dict]:
     """{sevcode: {"count", "kind"}} over all events -- the escape-hatch report so we
     see every code ADB actually uses and which stayed UNMAPPED."""

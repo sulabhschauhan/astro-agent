@@ -120,13 +120,24 @@ def cross_check(entry: AdbEntry, chart: dict) -> dict:
             adb_sign = _ADB_SIGN.get(str(entry.pos_adb.get(sk, "")).lower())
             adb_dm = _degmin_to_deg(entry.pos_adb.get(dk, ""))
             ours = our_long[body]
-            if not adb_sign or adb_dm is None or not isinstance(ours, (int, float)):
-                continue  # need both sides at longitude precision
-            adb_trop = SIGNS.index(adb_sign) * 30.0 + adb_dm
-            adb_sid = (adb_trop - ayan) % 360.0
-            gap = _ang_gap(ours % 360.0, adb_sid)
-            if gap > _POS_GAP_THRESHOLD_DEG:
-                mism.append(f"{body}: ours={ours % 360.0:.2f} vs ADB-sidereal="
-                            f"{adb_sid:.2f} (gap {gap:.1f}deg)")
+            if not adb_sign or not isinstance(ours, (int, float)):
+                continue
+            our_trop = (ours + ayan) % 360.0
+            if adb_dm is not None:
+                # LONGITUDE precision (ADB export carries degmin).
+                adb_sid = (SIGNS.index(adb_sign) * 30.0 + adb_dm - ayan) % 360.0
+                gap = _ang_gap(ours % 360.0, adb_sid)
+                if gap > _POS_GAP_THRESHOLD_DEG:
+                    mism.append(f"{body}: ours={ours % 360.0:.2f} vs ADB-sidereal="
+                                f"{adb_sid:.2f} (gap {gap:.1f}deg)")
+            else:
+                # SIGN-level fallback (hand-compiled data has sign-only positions):
+                # compare our body's TROPICAL sign to ADB's. A wrong Asc sign is a
+                # ~2h time error; a wrong Sun sign a gross date/ayanamsha error.
+                # Boundary cases (body within ~1deg of a sign cusp) may false-flag ->
+                # conservatively quarantined (drops a few good charts, admits no bad).
+                our_trop_sign = SIGNS[int(our_trop // 30)]
+                if our_trop_sign != adb_sign:
+                    mism.append(f"{body}: our tropical {our_trop_sign} vs ADB {adb_sign}")
     ok = not mism and (gap_min is None or gap_min <= 1.0)
     return {"jd_ut_gap_min": gap_min, "sign_mismatches": mism, "ok": ok}

@@ -1,0 +1,1613 @@
+[
+ {
+  "name": "Clinton, Bill",
+  "rodden": "A",
+  "gender": "M",
+  "dob": "1946-08-19",
+  "tob": "08:51",
+  "time_source": "Astrotheme: 'from memory or autobiography', rating A (note: some lists show DD; astro.com page blocked, AA unverified)",
+  "place": "Hope, Arkansas, USA",
+  "lat": 33.667,
+  "lon": -93.591,
+  "pos": {
+   "sun_sign": "Leo",
+   "asc_sign": "Libra"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "1975-10-11",
+    "desc": "Married Hillary Rodham",
+    "source": "https://en.wikipedia.org/wiki/Hillary_Clinton"
+   },
+   {
+    "kind": "children",
+    "date": "1980-02-27",
+    "desc": "Daughter Chelsea born",
+    "source": "https://en.wikipedia.org/wiki/Hillary_Clinton"
+   },
+   {
+    "kind": "career",
+    "date": "1993-01-20",
+    "desc": "Inaugurated 42nd US president",
+    "source": "https://en.wikipedia.org/wiki/Bill_Clinton"
+   },
+   {
+    "kind": "legal",
+    "date": "1998-12-19",
+    "desc": "Impeached by US House",
+    "source": "https://en.wikipedia.org/wiki/Impeachment_of_Bill_Clinton"
+   }
+  ]
+ },
+ {
+  "name": "Clinton, Hillary",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1947-10-26",
+  "tob": "18:45",
+  "time_source": "birth certificate per Astrotheme (older sources say 20:00)",
+  "place": "Chicago, Illinois, USA",
+  "lat": 41.878,
+  "lon": -87.63,
+  "pos": {
+   "sun_sign": "Scorpio",
+   "asc_sign": "Gemini"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "1975-10-11",
+    "desc": "Married Bill Clinton",
+    "source": "https://en.wikipedia.org/wiki/Hillary_Clinton"
+   },
+   {
+    "kind": "children",
+    "date": "1980-02-27",
+    "desc": "Daughter Chelsea born",
+    "source": "https://en.wikipedia.org/wiki/Hillary_Clinton"
+   },
+   {
+    "kind": "career",
+    "date": "2001-01-03",
+    "desc": "Took office as US Senator from New York",
+    "source": "https://en.wikipedia.org/wiki/Hillary_Clinton"
+   },
+   {
+    "kind": "career",
+    "date": "2009-01-21",
+    "desc": "Became US Secretary of State",
+    "source": "https://en.wikipedia.org/wiki/Hillary_Clinton"
+   }
+  ]
+ },
+ {
+  "name": "Nixon, Richard",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1913-01-09",
+  "tob": "21:35",
+  "time_source": "birth certificate per Astrotheme",
+  "place": "Yorba Linda, California, USA",
+  "lat": 33.889,
+  "lon": -117.813,
+  "pos": {
+   "sun_sign": "Capricorn",
+   "asc_sign": "Virgo"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "1940-06-21",
+    "desc": "Married Pat Ryan",
+    "source": "https://en.wikipedia.org/wiki/Richard_Nixon"
+   },
+   {
+    "kind": "children",
+    "date": "1946-02-21",
+    "desc": "Daughter Tricia born",
+    "source": "https://en.wikipedia.org/wiki/Tricia_Nixon_Cox"
+   },
+   {
+    "kind": "children",
+    "date": "1948-07-05",
+    "desc": "Daughter Julie born",
+    "source": "https://en.wikipedia.org/wiki/Julie_Nixon_Eisenhower"
+   },
+   {
+    "kind": "career",
+    "date": "1969-01-20",
+    "desc": "Inaugurated 37th US president",
+    "source": "https://en.wikipedia.org/wiki/Richard_Nixon"
+   },
+   {
+    "kind": "career",
+    "date": "1974-08-09",
+    "desc": "Resigned presidency",
+    "source": "https://en.wikipedia.org/wiki/Richard_Nixon"
+   },
+   {
+    "kind": "death",
+    "date": "1994-04-22",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Richard_Nixon"
+   }
+  ]
+ },
+ {
+  "name": "Carter, Jimmy",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1924-10-01",
+  "tob": "07:00",
+  "time_source": "birth certificate per Astrotheme",
+  "place": "Plains, Georgia, USA",
+  "lat": 32.034,
+  "lon": -84.393,
+  "pos": {
+   "sun_sign": "Libra",
+   "asc_sign": "Libra"
+  },
+  "events": [
+   {
+    "kind": "education",
+    "date": "1946-06-05",
+    "desc": "Graduated US Naval Academy",
+    "source": "https://en.wikipedia.org/wiki/Jimmy_Carter"
+   },
+   {
+    "kind": "marriage",
+    "date": "1946-07-07",
+    "desc": "Married Rosalynn Smith",
+    "source": "https://en.wikipedia.org/wiki/Rosalynn_Carter"
+   },
+   {
+    "kind": "children",
+    "date": "1947-07-03",
+    "desc": "Son Jack born",
+    "source": "https://en.wikipedia.org/wiki/Jimmy_Carter"
+   },
+   {
+    "kind": "career",
+    "date": "1977-01-20",
+    "desc": "Inaugurated 39th US president",
+    "source": "https://en.wikipedia.org/wiki/Jimmy_Carter"
+   },
+   {
+    "kind": "death",
+    "date": "2024-12-29",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Jimmy_Carter"
+   }
+  ]
+ },
+ {
+  "name": "Bush, George W.",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1946-07-06",
+  "tob": "07:26",
+  "time_source": "birth certificate per Astrotheme",
+  "place": "New Haven, Connecticut, USA",
+  "lat": 41.308,
+  "lon": -72.928,
+  "pos": {
+   "sun_sign": "Cancer",
+   "asc_sign": "Leo"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "1977-11-05",
+    "desc": "Married Laura Welch",
+    "source": "https://en.wikipedia.org/wiki/Laura_Bush"
+   },
+   {
+    "kind": "children",
+    "date": "1981-11-25",
+    "desc": "Twin daughters Barbara and Jenna born",
+    "source": "https://en.wikipedia.org/wiki/Laura_Bush"
+   },
+   {
+    "kind": "career",
+    "date": "1995-01-17",
+    "desc": "Became Governor of Texas",
+    "source": "https://en.wikipedia.org/wiki/George_W._Bush"
+   },
+   {
+    "kind": "career",
+    "date": "2001-01-20",
+    "desc": "Inaugurated 43rd US president",
+    "source": "https://en.wikipedia.org/wiki/George_W._Bush"
+   }
+  ]
+ },
+ {
+  "name": "Gore, Al",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1948-03-31",
+  "tob": "12:53",
+  "time_source": "birth certificate per Astrotheme",
+  "place": "Washington, DC, USA",
+  "lat": 38.907,
+  "lon": -77.037,
+  "pos": {
+   "sun_sign": "Aries",
+   "asc_sign": "Leo"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "1970-05-19",
+    "desc": "Married Tipper Aitcheson",
+    "source": "https://en.wikipedia.org/wiki/Tipper_Gore"
+   },
+   {
+    "kind": "children",
+    "date": "1973-08-06",
+    "desc": "Daughter Karenna born",
+    "source": "https://en.wikipedia.org/wiki/Al_Gore"
+   },
+   {
+    "kind": "career",
+    "date": "1993-01-20",
+    "desc": "Sworn in as Vice President",
+    "source": "https://en.wikipedia.org/wiki/Al_Gore"
+   }
+  ]
+ },
+ {
+  "name": "Kennedy, John F.",
+  "rodden": "A",
+  "gender": "M",
+  "dob": "1917-05-29",
+  "tob": "15:00",
+  "time_source": "Astrotheme: 'from memory or autobiography', rating A",
+  "place": "Brookline, Massachusetts, USA",
+  "lat": 42.332,
+  "lon": -71.121,
+  "pos": {
+   "sun_sign": "Gemini",
+   "asc_sign": "Libra"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "1953-09-12",
+    "desc": "Married Jacqueline Bouvier",
+    "source": "https://en.wikipedia.org/wiki/John_F._Kennedy"
+   },
+   {
+    "kind": "children",
+    "date": "1957-11-27",
+    "desc": "Daughter Caroline born",
+    "source": "https://en.wikipedia.org/wiki/Caroline_Kennedy"
+   },
+   {
+    "kind": "children",
+    "date": "1960-11-25",
+    "desc": "Son John Jr. born",
+    "source": "https://en.wikipedia.org/wiki/John_F._Kennedy_Jr."
+   },
+   {
+    "kind": "career",
+    "date": "1961-01-20",
+    "desc": "Inaugurated 35th US president",
+    "source": "https://en.wikipedia.org/wiki/John_F._Kennedy"
+   },
+   {
+    "kind": "death",
+    "date": "1963-11-22",
+    "desc": "Assassinated in Dallas",
+    "source": "https://en.wikipedia.org/wiki/Assassination_of_John_F._Kennedy"
+   }
+  ]
+ },
+ {
+  "name": "Thatcher, Margaret",
+  "rodden": "A",
+  "gender": "F",
+  "dob": "1925-10-13",
+  "tob": "09:00",
+  "time_source": "Astrotheme: 'from memory or autobiography' (Harvey/Rodden), rating A",
+  "place": "Grantham, England, UK",
+  "lat": 52.911,
+  "lon": -0.641,
+  "pos": {
+   "sun_sign": "Libra",
+   "asc_sign": "Scorpio"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "1951-12-13",
+    "desc": "Married Denis Thatcher",
+    "source": "https://en.wikipedia.org/wiki/Margaret_Thatcher"
+   },
+   {
+    "kind": "children",
+    "date": "1953-08-15",
+    "desc": "Twins Mark and Carol born",
+    "source": "https://en.wikipedia.org/wiki/Margaret_Thatcher"
+   },
+   {
+    "kind": "career",
+    "date": "1979-05-04",
+    "desc": "Became Prime Minister",
+    "source": "https://en.wikipedia.org/wiki/Margaret_Thatcher"
+   },
+   {
+    "kind": "career",
+    "date": "1990-11-28",
+    "desc": "Resigned as PM",
+    "source": "https://en.wikipedia.org/wiki/Margaret_Thatcher"
+   },
+   {
+    "kind": "death",
+    "date": "2013-04-08",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Margaret_Thatcher"
+   }
+  ]
+ },
+ {
+  "name": "Blair, Tony",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1953-05-06",
+  "tob": "06:10",
+  "time_source": "birth certificate per Astrotheme",
+  "place": "Edinburgh, Scotland, UK",
+  "lat": 55.953,
+  "lon": -3.189,
+  "pos": {
+   "sun_sign": "Taurus",
+   "asc_sign": "Gemini"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "1980-03-29",
+    "desc": "Married Cherie Booth",
+    "source": "https://en.wikipedia.org/wiki/Tony_Blair"
+   },
+   {
+    "kind": "children",
+    "date": "1984-01-19",
+    "desc": "Son Euan born",
+    "source": "https://en.wikipedia.org/wiki/Tony_Blair"
+   },
+   {
+    "kind": "career",
+    "date": "1997-05-02",
+    "desc": "Became Prime Minister",
+    "source": "https://en.wikipedia.org/wiki/Tony_Blair"
+   }
+  ]
+ },
+ {
+  "name": "Macron, Emmanuel",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1977-12-21",
+  "tob": "10:40",
+  "time_source": "birth certificate per Astrotheme",
+  "place": "Amiens, Somme, France",
+  "lat": 49.894,
+  "lon": 2.296,
+  "pos": {
+   "sun_sign": "Sagittarius",
+   "asc_sign": "Capricorn"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "2007-10-20",
+    "desc": "Married Brigitte Trogneux",
+    "source": "https://en.wikipedia.org/wiki/Emmanuel_Macron"
+   },
+   {
+    "kind": "career",
+    "date": "2017-05-14",
+    "desc": "Took office as President of France",
+    "source": "https://en.wikipedia.org/wiki/Emmanuel_Macron"
+   }
+  ]
+ },
+ {
+  "name": "Sarkozy, Nicolas",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1955-01-28",
+  "tob": "22:00",
+  "time_source": "birth certificate per Astrotheme",
+  "place": "Paris 17e, France",
+  "lat": 48.883,
+  "lon": 2.322,
+  "pos": {
+   "sun_sign": "Aquarius",
+   "asc_sign": "Virgo"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "1996-10-23",
+    "desc": "Married Cecilia Ciganer-Albeniz (2nd marriage)",
+    "source": "https://en.wikipedia.org/wiki/Nicolas_Sarkozy"
+   },
+   {
+    "kind": "children",
+    "date": "1997-04-23",
+    "desc": "Son Louis born",
+    "source": "https://en.wikipedia.org/wiki/Nicolas_Sarkozy"
+   },
+   {
+    "kind": "career",
+    "date": "2007-05-16",
+    "desc": "Took office as President of France",
+    "source": "https://en.wikipedia.org/wiki/Nicolas_Sarkozy"
+   },
+   {
+    "kind": "marriage",
+    "date": "2008-02-02",
+    "desc": "Married Carla Bruni",
+    "source": "https://en.wikipedia.org/wiki/Nicolas_Sarkozy"
+   }
+  ]
+ },
+ {
+  "name": "Gandhi, Indira",
+  "rodden": "A",
+  "gender": "F",
+  "dob": "1917-11-19",
+  "tob": "23:11",
+  "time_source": "Astrotheme: 'from memory or autobiography' (Jansky), rating A",
+  "place": "Allahabad, India",
+  "lat": 25.435,
+  "lon": 81.846,
+  "pos": {
+   "sun_sign": "Scorpio",
+   "asc_sign": "Leo"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "1942-03-26",
+    "desc": "Married Feroze Gandhi",
+    "source": "https://en.wikipedia.org/wiki/Indira_Gandhi"
+   },
+   {
+    "kind": "children",
+    "date": "1944-08-20",
+    "desc": "Son Rajiv born",
+    "source": "https://en.wikipedia.org/wiki/Rajiv_Gandhi"
+   },
+   {
+    "kind": "career",
+    "date": "1966-01-24",
+    "desc": "Became Prime Minister",
+    "source": "https://en.wikipedia.org/wiki/Indira_Gandhi"
+   },
+   {
+    "kind": "death",
+    "date": "1984-10-31",
+    "desc": "Assassinated",
+    "source": "https://en.wikipedia.org/wiki/Assassination_of_Indira_Gandhi"
+   }
+  ]
+ },
+ {
+  "name": "Charles III",
+  "rodden": "A",
+  "gender": "M",
+  "dob": "1948-11-14",
+  "tob": "21:14",
+  "time_source": "Astrotheme: news report (Rodden), rating A",
+  "place": "London, England, UK",
+  "lat": 51.507,
+  "lon": -0.128,
+  "pos": {
+   "sun_sign": "Scorpio",
+   "asc_sign": "Leo"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "1981-07-29",
+    "desc": "Married Lady Diana Spencer",
+    "source": "https://en.wikipedia.org/wiki/Charles_III"
+   },
+   {
+    "kind": "children",
+    "date": "1982-06-21",
+    "desc": "Son William born",
+    "source": "https://en.wikipedia.org/wiki/Prince_William,_Prince_of_Wales"
+   },
+   {
+    "kind": "children",
+    "date": "1984-09-15",
+    "desc": "Son Harry born",
+    "source": "https://en.wikipedia.org/wiki/Prince_Harry,_Duke_of_Sussex"
+   },
+   {
+    "kind": "marriage",
+    "date": "2005-04-09",
+    "desc": "Married Camilla Parker Bowles",
+    "source": "https://en.wikipedia.org/wiki/Charles_III"
+   },
+   {
+    "kind": "career",
+    "date": "2022-09-08",
+    "desc": "Became King",
+    "source": "https://en.wikipedia.org/wiki/Charles_III"
+   }
+  ]
+ },
+ {
+  "name": "Madonna",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1958-08-16",
+  "tob": "07:05",
+  "time_source": "birth certificate per Astrotheme (contributor Lois Rodden)",
+  "place": "Bay City, Michigan, USA",
+  "lat": 43.5945,
+  "lon": -83.8889,
+  "pos": {
+   "sun_sign": "Leo",
+   "asc_sign": "Virgo"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "1985-08-16",
+    "desc": "Married Sean Penn",
+    "source": "https://en.wikipedia.org/wiki/Madonna"
+   },
+   {
+    "kind": "children",
+    "date": "1996-10-14",
+    "desc": "Daughter Lourdes born",
+    "source": "https://en.wikipedia.org/wiki/Madonna"
+   },
+   {
+    "kind": "children",
+    "date": "2000-08-11",
+    "desc": "Son Rocco born",
+    "source": "https://en.wikipedia.org/wiki/Madonna"
+   },
+   {
+    "kind": "marriage",
+    "date": "2000-12-22",
+    "desc": "Married Guy Ritchie",
+    "source": "https://en.wikipedia.org/wiki/Madonna"
+   },
+   {
+    "kind": "career",
+    "date": "1983-07-27",
+    "desc": "Debut album Madonna released",
+    "source": "https://en.wikipedia.org/wiki/Madonna_(album)"
+   }
+  ]
+ },
+ {
+  "name": "Jackson, Michael",
+  "rodden": "A",
+  "gender": "M",
+  "dob": "1958-08-29",
+  "tob": "19:33",
+  "time_source": "from memory/autobiography per Astrotheme (Lois Rodden), rating A",
+  "place": "Gary, Indiana, USA",
+  "lat": 41.5934,
+  "lon": -87.3464,
+  "pos": {
+   "sun_sign": "Virgo",
+   "asc_sign": "Pisces"
+  },
+  "events": [
+   {
+    "kind": "career",
+    "date": "1982-11-30",
+    "desc": "Thriller album released",
+    "source": "https://en.wikipedia.org/wiki/Thriller_(album)"
+   },
+   {
+    "kind": "marriage",
+    "date": "1994-05-26",
+    "desc": "Married Lisa Marie Presley",
+    "source": "https://en.wikipedia.org/wiki/Michael_Jackson"
+   },
+   {
+    "kind": "marriage",
+    "date": "1996-11-14",
+    "desc": "Married Debbie Rowe",
+    "source": "https://en.wikipedia.org/wiki/Michael_Jackson"
+   },
+   {
+    "kind": "children",
+    "date": "1997-02-13",
+    "desc": "Son Prince Michael born",
+    "source": "https://en.wikipedia.org/wiki/Michael_Jackson"
+   },
+   {
+    "kind": "children",
+    "date": "1998-04-03",
+    "desc": "Daughter Paris born",
+    "source": "https://en.wikipedia.org/wiki/Michael_Jackson"
+   },
+   {
+    "kind": "death",
+    "date": "2009-06-25",
+    "desc": "Died in Los Angeles",
+    "source": "https://en.wikipedia.org/wiki/Death_of_Michael_Jackson"
+   }
+  ]
+ },
+ {
+  "name": "Jolie, Angelina",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1975-06-04",
+  "tob": "09:09",
+  "time_source": "birth certificate per Astrotheme (contributor Marc Penfield)",
+  "place": "Los Angeles, California, USA",
+  "lat": 34.0522,
+  "lon": -118.2437,
+  "pos": {
+   "sun_sign": "Gemini",
+   "asc_sign": "Cancer"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "1996-03-28",
+    "desc": "Married Jonny Lee Miller",
+    "source": "https://en.wikipedia.org/wiki/Angelina_Jolie"
+   },
+   {
+    "kind": "marriage",
+    "date": "2000-05-05",
+    "desc": "Married Billy Bob Thornton",
+    "source": "https://en.wikipedia.org/wiki/Angelina_Jolie"
+   },
+   {
+    "kind": "career",
+    "date": "2000-03-26",
+    "desc": "Won Academy Award for Girl, Interrupted",
+    "source": "https://en.wikipedia.org/wiki/Angelina_Jolie"
+   },
+   {
+    "kind": "children",
+    "date": "2006-05-27",
+    "desc": "Daughter Shiloh born",
+    "source": "https://en.wikipedia.org/wiki/Angelina_Jolie"
+   },
+   {
+    "kind": "children",
+    "date": "2008-07-12",
+    "desc": "Twins Knox and Vivienne born",
+    "source": "https://en.wikipedia.org/wiki/Angelina_Jolie"
+   },
+   {
+    "kind": "marriage",
+    "date": "2014-08-23",
+    "desc": "Married Brad Pitt",
+    "source": "https://en.wikipedia.org/wiki/Angelina_Jolie"
+   }
+  ]
+ },
+ {
+  "name": "Pitt, Brad",
+  "rodden": "A",
+  "gender": "M",
+  "dob": "1963-12-18",
+  "tob": "06:31",
+  "time_source": "from memory/autobiography per Astrotheme (Lois Rodden), rating A",
+  "place": "Shawnee, Oklahoma, USA",
+  "lat": 35.3273,
+  "lon": -96.9253,
+  "pos": {
+   "sun_sign": "Sagittarius",
+   "asc_sign": "Sagittarius"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "2000-07-29",
+    "desc": "Married Jennifer Aniston",
+    "source": "https://en.wikipedia.org/wiki/Brad_Pitt"
+   },
+   {
+    "kind": "marriage",
+    "date": "2014-08-23",
+    "desc": "Married Angelina Jolie",
+    "source": "https://en.wikipedia.org/wiki/Brad_Pitt"
+   },
+   {
+    "kind": "career",
+    "date": "2020-02-09",
+    "desc": "Won Academy Award for Once Upon a Time in Hollywood",
+    "source": "https://en.wikipedia.org/wiki/Brad_Pitt"
+   }
+  ]
+ },
+ {
+  "name": "Aniston, Jennifer",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1969-02-11",
+  "tob": "22:22",
+  "time_source": "birth certificate per Astrotheme",
+  "place": "Los Angeles, California, USA",
+  "lat": 34.0522,
+  "lon": -118.2437,
+  "pos": {
+   "sun_sign": "Aquarius",
+   "asc_sign": "Libra"
+  },
+  "events": [
+   {
+    "kind": "career",
+    "date": "1994-09-22",
+    "desc": "Friends premiered",
+    "source": "https://en.wikipedia.org/wiki/Friends"
+   },
+   {
+    "kind": "marriage",
+    "date": "2000-07-29",
+    "desc": "Married Brad Pitt",
+    "source": "https://en.wikipedia.org/wiki/Jennifer_Aniston"
+   },
+   {
+    "kind": "marriage",
+    "date": "2015-08-05",
+    "desc": "Married Justin Theroux",
+    "source": "https://en.wikipedia.org/wiki/Jennifer_Aniston"
+   }
+  ]
+ },
+ {
+  "name": "Kidman, Nicole",
+  "rodden": "A",
+  "gender": "F",
+  "dob": "1967-06-20",
+  "tob": "15:15",
+  "time_source": "from memory/autobiography per Astrotheme (contributor Sy Scholfield), rating A",
+  "place": "Honolulu, Hawaii, USA",
+  "lat": 21.3069,
+  "lon": -157.8583,
+  "pos": {
+   "sun_sign": "Gemini",
+   "asc_sign": "Scorpio"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "1990-12-24",
+    "desc": "Married Tom Cruise",
+    "source": "https://en.wikipedia.org/wiki/Nicole_Kidman"
+   },
+   {
+    "kind": "children",
+    "date": "1992-12-22",
+    "desc": "Adopted daughter Isabella born",
+    "source": "https://en.wikipedia.org/wiki/Nicole_Kidman"
+   },
+   {
+    "kind": "career",
+    "date": "2003-03-23",
+    "desc": "Won Academy Award for The Hours",
+    "source": "https://en.wikipedia.org/wiki/Nicole_Kidman"
+   },
+   {
+    "kind": "marriage",
+    "date": "2006-06-25",
+    "desc": "Married Keith Urban",
+    "source": "https://en.wikipedia.org/wiki/Nicole_Kidman"
+   },
+   {
+    "kind": "children",
+    "date": "2008-07-07",
+    "desc": "Daughter Sunday Rose born",
+    "source": "https://en.wikipedia.org/wiki/Nicole_Kidman"
+   }
+  ]
+ },
+ {
+  "name": "Morrison, Jim",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1943-12-08",
+  "tob": "11:55",
+  "time_source": "birth certificate per Astrotheme (contributor Bob Garner)",
+  "place": "Melbourne, Florida, USA",
+  "lat": 28.0836,
+  "lon": -80.6081,
+  "pos": {
+   "sun_sign": "Sagittarius",
+   "asc_sign": "Aquarius"
+  },
+  "events": [
+   {
+    "kind": "career",
+    "date": "1967-01-04",
+    "desc": "The Doors debut album released",
+    "source": "https://en.wikipedia.org/wiki/The_Doors_(album)"
+   },
+   {
+    "kind": "legal",
+    "date": "1969-03-01",
+    "desc": "Miami concert incident leading to indecent-exposure charges",
+    "source": "https://en.wikipedia.org/wiki/Jim_Morrison"
+   },
+   {
+    "kind": "death",
+    "date": "1971-07-03",
+    "desc": "Died in Paris",
+    "source": "https://en.wikipedia.org/wiki/Jim_Morrison"
+   }
+  ]
+ },
+ {
+  "name": "Taylor, Elizabeth",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1932-02-27",
+  "tob": "02:30",
+  "time_source": "birth certificate per Astrotheme (contributor Lois Rodden)",
+  "place": "London, England, UK",
+  "lat": 51.5074,
+  "lon": -0.1278,
+  "pos": {
+   "sun_sign": "Pisces",
+   "asc_sign": "Sagittarius"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "1950-05-06",
+    "desc": "Married Conrad Hilton Jr.",
+    "source": "https://en.wikipedia.org/wiki/Elizabeth_Taylor"
+   },
+   {
+    "kind": "marriage",
+    "date": "1952-02-21",
+    "desc": "Married Michael Wilding",
+    "source": "https://en.wikipedia.org/wiki/Elizabeth_Taylor"
+   },
+   {
+    "kind": "children",
+    "date": "1953-01-06",
+    "desc": "Son Michael Wilding Jr. born",
+    "source": "https://en.wikipedia.org/wiki/Elizabeth_Taylor"
+   },
+   {
+    "kind": "marriage",
+    "date": "1957-02-02",
+    "desc": "Married Mike Todd",
+    "source": "https://en.wikipedia.org/wiki/Elizabeth_Taylor"
+   },
+   {
+    "kind": "children",
+    "date": "1957-08-06",
+    "desc": "Daughter Liza Todd born",
+    "source": "https://en.wikipedia.org/wiki/Elizabeth_Taylor"
+   },
+   {
+    "kind": "marriage",
+    "date": "1959-05-12",
+    "desc": "Married Eddie Fisher",
+    "source": "https://en.wikipedia.org/wiki/Elizabeth_Taylor"
+   },
+   {
+    "kind": "career",
+    "date": "1961-04-17",
+    "desc": "Won Academy Award for BUtterfield 8",
+    "source": "https://en.wikipedia.org/wiki/Elizabeth_Taylor"
+   },
+   {
+    "kind": "marriage",
+    "date": "1964-03-15",
+    "desc": "Married Richard Burton",
+    "source": "https://en.wikipedia.org/wiki/Elizabeth_Taylor"
+   },
+   {
+    "kind": "marriage",
+    "date": "1975-10-10",
+    "desc": "Remarried Richard Burton",
+    "source": "https://en.wikipedia.org/wiki/Elizabeth_Taylor"
+   },
+   {
+    "kind": "marriage",
+    "date": "1976-12-04",
+    "desc": "Married John Warner",
+    "source": "https://en.wikipedia.org/wiki/Elizabeth_Taylor"
+   },
+   {
+    "kind": "marriage",
+    "date": "1991-10-06",
+    "desc": "Married Larry Fortensky",
+    "source": "https://en.wikipedia.org/wiki/Elizabeth_Taylor"
+   },
+   {
+    "kind": "death",
+    "date": "2011-03-23",
+    "desc": "Died in Los Angeles",
+    "source": "https://en.wikipedia.org/wiki/Elizabeth_Taylor"
+   }
+  ]
+ },
+ {
+  "name": "Depp, Johnny",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1963-06-09",
+  "tob": "08:44",
+  "time_source": "birth certificate per Astrotheme (contributor Steinbrecher)",
+  "place": "Owensboro, Kentucky, USA",
+  "lat": 37.7742,
+  "lon": -87.1133,
+  "pos": {
+   "sun_sign": "Gemini",
+   "asc_sign": "Leo"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "1983-12-20",
+    "desc": "Married Lori Anne Allison",
+    "source": "https://en.wikipedia.org/wiki/Johnny_Depp"
+   },
+   {
+    "kind": "children",
+    "date": "1999-05-27",
+    "desc": "Daughter Lily-Rose born",
+    "source": "https://en.wikipedia.org/wiki/Johnny_Depp"
+   },
+   {
+    "kind": "children",
+    "date": "2002-04-09",
+    "desc": "Son Jack born",
+    "source": "https://en.wikipedia.org/wiki/Johnny_Depp"
+   },
+   {
+    "kind": "marriage",
+    "date": "2015-02-03",
+    "desc": "Married Amber Heard",
+    "source": "https://en.wikipedia.org/wiki/Johnny_Depp"
+   },
+   {
+    "kind": "legal",
+    "date": "2022-06-01",
+    "desc": "Depp v. Heard defamation jury verdict",
+    "source": "https://en.wikipedia.org/wiki/Depp_v._Heard"
+   }
+  ]
+ },
+ {
+  "name": "Streep, Meryl",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1949-06-22",
+  "tob": "08:05",
+  "time_source": "birth certificate per Astrotheme",
+  "place": "Summit, New Jersey, USA",
+  "lat": 40.7157,
+  "lon": -74.3646,
+  "pos": {
+   "sun_sign": "Cancer",
+   "asc_sign": "Leo"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1978-03-12",
+    "desc": "Partner John Cazale died",
+    "source": "https://en.wikipedia.org/wiki/John_Cazale"
+   },
+   {
+    "kind": "marriage",
+    "date": "1978-09-30",
+    "desc": "Married Don Gummer",
+    "source": "https://en.wikipedia.org/wiki/Meryl_Streep"
+   },
+   {
+    "kind": "children",
+    "date": "1979-11-03",
+    "desc": "Son Henry born",
+    "source": "https://en.wikipedia.org/wiki/Meryl_Streep"
+   },
+   {
+    "kind": "career",
+    "date": "1980-04-14",
+    "desc": "Won first Academy Award (Kramer vs. Kramer)",
+    "source": "https://en.wikipedia.org/wiki/Meryl_Streep"
+   },
+   {
+    "kind": "children",
+    "date": "1983-08-03",
+    "desc": "Daughter Mamie born",
+    "source": "https://en.wikipedia.org/wiki/Meryl_Streep"
+   }
+  ]
+ },
+ {
+  "name": "Eastwood, Clint",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1930-05-31",
+  "tob": "17:35",
+  "time_source": "birth certificate per Astrotheme (contributor Michel Gauquelin)",
+  "place": "San Francisco, California, USA",
+  "lat": 37.7749,
+  "lon": -122.4194,
+  "pos": {
+   "sun_sign": "Gemini",
+   "asc_sign": "Scorpio"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "1953-12-19",
+    "desc": "Married Maggie Johnson",
+    "source": "https://en.wikipedia.org/wiki/Clint_Eastwood"
+   },
+   {
+    "kind": "children",
+    "date": "1968-05-19",
+    "desc": "Son Kyle born",
+    "source": "https://en.wikipedia.org/wiki/Clint_Eastwood"
+   },
+   {
+    "kind": "children",
+    "date": "1972-05-22",
+    "desc": "Daughter Alison born",
+    "source": "https://en.wikipedia.org/wiki/Clint_Eastwood"
+   },
+   {
+    "kind": "career",
+    "date": "1986-04-08",
+    "desc": "Elected mayor of Carmel-by-the-Sea",
+    "source": "https://en.wikipedia.org/wiki/Clint_Eastwood"
+   },
+   {
+    "kind": "career",
+    "date": "1993-03-29",
+    "desc": "Won Best Director/Best Picture Oscars for Unforgiven",
+    "source": "https://en.wikipedia.org/wiki/Clint_Eastwood"
+   },
+   {
+    "kind": "marriage",
+    "date": "1996-03-31",
+    "desc": "Married Dina Ruiz",
+    "source": "https://en.wikipedia.org/wiki/Clint_Eastwood"
+   }
+  ]
+ },
+ {
+  "name": "Sinatra, Frank",
+  "rodden": "A",
+  "gender": "M",
+  "dob": "1915-12-12",
+  "tob": "03:00",
+  "time_source": "from memory/autobiography per Astrotheme, rating A",
+  "place": "Hoboken, New Jersey, USA",
+  "lat": 40.744,
+  "lon": -74.0324,
+  "pos": {
+   "sun_sign": "Sagittarius",
+   "asc_sign": "Libra"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "1939-02-04",
+    "desc": "Married Nancy Barbato",
+    "source": "https://en.wikipedia.org/wiki/Frank_Sinatra"
+   },
+   {
+    "kind": "children",
+    "date": "1940-06-08",
+    "desc": "Daughter Nancy born",
+    "source": "https://en.wikipedia.org/wiki/Frank_Sinatra"
+   },
+   {
+    "kind": "marriage",
+    "date": "1951-11-07",
+    "desc": "Married Ava Gardner",
+    "source": "https://en.wikipedia.org/wiki/Frank_Sinatra"
+   },
+   {
+    "kind": "career",
+    "date": "1954-03-25",
+    "desc": "Won Academy Award for From Here to Eternity",
+    "source": "https://en.wikipedia.org/wiki/Frank_Sinatra"
+   },
+   {
+    "kind": "marriage",
+    "date": "1966-07-19",
+    "desc": "Married Mia Farrow",
+    "source": "https://en.wikipedia.org/wiki/Frank_Sinatra"
+   },
+   {
+    "kind": "marriage",
+    "date": "1976-07-11",
+    "desc": "Married Barbara Marx",
+    "source": "https://en.wikipedia.org/wiki/Frank_Sinatra"
+   },
+   {
+    "kind": "death",
+    "date": "1998-05-14",
+    "desc": "Died in Los Angeles",
+    "source": "https://en.wikipedia.org/wiki/Frank_Sinatra"
+   }
+  ]
+ },
+ {
+  "name": "Streisand, Barbra",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1942-04-24",
+  "tob": "05:08",
+  "time_source": "birth certificate per Astrotheme",
+  "place": "Brooklyn, New York, USA",
+  "lat": 40.6782,
+  "lon": -73.9442,
+  "pos": {
+   "sun_sign": "Taurus",
+   "asc_sign": "Aries"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "1963-09-13",
+    "desc": "Married Elliott Gould",
+    "source": "https://en.wikipedia.org/wiki/Barbra_Streisand"
+   },
+   {
+    "kind": "career",
+    "date": "1964-03-26",
+    "desc": "Funny Girl opened on Broadway",
+    "source": "https://en.wikipedia.org/wiki/Funny_Girl_(musical)"
+   },
+   {
+    "kind": "children",
+    "date": "1966-12-29",
+    "desc": "Son Jason Gould born",
+    "source": "https://en.wikipedia.org/wiki/Barbra_Streisand"
+   },
+   {
+    "kind": "career",
+    "date": "1969-04-14",
+    "desc": "Won Academy Award for Funny Girl",
+    "source": "https://en.wikipedia.org/wiki/Barbra_Streisand"
+   },
+   {
+    "kind": "marriage",
+    "date": "1998-07-01",
+    "desc": "Married James Brolin",
+    "source": "https://en.wikipedia.org/wiki/Barbra_Streisand"
+   }
+  ]
+ },
+ {
+  "name": "DiCaprio, Leonardo",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1974-11-11",
+  "tob": "02:47",
+  "time_source": "birth certificate per Astrotheme (contributor Frank C. Clifford)",
+  "place": "Los Angeles, California, USA",
+  "lat": 34.0522,
+  "lon": -118.2437,
+  "pos": {
+   "sun_sign": "Scorpio",
+   "asc_sign": "Libra"
+  },
+  "events": [
+   {
+    "kind": "career",
+    "date": "1997-12-19",
+    "desc": "Titanic released in US",
+    "source": "https://en.wikipedia.org/wiki/Titanic_(1997_film)"
+   },
+   {
+    "kind": "career",
+    "date": "2016-02-28",
+    "desc": "Won Academy Award for The Revenant",
+    "source": "https://en.wikipedia.org/wiki/Leonardo_DiCaprio"
+   }
+  ]
+ },
+ {
+  "name": "Einstein, Albert",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1879-03-14",
+  "tob": "11:30",
+  "time_source": "birth certificate/record per Astrotheme (contributor Lois Rodden)",
+  "place": "Ulm, Baden-Wuerttemberg, Germany",
+  "lat": 48.4011,
+  "lon": 9.9876,
+  "pos": {
+   "sun_sign": "Pisces",
+   "asc_sign": "Cancer"
+  },
+  "events": [
+   {
+    "kind": "education",
+    "date": "1906-01-15",
+    "desc": "PhD formally awarded, University of Zurich",
+    "source": "https://en.wikipedia.org/wiki/Albert_Einstein"
+   },
+   {
+    "kind": "death",
+    "date": "1955-04-18",
+    "desc": "Death in Princeton",
+    "source": "https://en.wikipedia.org/wiki/Albert_Einstein"
+   }
+  ]
+ },
+ {
+  "name": "Freud, Sigmund",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1856-05-06",
+  "tob": "18:30",
+  "time_source": "birth certificate/record per Astrotheme",
+  "place": "Freiberg (Pribor), Moravia, Czech Republic",
+  "lat": 49.6414,
+  "lon": 18.1442,
+  "pos": {
+   "sun_sign": "Taurus",
+   "asc_sign": "Scorpio"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "1886-09-13",
+    "desc": "Civil marriage to Martha Bernays",
+    "source": "https://en.wikipedia.org/wiki/Sigmund_Freud"
+   },
+   {
+    "kind": "death",
+    "date": "1939-09-23",
+    "desc": "Death in Hampstead, London",
+    "source": "https://en.wikipedia.org/wiki/Sigmund_Freud"
+   }
+  ]
+ },
+ {
+  "name": "Hemingway, Ernest",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1899-07-21",
+  "tob": "08:00",
+  "time_source": "birth certificate/record per Astrotheme (contributor Sy Scholfield)",
+  "place": "Oak Park, Illinois, USA",
+  "lat": 41.885,
+  "lon": -87.7845,
+  "pos": {
+   "sun_sign": "Cancer",
+   "asc_sign": "Virgo"
+  },
+  "events": [
+   {
+    "kind": "health",
+    "date": "1918-07-08",
+    "desc": "Seriously wounded by mortar fire on the Italian Front",
+    "source": "https://en.wikipedia.org/wiki/Ernest_Hemingway"
+   },
+   {
+    "kind": "marriage",
+    "date": "1921-09-03",
+    "desc": "Married Hadley Richardson",
+    "source": "https://en.wikipedia.org/wiki/Ernest_Hemingway"
+   },
+   {
+    "kind": "children",
+    "date": "1923-10-10",
+    "desc": "Birth of son Jack",
+    "source": "https://en.wikipedia.org/wiki/Ernest_Hemingway"
+   },
+   {
+    "kind": "children",
+    "date": "1928-06-28",
+    "desc": "Birth of son Patrick",
+    "source": "https://en.wikipedia.org/wiki/Ernest_Hemingway"
+   },
+   {
+    "kind": "marriage",
+    "date": "1940-11-20",
+    "desc": "Married Martha Gellhorn",
+    "source": "https://en.wikipedia.org/wiki/Ernest_Hemingway"
+   },
+   {
+    "kind": "death",
+    "date": "1961-07-02",
+    "desc": "Death in Ketchum, Idaho",
+    "source": "https://en.wikipedia.org/wiki/Ernest_Hemingway"
+   }
+  ]
+ },
+ {
+  "name": "Woods, Tiger",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1975-12-30",
+  "tob": "22:50",
+  "time_source": "birth certificate/record per Astrotheme (contributor Lois Rodden)",
+  "place": "Long Beach, California, USA",
+  "lat": 33.7701,
+  "lon": -118.1937,
+  "pos": {
+   "sun_sign": "Capricorn",
+   "asc_sign": "Virgo"
+  },
+  "events": [
+   {
+    "kind": "career",
+    "date": "1997-04-13",
+    "desc": "Won first Masters title",
+    "source": "https://en.wikipedia.org/wiki/Tiger_Woods"
+   },
+   {
+    "kind": "marriage",
+    "date": "2004-10-05",
+    "desc": "Married Elin Nordegren, Barbados",
+    "source": "https://en.wikipedia.org/wiki/Tiger_Woods"
+   },
+   {
+    "kind": "legal",
+    "date": "2010-08-23",
+    "desc": "Divorce from Elin Nordegren",
+    "source": "https://en.wikipedia.org/wiki/Tiger_Woods"
+   },
+   {
+    "kind": "health",
+    "date": "2021-02-23",
+    "desc": "Single-car collision, hospitalized with leg injuries",
+    "source": "https://en.wikipedia.org/wiki/Tiger_Woods"
+   }
+  ]
+ },
+ {
+  "name": "Jordan, Michael",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1963-02-17",
+  "tob": "13:40",
+  "time_source": "birth certificate/record per Astrotheme (contributor Lois Rodden)",
+  "place": "Brooklyn, New York, USA",
+  "lat": 40.6501,
+  "lon": -73.9496,
+  "pos": {
+   "sun_sign": "Aquarius",
+   "asc_sign": "Cancer"
+  },
+  "events": [
+   {
+    "kind": "career",
+    "date": "1984-10-26",
+    "desc": "NBA debut with Chicago Bulls",
+    "source": "https://en.wikipedia.org/wiki/Michael_Jordan"
+   },
+   {
+    "kind": "marriage",
+    "date": "1989-09-02",
+    "desc": "Married Juanita Vanoy, Las Vegas",
+    "source": "https://en.wikipedia.org/wiki/Michael_Jordan"
+   },
+   {
+    "kind": "legal",
+    "date": "2006-12-29",
+    "desc": "Divorce from Juanita granted",
+    "source": "https://en.wikipedia.org/wiki/Michael_Jordan"
+   },
+   {
+    "kind": "marriage",
+    "date": "2013-04-27",
+    "desc": "Married Yvette Prieto",
+    "source": "https://en.wikipedia.org/wiki/Michael_Jordan"
+   },
+   {
+    "kind": "children",
+    "date": "2014-02-11",
+    "desc": "Birth of twin daughters with Prieto",
+    "source": "https://en.wikipedia.org/wiki/Michael_Jordan"
+   }
+  ]
+ },
+ {
+  "name": "Williams, Serena",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1981-09-26",
+  "tob": "20:28",
+  "time_source": "birth certificate/record per Astrotheme (contributor Shelley Ackerman)",
+  "place": "Saginaw, Michigan, USA",
+  "lat": 43.4195,
+  "lon": -83.9508,
+  "pos": {
+   "sun_sign": "Libra",
+   "asc_sign": "Taurus"
+  },
+  "events": [
+   {
+    "kind": "children",
+    "date": "2017-09-01",
+    "desc": "Birth of daughter Alexis Olympia",
+    "source": "https://en.wikipedia.org/wiki/Serena_Williams"
+   }
+  ]
+ },
+ {
+  "name": "James, LeBron",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1984-12-30",
+  "tob": "16:04",
+  "time_source": "birth certificate/record per Astrotheme",
+  "place": "Akron, Ohio, USA",
+  "lat": 41.0814,
+  "lon": -81.519,
+  "pos": {
+   "sun_sign": "Capricorn",
+   "asc_sign": "Gemini"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "2013-09-14",
+    "desc": "Married Savannah Brinson, San Diego",
+    "source": "https://en.wikipedia.org/wiki/LeBron_James"
+   }
+  ]
+ },
+ {
+  "name": "Winfrey, Oprah",
+  "rodden": "A",
+  "gender": "F",
+  "dob": "1954-01-29",
+  "tob": "04:30",
+  "time_source": "from memory/autobiography per Astrotheme (contributor Lois Rodden)",
+  "place": "Kosciusko, Mississippi, USA",
+  "lat": 33.0576,
+  "lon": -89.5876,
+  "pos": {
+   "sun_sign": "Aquarius",
+   "asc_sign": "Sagittarius"
+  },
+  "events": [
+   {
+    "kind": "career",
+    "date": "1986-09-08",
+    "desc": "The Oprah Winfrey Show first broadcast nationwide",
+    "source": "https://en.wikipedia.org/wiki/Oprah_Winfrey"
+   },
+   {
+    "kind": "career",
+    "date": "2011-01-01",
+    "desc": "OWN network launched",
+    "source": "https://en.wikipedia.org/wiki/Oprah_Winfrey"
+   }
+  ]
+ },
+ {
+  "name": "Gates, Bill",
+  "rodden": "A",
+  "gender": "M",
+  "dob": "1955-10-28",
+  "tob": "22:00",
+  "time_source": "from memory/autobiography per Astrotheme (contributor Lois Rodden)",
+  "place": "Seattle, Washington, USA",
+  "lat": 47.6062,
+  "lon": -122.3321,
+  "pos": {
+   "sun_sign": "Scorpio",
+   "asc_sign": "Cancer"
+  },
+  "events": [
+   {
+    "kind": "career",
+    "date": "1976-11-26",
+    "desc": "Microsoft trade name registered in New Mexico",
+    "source": "https://en.wikipedia.org/wiki/Bill_Gates"
+   },
+   {
+    "kind": "marriage",
+    "date": "1994-01-01",
+    "desc": "Married Melinda French",
+    "source": "https://en.wikipedia.org/wiki/Bill_Gates"
+   },
+   {
+    "kind": "legal",
+    "date": "2021-08-02",
+    "desc": "Divorce finalized",
+    "source": "https://en.wikipedia.org/wiki/Bill_Gates"
+   }
+  ]
+ },
+ {
+  "name": "Schwarzenegger, Arnold",
+  "rodden": "A",
+  "gender": "M",
+  "dob": "1947-07-30",
+  "tob": "04:10",
+  "time_source": "from memory/autobiography per Astrotheme (contributor Lois Rodden)",
+  "place": "Graz, Styria, Austria",
+  "lat": 47.0707,
+  "lon": 15.4395,
+  "pos": {
+   "sun_sign": "Leo",
+   "asc_sign": "Cancer"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "1986-04-26",
+    "desc": "Married Maria Shriver",
+    "source": "https://en.wikipedia.org/wiki/Arnold_Schwarzenegger"
+   },
+   {
+    "kind": "career",
+    "date": "2003-11-17",
+    "desc": "Began term as 38th Governor of California",
+    "source": "https://en.wikipedia.org/wiki/Arnold_Schwarzenegger"
+   }
+  ]
+ },
+ {
+  "name": "Disney, Walt",
+  "rodden": "A",
+  "gender": "M",
+  "dob": "1901-12-05",
+  "tob": "00:35",
+  "time_source": "from memory/autobiography per Astrotheme",
+  "place": "Chicago, Illinois, USA",
+  "lat": 41.8781,
+  "lon": -87.6298,
+  "pos": {
+   "sun_sign": "Sagittarius",
+   "asc_sign": "Virgo"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1966-12-15",
+    "desc": "Death",
+    "source": "https://en.wikipedia.org/wiki/Walt_Disney"
+   }
+  ]
+ },
+ {
+  "name": "Federer, Roger",
+  "rodden": "A",
+  "gender": "M",
+  "dob": "1981-08-08",
+  "tob": "08:40",
+  "time_source": "from memory/autobiography per Astrotheme",
+  "place": "Basel, Switzerland",
+  "lat": 47.5596,
+  "lon": 7.5886,
+  "pos": {
+   "sun_sign": "Leo",
+   "asc_sign": "Virgo"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "2009-04-11",
+    "desc": "Married Mirka Vavrinec",
+    "source": "https://en.wikipedia.org/wiki/Roger_Federer"
+   },
+   {
+    "kind": "career",
+    "date": "2022-09-23",
+    "desc": "Retirement announced",
+    "source": "https://en.wikipedia.org/wiki/Roger_Federer"
+   }
+  ]
+ }
+]
