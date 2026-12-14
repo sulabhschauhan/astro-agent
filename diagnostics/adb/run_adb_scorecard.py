@@ -82,11 +82,15 @@ def _metrics(rows: list[dict]) -> dict | None:
     disc_hit = sum(1 for r in disc if r["hit"])
     norm = sorted((r["ih"] / r["nh"]) for r in rows if r["ih"] is not None and r["nh"])
     med = norm[len(norm) // 2] if norm else None
+    mean_norm = (sum(norm) / len(norm)) if norm else None   # rank MOVEMENT (not a threshold)
+    _rr = [1.0 / r["ih"] for r in rows if r["ih"]]
+    mrr = (sum(_rr) / len(_rr)) if _rr else None             # mean reciprocal rank (higher better)
     wn = [r for r in rows if r["nh"]]
     exp1 = sum(1 / r["nh"] for r in wn) / len(wn) if wn else 0.0
     expk = (sum(min(TOP_N, r["nh"]) / r["nh"] for r in disc) / len(disc)) if disc else None
     return {"n": n, "strict1": strict1, "exp1": exp1, "drops": drops,
             "disc_n": len(disc), "disc_hit": disc_hit, "expk": expk, "med": med,
+            "mean_norm": mean_norm, "mrr": mrr,
             "edge": (strict1 / n) - exp1}  # strict#1 lift over chance = the headline
 
 
@@ -134,16 +138,18 @@ def main() -> int:
            f"cross-check OK: {charts_ok}   quarantined: {len(quarantined)}",
            "# strict#1 = true window is the TOP in-horizon window (vs chance 1/N).",
            "# disc@3 = top-3 among in-horizon N>3 events (the non-trivial subset).",
-           "# med.norm = median normalized in-horizon rank (0 best, 1 worst). DROP = scored 0.",
+           "# RANK MOVEMENT (primary, per Sulabh -- not just thresholds): mean-norm = mean",
+           "#   normalized in-horizon rank (0 best, 1 worst); MRR = mean reciprocal rank (higher",
+           "#   better). med.norm = median normalized rank. DROP = scored 0.",
            "# edge = strict#1 rate minus its chance baseline (the headline signal).",
            "",
-           "| domain | N events | strict#1 | edge vs chance | disc@3 (N>3) | med.norm | DROP |",
-           "|---|---|---|---|---|---|---|"]
+           "| domain | N events | mean-norm | MRR | strict#1 | edge vs chance | disc@3 (N>3) | med.norm | DROP |",
+           "|---|---|---|---|---|---|---|---|---|"]
     scored = []
     for k in _ORDER:
         m = _metrics(rows_by_domain.get(k) or [])
         if not m:
-            out.append(f"| {k} | 0 | - | - | - | - | - |")
+            out.append(f"| {k} | 0 | - | - | - | - | - | - | - |")
             continue
         scored.append((k, m))
         s1 = f"{m['strict1']}/{m['n']} ({100*m['strict1']/m['n']:.0f}%)"
@@ -151,7 +157,9 @@ def main() -> int:
         dk = (f"{m['disc_hit']}/{m['disc_n']} ({100*m['disc_hit']/m['disc_n']:.0f}% "
               f"vs {100*m['expk']:.0f}%)") if m["disc_n"] else "n/a"
         med = f"{m['med']:.2f}" if m["med"] is not None else "n/a"
-        out.append(f"| {k} | {m['n']} | {s1} | {edge} | {dk} | {med} | {m['drops']} |")
+        mn = f"{m['mean_norm']:.2f}" if m['mean_norm'] is not None else "n/a"
+        mrr = f"{m['mrr']:.2f}" if m['mrr'] is not None else "n/a"
+        out.append(f"| {k} | {m['n']} | {mn} | {mrr} | {s1} | {edge} | {dk} | {med} | {m['drops']} |")
 
     # WEAKEST -> STRONGEST by edge (strict#1 lift over chance); needs enough N to trust.
     ranked = sorted(scored, key=lambda km: km[1]["edge"])
