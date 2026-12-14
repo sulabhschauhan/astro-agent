@@ -47,6 +47,7 @@ from agent.astro import composer as _composer
 from agent.astro import payload_builder
 from agent.astro import timing_ranker
 from agent.astro import house_roles
+from agent.astro import varga_significator_facts
 from agent.astro import capability_registry
 from agent.astro import tz_display
 
@@ -1466,9 +1467,15 @@ def answer_question(
     # None for every other domain -> byte-identical). Measured to lift marriage/death
     # timing on the AA ADB scorecard with zero regression elsewhere; the ranker owns
     # the doctrine + weight, house_roles only names the planet (stays domain-neutral).
+    # S188: also merge the matter's DIVISIONAL-chart significators (marriage->D9; None
+    # otherwise -> byte-identical) into the ranker's existing significator term -- a
+    # general varga capability, no new weight. Measured: marriage strict#1 27->32%.
+    _extra_sig = varga_significator_facts.merge_varga_significations(
+        chart, house_roles.varga_for(verdict.plan.domains))
     _timing_ranking = timing_ranker.build_timing_ranking(
         chart_facts, _target_weights,
-        karaka=house_roles.karaka_for(verdict.plan.domains))
+        karaka=house_roles.karaka_for(verdict.plan.domains),
+        extra_significations=_extra_sig)
     _ranking_text = timing_ranker.render_ranking(_timing_ranking)
     if _ranking_text:
         fact_block = fact_block + "\n" + _ranking_text

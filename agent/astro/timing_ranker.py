@@ -395,6 +395,7 @@ def rank_windows(
     planet_strength: dict[str, float] | None = None,
     planet_net: dict[str, float] | None = None,
     karaka: set[str] | list[str] | None = None,
+    extra_significations: dict[str, dict[int, int]] | None = None,
 ) -> list[dict]:
     """Score every antardasha by convergence toward `target_houses`.
 
@@ -414,6 +415,36 @@ def rank_windows(
     targets = set(weights)                       # every house is still a valid match
     positive = {h for h, w in weights.items() if w > 0}
     karaka_set = {str(k) for k in karaka} if karaka else set()   # S188; empty = off
+
+    # S188 -- VARGA SIGNIFICATORS merged into the EXISTING significator set (no new
+    # weight). `extra_significations` is {planet: {house: tier}} from the matter's
+    # divisional chart (e.g. D9 for marriage). A planet's signified houses become the
+    # UNION of its D1 houses and its varga houses; the tier per house is the STRONGEST
+    # of the two (lower number = stronger). Default None -> byte-identical (the ranker
+    # scores exactly the D1 significators, as every pre-S188 caller gets).
+    if extra_significations:
+        _sig_merged: dict = {}
+        _tier_merged: dict = {}
+        _d1_tiers = signator_tiers or {}
+        _planets = set(significators) | set(extra_significations)
+        for _p in _planets:
+            _d1_houses = {int(h) for h in (significators.get(_p) or ())}
+            _vx = extra_significations.get(_p) or {}
+            _vhouses = {int(h) for h in _vx}
+            _sig_merged[_p] = tuple(sorted(_d1_houses | _vhouses))
+            _tiers = dict(_d1_tiers.get(_p) or {})
+            for _h, _vt in _vx.items():
+                _h = int(_h)
+                # A house ALREADY signified in D1 keeps its D1 tier -- the varga must
+                # never DOWNGRADE it (a D1 house absent from the tier map scores flat
+                # 1.0, stronger than any varga tier) and we don't double-count. The
+                # varga only ADDS houses D1 lacked, so a planet's score is monotonic
+                # (never reduced) when the varga is merged in.
+                if _h not in _d1_houses:
+                    _tiers[_h] = _vt
+            _tier_merged[_p] = _tiers
+        significators = _sig_merged
+        signator_tiers = _tier_merged
 
     out: list[dict] = []
     for node in mahadasha_tree or []:
@@ -521,6 +552,7 @@ def build_timing_ranking(
     *,
     as_of=None,
     karaka: set[str] | list[str] | None = None,
+    extra_significations: dict[str, dict[int, int]] | None = None,
 ) -> dict:
     """Fail-soft composer: pull the ranker's inputs out of chart_facts and rank.
 
@@ -568,7 +600,8 @@ def build_timing_ranking(
                                signator_tiers=tiers,
                                planet_strength=planet_strength or None,
                                planet_net=planet_net or None,
-                               karaka=karaka)
+                               karaka=karaka,
+                               extra_significations=extra_significations)
         if not windows:
             return {}
         # FIVE-YEAR LEAD (S158). The strongest window overlapping the next five

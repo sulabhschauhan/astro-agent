@@ -105,6 +105,26 @@ def karaka_for(domains: Iterable[str] | None) -> set[str] | None:
     return out or None
 
 
+# S188: the matter's relevant DIVISIONAL chart (shodashvarga) -- marriage is judged
+# from the navamsa (D9). The ranker merges D9 occupant/owner significators into the
+# EXISTING significator term (no new weight). ONLY marriage=D9 is live: it was
+# MEASURED-positive on the AA scorecard (marriage strict#1 27->32%, above chance);
+# children=D7 was tested and REJECTED (marginal: strict +3pp but top3 -3pp). Add a
+# domain's varga here ONLY after it beats the scorecard with no regression. Every
+# other domain -> no varga -> the ranker scores D1 only -> byte-identical.
+DOMAIN_VARGA: dict[str, str] = {
+    "marriage": "D9",
+}
+
+
+def varga_for(domains: Iterable[str] | None) -> set[str] | None:
+    """Set of varga codes for the planned domains that have one (marriage->D9).
+    None when none is planned, so the ranker stays D1-only (byte-identical) for
+    every question except marriage (S188)."""
+    out = {DOMAIN_VARGA[d] for d in (domains or []) if d in DOMAIN_VARGA}
+    return out or None
+
+
 def weighted_targets(
     domains: Iterable[str] | None,
     houses: Iterable[int] | None,

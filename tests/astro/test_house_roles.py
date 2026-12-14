@@ -94,3 +94,12 @@ def test_karaka_for_is_none_for_unmapped_domains():
     assert hr.karaka_for(None) is None
     # a mixed plan still yields only the mapped domain's karaka
     assert hr.karaka_for(["career", "marriage"]) == {"Venus"}
+
+
+def test_varga_for_only_marriage_d9():
+    # marriage -> D9 (measured-positive); every other domain -> None (byte-identical).
+    assert hr.varga_for(["marriage"]) == {"D9"}
+    assert hr.varga_for(["career"]) is None
+    assert hr.varga_for(["children"]) is None   # D7 was tested + rejected (marginal)
+    assert hr.varga_for([]) is None and hr.varga_for(None) is None
+    assert hr.varga_for(["wealth", "marriage"]) == {"D9"}

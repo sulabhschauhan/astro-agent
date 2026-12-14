@@ -441,3 +441,28 @@ def test_karaka_ad_adds_exactly_w_karaka_ad():
     mm = "Mercury-Mercury|1 Aug 2008"
     assert kv[mm]["karaka_ad"] is False and kv[mm]["karaka_md"] is False
     assert kv[mm]["score"] == base[mm]["score"]
+
+
+# --- S188: varga significators merged into the existing term (extra_significations) --
+def test_extra_significations_default_off_byte_identical():
+    base = {_key(w): w["score"] for w in _rank({2, 7, 11})}
+    off = {_key(w): w["score"] for w in tr.rank_windows(
+        _tree(), _SIG, _periods(), {2, 7, 11}, _NATAL_SATURN_HOUSE,
+        extra_significations=None)}
+    assert base == off
+
+
+def test_extra_significations_is_monotonic_and_adds_only_new_houses():
+    # A planet that gains a varga-only significator house scores >= its D1 score
+    # (never lower); a house already in D1 is NOT downgraded or double-counted.
+    base = {_key(w): w for w in _rank({2, 7, 11})}
+    # give Ketu (D1 signifies 3,8 -- none of 2,7,11) a varga significator on house 11
+    extra = {"Ketu": {11: 2}}
+    kv = {_key(w): w for w in tr.rank_windows(
+        _tree(), _SIG, _periods(), {2, 7, 11}, _NATAL_SATURN_HOUSE,
+        extra_significations=extra)}
+    for k in kv:
+        assert kv[k]["score"] >= base[k]["score"] - 1e-9        # monotonic
+    # a Ketu-AD window now counts house 11 it lacked in D1
+    ketu = [w for w in kv.values() if w["ad_lord"] == "Ketu"]
+    assert any(11 in w["sig_hits"] for w in ketu)
