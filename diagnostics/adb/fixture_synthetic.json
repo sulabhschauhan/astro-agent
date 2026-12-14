@@ -1,0 +1,298 @@
+{
+  "astrodatabank_export": {
+    "export_format": "260911",
+    "filename": "fixture_synthetic.xml",
+    "important_notice": "SYNTHETIC fixture -- not real ADB data.",
+    "adb_entry": [
+      {
+        "adb_id": "900001",
+        "public_data": {
+          "name": {
+            "$t": "Testperson, Alpha"
+          },
+          "sflname": {
+            "$t": "Testperson, Alpha"
+          },
+          "gender": {
+            "csex": "m",
+            "$t": "M"
+          },
+          "roddenrating": {
+            "rrc": "1",
+            "$t": "AA"
+          },
+          "datatype": {
+            "sdatatype": "Public Figure",
+            "sdatasource": "BC/BR in hand"
+          },
+          "bdata": {
+            "sbdate": {
+              "ccalendar": "g",
+              "iyear": "1950",
+              "imonth": "3",
+              "iday": "15",
+              "$t": "1950/03/15"
+            },
+            "sbdate_dmy": "15 March 1950",
+            "sbtime": {
+              "sbtime_ampm": "14:30",
+              "stimetype": "zone standard time",
+              "jd_ut": "2433356.3125",
+              "$t": "14:30"
+            },
+            "place": {
+              "slati": "40n43",
+              "slong": "74w00",
+              "$t": "New York"
+            },
+            "country": {
+              "sctr": "USA",
+              "$t": "USA"
+            },
+            "positions": {
+              "sun_sign": "pis",
+              "moon_sign": "cap",
+              "asc_sign": "can"
+            }
+          }
+        },
+        "research_data": {
+          "events": {
+            "count": "3",
+            "event": [
+              {
+                "sevcode": "Relationship : Marriage",
+                "evn_id": "1000",
+                "evnotes": "",
+                "event_data": {
+                  "sbdate": {
+                    "ccalendar": "g",
+                    "iyear": "1974",
+                    "imonth": "6",
+                    "iday": "10",
+                    "$t": "1974/06/10"
+                  },
+                  "sbdate_dmy": "10 / 6 / 1974"
+                }
+              },
+              {
+                "sevcode": "Work : New Job",
+                "evn_id": "1001",
+                "evnotes": "first post",
+                "event_data": {
+                  "sbdate": {
+                    "ccalendar": "g",
+                    "iyear": "1972",
+                    "imonth": "9",
+                    "iday": "1",
+                    "$t": "1972/09/01"
+                  },
+                  "sbdate_dmy": "1 / 9 / 1972"
+                }
+              },
+              {
+                "sevcode": "Death, Cause unspecified",
+                "evn_id": "1002",
+                "evnotes": "age 64",
+                "event_data": {
+                  "sbdate": {
+                    "ccalendar": "g",
+                    "iyear": "2015",
+                    "imonth": "2",
+                    "iday": "20",
+                    "$t": "2015/02/20"
+                  },
+                  "sbdate_dmy": "20 / 2 / 2015"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "adb_id": "900002",
+        "public_data": {
+          "name": {
+            "$t": "Testperson, Beta"
+          },
+          "sflname": {
+            "$t": "Testperson, Beta"
+          },
+          "gender": {
+            "csex": "f",
+            "$t": "F"
+          },
+          "roddenrating": {
+            "rrc": "1",
+            "$t": "AA"
+          },
+          "datatype": {
+            "sdatatype": "Public Figure",
+            "sdatasource": "BC/BR in hand"
+          },
+          "bdata": {
+            "sbdate": {
+              "ccalendar": "g",
+              "iyear": "1960",
+              "imonth": "7",
+              "iday": "20",
+              "$t": "1960/07/20"
+            },
+            "sbdate_dmy": "20 July 1960",
+            "sbtime": {
+              "sbtime_ampm": "09:00",
+              "stimetype": "zone standard time",
+              "jd_ut": "2437135.833333",
+              "$t": "09:00"
+            },
+            "place": {
+              "slati": "51n30",
+              "slong": "0w07",
+              "$t": "London"
+            },
+            "country": {
+              "sctr": "UK",
+              "$t": "UK"
+            },
+            "positions": {
+              "sun_sign": "can",
+              "moon_sign": "tau",
+              "asc_sign": "leo"
+            }
+          }
+        },
+        "research_data": {
+          "events": {
+            "count": "2",
+            "event": [
+              {
+                "sevcode": "Family : Child Born",
+                "evn_id": "1000",
+                "evnotes": "first child",
+                "event_data": {
+                  "sbdate": {
+                    "ccalendar": "g",
+                    "iyear": "1985",
+                    "imonth": "4",
+                    "iday": "3",
+                    "$t": "1985/04/03"
+                  },
+                  "sbdate_dmy": "3 / 4 / 1985"
+                }
+              },
+              {
+                "sevcode": "School : Graduation",
+                "evn_id": "1001",
+                "evnotes": "degree",
+                "event_data": {
+                  "sbdate": {
+                    "ccalendar": "g",
+                    "iyear": "1982",
+                    "imonth": "6",
+                    "iday": "15",
+                    "$t": "1982/06/15"
+                  },
+                  "sbdate_dmy": "15 / 6 / 1982"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "adb_id": "900003",
+        "public_data": {
+          "name": {
+            "$t": "Testperson, Gamma"
+          },
+          "sflname": {
+            "$t": "Testperson, Gamma"
+          },
+          "gender": {
+            "csex": "m",
+            "$t": "M"
+          },
+          "roddenrating": {
+            "rrc": "1",
+            "$t": "A"
+          },
+          "datatype": {
+            "sdatatype": "Public Figure",
+            "sdatasource": "BC/BR in hand"
+          },
+          "bdata": {
+            "sbdate": {
+              "ccalendar": "g",
+              "iyear": "1975",
+              "imonth": "11",
+              "iday": "5",
+              "$t": "1975/11/05"
+            },
+            "sbdate_dmy": "5 November 1975",
+            "sbtime": {
+              "sbtime_ampm": "06:15",
+              "stimetype": "zone standard time",
+              "jd_ut": "2442721.53125",
+              "$t": "06:15"
+            },
+            "place": {
+              "slati": "19n04",
+              "slong": "72e53",
+              "$t": "Mumbai"
+            },
+            "country": {
+              "sctr": "India",
+              "$t": "India"
+            },
+            "positions": {
+              "sun_sign": "lib",
+              "moon_sign": "sco",
+              "asc_sign": "lib"
+            }
+          }
+        },
+        "research_data": {
+          "events": {
+            "count": "2",
+            "event": [
+              {
+                "sevcode": "Residence : Major Move",
+                "evn_id": "1000",
+                "evnotes": "",
+                "event_data": {
+                  "sbdate": {
+                    "ccalendar": "g",
+                    "iyear": "2001",
+                    "imonth": "3",
+                    "iday": "9",
+                    "$t": "2001/03/09"
+                  },
+                  "sbdate_dmy": "9 / 3 / 2001"
+                }
+              },
+              {
+                "sevcode": "Something : Unclassified Thing",
+                "evn_id": "1001",
+                "evnotes": "escape-hatch test",
+                "event_data": {
+                  "sbdate": {
+                    "ccalendar": "g",
+                    "iyear": "1999",
+                    "imonth": "1",
+                    "iday": "1",
+                    "$t": "1999/01/01"
+                  },
+                  "sbdate_dmy": "1 / 1 / 1999"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "adb_entry_count": {
+      "count": "3",
+      "del_count": "0"
+    }
+  }
+}
