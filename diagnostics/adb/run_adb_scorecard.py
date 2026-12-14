@@ -156,12 +156,13 @@ def main() -> int:
             + [f"- {e}" for e in no_dasha[:30]]
 
     text = "\n".join(out)
-    print(text)
     runs = os.path.join(_ROOT, "diagnostics", "runs")
     os.makedirs(runs, exist_ok=True)
     ts = _dt.datetime.now(_dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     with open(os.path.join(runs, f"{ts}_adb_scorecard.md"), "w", encoding="utf-8") as f:
-        f.write(text + "\n")
+        f.write(text + "\n")  # UTF-8 file written FIRST (console may be cp1252)
+    # Safe console echo: Windows cp1252 stdout chokes on non-Latin names (e.g. 'ń').
+    sys.stdout.buffer.write((text + "\n").encode("utf-8", errors="replace"))
     print(f"\n[written: diagnostics/runs/{ts}_adb_scorecard.md]")
     return 0
 

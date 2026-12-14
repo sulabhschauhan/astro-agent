@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import contextlib
 import os
+import re
 import sys
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -64,31 +65,68 @@ def build_facts(entry: AdbEntry) -> dict:
     return build_static_facts(build_chart(entry))
 
 
+# ADB's `positions` are TROPICAL (astro.com is a Western-astrology site: Sun/Moon/Asc
+# are ~24deg = one Lahiri-ayanamsha ahead of our SIDEREAL chart -- confirmed on the
+# real sample, where every body was exactly one sign ahead). So the cross-check must
+# convert ADB tropical -> sidereal (subtract the chart's ayanamsha) before comparing,
+# and compare at LONGITUDE precision, not raw sign (robust near sign boundaries).
+_POS_GAP_THRESHOLD_DEG = 1.5  # tropical->sidereal + ADB arcmin rounding -> sub-degree;
+#   1.5deg flags a genuine frame/time error (a wrong sign is 30deg) without tripping on
+#   boundary/rounding. An LMT time gap that moves the Asc by >1.5deg correctly fails.
+
+
+def _degmin_to_deg(s: str) -> float | None:
+    """ADB degmin like '01°59' (deg°min) -> 1.9833. None if unparseable."""
+    nums = re.findall(r"\d+", str(s))
+    if not nums:
+        return None
+    deg = float(nums[0])
+    minutes = float(nums[1]) if len(nums) > 1 else 0.0
+    return deg + minutes / 60.0
+
+
+def _ang_gap(a: float, b: float) -> float:
+    d = abs((a - b) % 360.0)
+    return min(d, 360.0 - d)
+
+
 def cross_check(entry: AdbEntry, chart: dict) -> dict:
-    """Compare OUR computed chart vs ADB's own jd_ut + Sun/Moon/Asc signs.
+    """Compare OUR SIDEREAL chart vs ADB's (TROPICAL) jd_ut + Sun/Moon/Asc.
 
     Returns {"jd_ut_gap_min": float|None, "sign_mismatches": [...], "ok": bool}.
-    `ok` is False if any of Sun/Moon/Asc sign differs OR |jd_ut gap| > 1 minute
-    (~0.25deg of Moon motion) -- i.e. a chart to quarantine. A missing ADB field is
-    skipped, never counted as a mismatch."""
+    ADB tropical longitudes are converted to sidereal via the chart's Lahiri
+    ayanamsha, then compared at longitude precision (gap > _POS_GAP_THRESHOLD_DEG =
+    mismatch). `ok` is False on any body mismatch OR |jd_ut gap| > 1 min. A body whose
+    ADB degmin is missing is SKIPPED (sign-only can't be frame-shifted safely), never
+    counted as a mismatch."""
     meta = chart.get("meta", {})
     our_jd = meta.get("jd_ut")
+    ayan = meta.get("ayanamsha_lahiri")
     gap_min = None
     if entry.jd_ut_adb is not None and isinstance(our_jd, (int, float)):
         gap_min = abs(our_jd - entry.jd_ut_adb) * 24 * 60  # days -> minutes
 
-    lagna = chart.get("lagna_chart", {})
     pp = chart.get("planetary_positions", {})
-    ours = {
-        "sun_sign": (pp.get("Sun") or {}).get("sign"),
-        "moon_sign": (pp.get("Moon") or {}).get("sign"),
-        "asc_sign": lagna.get("ascendant"),
+    our_long = {
+        "sun": (pp.get("Sun") or {}).get("longitude"),
+        "moon": (pp.get("Moon") or {}).get("longitude"),
+        "asc": meta.get("asc_lon_sidereal"),
     }
     mism = []
-    for key in ("sun_sign", "moon_sign", "asc_sign"):
-        adb_abbr = str(entry.pos_adb.get(key, "")).lower()
-        adb_full = _ADB_SIGN.get(adb_abbr)
-        if adb_full and ours[key] and adb_full != ours[key]:
-            mism.append(f"{key}: ours={ours[key]} vs ADB={adb_full}")
+    if isinstance(ayan, (int, float)):
+        for body, (sk, dk) in {"sun": ("sun_sign", "sun_degmin"),
+                               "moon": ("moon_sign", "moon_degmin"),
+                               "asc": ("asc_sign", "asc_degmin")}.items():
+            adb_sign = _ADB_SIGN.get(str(entry.pos_adb.get(sk, "")).lower())
+            adb_dm = _degmin_to_deg(entry.pos_adb.get(dk, ""))
+            ours = our_long[body]
+            if not adb_sign or adb_dm is None or not isinstance(ours, (int, float)):
+                continue  # need both sides at longitude precision
+            adb_trop = SIGNS.index(adb_sign) * 30.0 + adb_dm
+            adb_sid = (adb_trop - ayan) % 360.0
+            gap = _ang_gap(ours % 360.0, adb_sid)
+            if gap > _POS_GAP_THRESHOLD_DEG:
+                mism.append(f"{body}: ours={ours % 360.0:.2f} vs ADB-sidereal="
+                            f"{adb_sid:.2f} (gap {gap:.1f}deg)")
     ok = not mism and (gap_min is None or gap_min <= 1.0)
     return {"jd_ut_gap_min": gap_min, "sign_mismatches": mism, "ok": ok}

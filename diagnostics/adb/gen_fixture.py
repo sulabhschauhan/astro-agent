@@ -55,11 +55,23 @@ def main() -> int:
             from agent.chart_calculator import calculate_chart
             ch = calculate_chart(name, f"{y:04d}-{mo:02d}-{d:02d}", tob, place)
         pp = ch["planetary_positions"]
-        lag = ch["lagna_chart"]
-        pos = {
-            "sun_sign": pp["Sun"]["sign"][:3].lower(),
-            "moon_sign": pp["Moon"]["sign"][:3].lower(),
-            "asc_sign": lag["ascendant"][:3].lower(),
+        from agent.chart_calculator import SIGNS
+        ayan = ch["meta"]["ayanamsha_lahiri"]
+
+        def _tropical(sid_long):
+            """Our sidereal longitude -> ADB-style TROPICAL (sign_abbr, 'DD°MM')."""
+            trop = (sid_long + ayan) % 360.0
+            idx = int(trop // 30)
+            within = trop - idx * 30
+            return SIGNS[idx][:3].lower(), f"{int(within):02d}°{int(round((within%1)*60)):02d}"
+
+        s_sign, s_dm = _tropical(pp["Sun"]["longitude"])
+        m_sign, m_dm = _tropical(pp["Moon"]["longitude"])
+        a_sign, a_dm = _tropical(ch["meta"]["asc_lon_sidereal"])
+        pos = {  # TROPICAL, as real ADB reports
+            "sun_sign": s_sign, "sun_degmin": s_dm,
+            "moon_sign": m_sign, "moon_degmin": m_dm,
+            "asc_sign": a_sign, "asc_degmin": a_dm,
         }
         jd_ut = ch["meta"]["jd_ut"]
         entries.append({

@@ -51,8 +51,11 @@
             },
             "positions": {
               "sun_sign": "pis",
-              "moon_sign": "cap",
-              "asc_sign": "can"
+              "sun_degmin": "24\u00b039",
+              "moon_sign": "aqu",
+              "moon_degmin": "22\u00b022",
+              "asc_sign": "leo",
+              "asc_degmin": "13\u00b049"
             }
           }
         },
@@ -156,8 +159,11 @@
             },
             "positions": {
               "sun_sign": "can",
-              "moon_sign": "tau",
-              "asc_sign": "leo"
+              "sun_degmin": "27\u00b035",
+              "moon_sign": "gem",
+              "moon_degmin": "20\u00b003",
+              "asc_sign": "vir",
+              "asc_degmin": "07\u00b028"
             }
           }
         },
@@ -245,9 +251,12 @@
               "$t": "India"
             },
             "positions": {
-              "sun_sign": "lib",
-              "moon_sign": "sco",
-              "asc_sign": "lib"
+              "sun_sign": "sco",
+              "sun_degmin": "11\u00b058",
+              "moon_sign": "sag",
+              "moon_degmin": "02\u00b009",
+              "asc_sign": "sco",
+              "asc_degmin": "05\u00b022"
             }
           }
         },
