@@ -32,11 +32,34 @@ for p in (_ROOT, _HERE, os.path.join(_ROOT, "scripts")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
+import datetime as _dt
 import adb_ingest as I  # type: ignore
 import adb_chart as C  # type: ignore
-import probe_timing_backtest_adb as H  # type: ignore  # validated _analyse + TOP_N
+import probe_timing_backtest_adb as H  # type: ignore  # validated helpers + TOP_N
+from agent.astro import timing_ranker as TR  # noqa: E402
 
 TOP_N = H.TOP_N
+_KARAKA_ON = "--karaka" in sys.argv  # A/B: pass the domain karaka to the ranker
+
+
+def _analyse_k(facts, person, kind, date_iso):
+    """H._analyse, but passes the matter's KARAKA when --karaka is set (S188).
+    Same metric keys (ih/nh/rank/hit) so _metrics is unchanged."""
+    houses = I.DOMAIN_HOUSES[kind]
+    karaka = I.DOMAIN_KARAKA.get(kind) if _KARAKA_ON else None
+    event_date = _dt.date.fromisoformat(date_iso)
+    tgt = H._containing_ad(facts, event_date)
+    if tgt is None:
+        raise ValueError("event outside dasha tree")
+    md, ad, start_s = tgt
+    windows = (TR.build_timing_ranking(facts, houses, as_of=event_date,
+                                       karaka=karaka) or {}).get("windows") or []
+    rank, score, tie = H._locate(windows, md, ad, start_s)
+    inh = H._inhorizon_list(windows, event_date)
+    ih = next((i + 1 for i, w in enumerate(inh) if H._same(w, md, ad, start_s)), None)
+    return {"person": person, "kind": kind, "date": date_iso, "rank": rank,
+            "n": len(windows), "ih": ih, "nh": len(inh),
+            "hit": ih is not None and ih <= TOP_N}
 # Widen the harness's house map to every datable domain (marriage/career/death are
 # already identical to its originals; this adds children/education/health/...).
 H.KIND_HOUSES = dict(I.DOMAIN_HOUSES)
@@ -99,14 +122,14 @@ def main() -> int:
         charts_ok += 1
         for ev in e.dated_events():
             try:
-                r = H._analyse(facts, e.name,
-                               {"kind": ev.kind, "date": ev.date_iso, "desc": ev.sevcode})
+                r = _analyse_k(facts, e.name, ev.kind, ev.date_iso)
                 rows_by_domain[ev.kind].append(r)
             except Exception as ex:  # noqa: BLE001
                 no_dasha.append(f"{e.name} {ev.kind} {ev.date_iso}: "
                                 f"{type(ex).__name__}: {ex}")
 
     out = ["# ADB timing scorecard -- where is the model WORST vs GOOD, by domain?",
+           f"# KARAKA term: {('ON (S188: ' + ', '.join(f'{k}={v}' for k, v in I.DOMAIN_KARAKA.items()) + ')') if _KARAKA_ON else 'OFF (baseline)'}",
            f"# export: {os.path.basename(path)}   AA charts: {len(aa)}   "
            f"cross-check OK: {charts_ok}   quarantined: {len(quarantined)}",
            "# strict#1 = true window is the TOP in-horizon window (vs chance 1/N).",

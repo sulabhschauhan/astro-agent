@@ -416,3 +416,28 @@ def test_build_timing_ranking_reads_tiers_key():
     r2 = tr.build_timing_ranking(facts, {7}, as_of=_dt_t.date(2019, 1, 1))
     sc2 = {w["ad_lord"]: w["score"] for w in r2["windows"]}
     assert sc2["A"] == sc2["B"] == 1.0
+
+
+# --- S188: karaka-as-timer (BPHS-1 ~#1228; Phaladeepika Adh.X Sl.14) ------------
+def test_karaka_default_off_is_byte_identical():
+    # karaka=None (every current caller, incl. the live pipeline) must leave every
+    # score exactly as pre-S188 -> zero production impact until deliberately wired.
+    base = {_key(w): w["score"] for w in _rank({2, 7, 11})}
+    off = {_key(w): w["score"] for w in tr.rank_windows(
+        _tree(), _SIG, _periods(), {2, 7, 11}, _NATAL_SATURN_HOUSE, karaka=None)}
+    assert base == off
+
+
+def test_karaka_ad_adds_exactly_w_karaka_ad():
+    # Venus is the marriage karaka. A window whose ACTING (AD) lord is Venus gains
+    # exactly W_KARAKA_AD; a non-karaka window (non-Venus AD and MD) is untouched.
+    base = {_key(w): w for w in _rank({2, 7, 11})}
+    kv = {_key(w): w for w in tr.rank_windows(
+        _tree(), _SIG, _periods(), {2, 7, 11}, _NATAL_SATURN_HOUSE, karaka=["Venus"])}
+    for k in ("Saturn-Venus|23 May 1996", "Mercury-Venus|26 Dec 2011"):
+        assert kv[k]["karaka_ad"] is True
+        assert kv[k]["score"] == round(base[k]["score"] + tr.W_KARAKA_AD, 2)
+    # Mercury-Mercury (no Venus anywhere) is unchanged.
+    mm = "Mercury-Mercury|1 Aug 2008"
+    assert kv[mm]["karaka_ad"] is False and kv[mm]["karaka_md"] is False
+    assert kv[mm]["score"] == base[mm]["score"]

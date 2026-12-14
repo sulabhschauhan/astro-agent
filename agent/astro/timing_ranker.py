@@ -170,6 +170,50 @@ _STRENGTH_LO = 0.5
 _STRENGTH_HI = 1.5
 
 
+# KARAKA-AS-TIMER (S188 -- the missing third pillar, source-vetted).
+# WHY: the significator term scores a planet by the TARGET HOUSES it signifies
+# (reckoned from the lagna) -- but classical doctrine judges a matter from THREE
+# pillars: the bhava, the bhava LORD, and the KARAKA (natural significator planet).
+# We used only the first two. The ADB diagnostic (diagnostics/adb/) showed the
+# failure this causes: on marriage/death/children the true window signified FEWER
+# target houses than a rival (breadth beat the primary indicator) -- most starkly,
+# a native's real marriage in his VENUS-Venus period ranked LOW because Venus
+# signified only the 7th (house-count 1), out-scored by a planet touching 2+11.
+# SOURCE (verified):
+#   - Phaladeepika (Mantreswara) Adhyaya X, Sloka 14 (data/progress/Phaladeepika
+#     2nd Ed. 1950 ... .json #144): marriage is declared in the DASA-PERIOD of the
+#     stronger of {the 7th-lord's rasi/navamsa lords} and {VENUS, the Moon} -- i.e.
+#     Venus (kalatra karaka) is a co-equal MARRIAGE TIMER, independent of house count.
+#   - BPHS-1 (R.Santhanam #~1228): "the 5th from Jupiter, the 7th from Venus, and
+#     the 8th & 12th from Saturn stand for offspring, spouse and death respectively"
+#     -> Jupiter = putra (children) karaka, Venus = kalatra (spouse), Saturn = ayu
+#     (death) karaka; "the lord is equally important" (co-equal pillar).
+# So a window whose ACTING (antardasha) lord IS the matter's karaka is a first-order
+# timing signal, and the MD lord being the karaka is corroboration (mirrors W_MD).
+#
+# DOMAIN-NEUTRALITY PRESERVED: the ranker still knows nothing about "marriage"; the
+# caller passes the karaka PLANET(S) for the matter (Venus / Jupiter / Saturn),
+# exactly as it passes target_houses. The domain->karaka map lives in the caller.
+# DEFAULT-OFF: karaka=None -> these terms never fire -> BYTE-IDENTICAL to pre-S188
+# (every current caller, incl. the live pipeline, passes no karaka), so production
+# answers are unchanged until the karaka is deliberately wired + re-measured.
+# THRESHOLD DISCIPLINE:
+#   JUSTIFICATION -- W_KARAKA_AD = 1.0 = ONE first-order signal, the same anchor as
+#     W_SIG (a primary significator hit) and W_ACT; Phaladeepika makes the karaka's
+#     dasa co-equal with the bhava-lord-related dasa, not subordinate. W_KARAKA_MD =
+#     0.5 mirrors W_MD (the MD is the standing theme, corroboration). The ORDERING
+#     (karaka matters; AD-karaka > MD-karaka) is doctrine; the magnitudes reuse the
+#     model's existing anchors rather than introducing a new fitted scale.
+#   SCOPE GUARD -- additive, bounded by the number of karakas (usually 1). Never
+#     fitted to any single event; tuned (if at all) only on the multi-chart ADB
+#     scorecard (diagnostics/adb/run_adb_scorecard.py), never on one chart.
+#   TUNING NOTE -- capacity-scaling the karaka term by its Shadbala (a weak karaka
+#     delivers less, per S186 + Phaladeepika's "whichever is STRONGER") is a
+#     candidate refinement, deliberately deferred until the flat term is measured.
+W_KARAKA_AD = 1.0
+W_KARAKA_MD = 0.5
+
+
 def _strength_mult(strength_map, lord) -> float:
     """Capacity multiplier for the acting lord from its Shadbala ratio.
 
@@ -350,6 +394,7 @@ def rank_windows(
     signator_tiers: dict[str, dict[int, int | None]] | None = None,
     planet_strength: dict[str, float] | None = None,
     planet_net: dict[str, float] | None = None,
+    karaka: set[str] | list[str] | None = None,
 ) -> list[dict]:
     """Score every antardasha by convergence toward `target_houses`.
 
@@ -368,6 +413,7 @@ def rank_windows(
     weights = _normalise_targets(target_houses)
     targets = set(weights)                       # every house is still a valid match
     positive = {h for h, w in weights.items() if w > 0}
+    karaka_set = {str(k) for k in karaka} if karaka else set()   # S188; empty = off
 
     out: list[dict] = []
     for node in mahadasha_tree or []:
@@ -412,10 +458,18 @@ def rank_windows(
                 jcontact = _jupiter_contact_houses(jl) & targets
                 jupiter_hits = sorted(h for h in jcontact if weights[h] > 0)
 
+            # KARAKA-AS-TIMER (S188): the acting lord being the matter's karaka is a
+            # first-order timing signal; the MD being the karaka is corroboration.
+            # Default-off (empty karaka_set) -> both terms 0 -> byte-identical.
+            karaka_ad = bool(ad_lord in karaka_set)
+            karaka_md = bool(md_lord in karaka_set)
+
             score = (sig_score
                      + (W_MD if md_supports else 0.0)
                      + (W_ACT if transit_hits else 0.0)
-                     + (W_JUP if jupiter_hits else 0.0))
+                     + (W_JUP if jupiter_hits else 0.0)
+                     + (W_KARAKA_AD if karaka_ad else 0.0)
+                     + (W_KARAKA_MD if karaka_md else 0.0))
             if score <= 0:
                 continue  # a window with no signal toward the target is not a candidate
 
@@ -428,6 +482,11 @@ def rank_windows(
                 why_bits.append(f"Saturn transit contacts {','.join(map(str, transit_hits))}")
             if jupiter_hits:
                 why_bits.append(f"Jupiter transit contacts {','.join(map(str, jupiter_hits))}")
+            if karaka_ad:
+                why_bits.append(f"{ad_lord} is the matter's karaka (dasa of the natural "
+                                f"significator -- a prime timing trigger)")
+            if karaka_md:
+                why_bits.append(f"under {md_lord} MD (the matter's karaka)")
             if sig_hits and abs(strength - 1.0) >= 0.01:
                 why_bits.append(
                     f"{ad_lord} Shadbala capacity x{strength:.2f} "
@@ -447,6 +506,7 @@ def rank_windows(
                 "sig_hits": sig_hits, "md_supports": md_supports,
                 "transit_hits": transit_hits,
                 "jupiter_hits": jupiter_hits,
+                "karaka_ad": karaka_ad, "karaka_md": karaka_md,
                 "quality": quality,
                 "why": "; ".join(why_bits),
             })
@@ -460,6 +520,7 @@ def build_timing_ranking(
     target_houses: set[int] | list[int] | dict[int, float],
     *,
     as_of=None,
+    karaka: set[str] | list[str] | None = None,
 ) -> dict:
     """Fail-soft composer: pull the ranker's inputs out of chart_facts and rank.
 
@@ -506,7 +567,8 @@ def build_timing_ranking(
         windows = rank_windows(tree, sigs, periods, weights, natal_saturn_house,
                                signator_tiers=tiers,
                                planet_strength=planet_strength or None,
-                               planet_net=planet_net or None)
+                               planet_net=planet_net or None,
+                               karaka=karaka)
         if not windows:
             return {}
         # FIVE-YEAR LEAD (S158). The strongest window overlapping the next five

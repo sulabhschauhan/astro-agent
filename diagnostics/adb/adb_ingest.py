@@ -96,6 +96,24 @@ _SEVCODE_PATTERNS: list[tuple[str, str]] = [
 ]
 
 
+# Natural KARAKA (significator planet) per matter -- the "third pillar" (BPHS-1
+# #~1228: offspring=Jupiter, spouse=Venus, death=Saturn; Phaladeepika Adh.X Sl.14:
+# marriage times in Venus's dasa). Caller-supplied, keeping the ranker domain-neutral.
+# Only the source-vetted matters carry a karaka; the rest stay OFF (no karaka) so
+# the karaka term cannot perturb them.
+# MEASURED on the 38-chart ADB scorecard (S188 A/B): Venus (marriage) and Saturn
+# (death) raised disc@3 (+8pp / +10pp) with no regression elsewhere; Jupiter
+# (children) REGRESSED children (strict#1 33->28%, med 0.57->0.67) and was DROPPED --
+# "Jupiter's 16-yr dasa times childbirth" is weakly sourced and the data rejects it
+# (Phaladeepika Adh.X Sl.14 grounds ONLY the marriage=Venus timer; death=Saturn is
+# the maraka/ayu karaka). Evidence over assumption. Do NOT re-add children=Jupiter
+# without a vetted timing source AND a positive measurement.
+DOMAIN_KARAKA: dict[str, list[str]] = {
+    "marriage": ["Venus"],      # kalatra karaka -- Phaladeepika Adh.X Sl.14 (Venus dasa)
+    "death":    ["Saturn"],     # ayu karaka -- BPHS-1 ~#1228 (8th/12th from Saturn)
+}
+
+
 def map_sevcode(sevcode: str) -> str | None:
     """ADB sevcode -> domain kind, or None if unmapped (the escape hatch)."""
     s = (sevcode or "").lower()
