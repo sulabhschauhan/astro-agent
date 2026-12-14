@@ -2,6 +2,27 @@
 
 > ARCHIVES: Sessions 19-66 -> `SESSION_LOG_ARCHIVE_S19-S66.md` (split at S81); Sessions 67-104 -> `SESSION_LOG_ARCHIVE_S67-S104.md` (split at S105); Sessions 105-145 -> `SESSION_LOG_ARCHIVE_S105-S145.md` (split at S146, S151); Sessions 146-160 -> `SESSION_LOG_ARCHIVE_S146-S160.md` (split at S169). This live file holds head-matter + S161 onward.
 
+## S188 (2026-12-14) -- REVALIDATE the live W_RET removal + MEASURE the cuspal sub-lord PROMISE/DENIAL gate (the S187 vetted backlog) and CONCLUDE it NOT VIABLE. Method-first: test+measure BEFORE implement; no production code was written this session (a measurement probe only). (No real birth data in this log; the AA charts are public figures.)
+
+### Task 1 -- W_RET revalidation (live), CLEAN
+Confirmed the deployed W_RET-removed code is exactly what S187 validated:
+- `scripts/probe_factblock_diff.py` vs the S187 baseline: the full interpreter-visible deterministic surface is BYTE-IDENTICAL except the 5-year horizon date rolling +1 day (2031-12-13 -> 2031-12-14). Every score/window/signator line unchanged (verified: filtering out the date lines leaves ZERO diff).
+- `scripts/probe_timing_backtest_adb.py` on the live code: 0 DROPs in every category; strict-#1 33% vs 26% chance, discriminating subset (N>3) 71% vs 66% chance (9/10 charts; Bruce Lee geocode-throttled = environmental, not code).
+- Offline suite (`pytest -m "not integration"`, excluding 7 dep-missing/geocode-throttled collection modules -- chromadb/tesseract palm side + ashtakoot geocode): 5447 pass, 3 fail = ONLY the known pre-existing `test_nature_reading.py` baseline S187 documented. 0 new failures. Targeted ranker/transit/dispatch 41/41.
+
+### Task 2 -- cuspal sub-lord PROMISE/DENIAL gate: measured, NOT VIABLE
+Doctrine verified from source (KP Readers `data/pdfs/krishnamurti-padhdhati-vol-3-english/docuri.com_6-kp-readers_djvu.txt` l.4128-4156, "Cuspal Sub Lord and its Subject Matter": the cuspal sub-lord of a house indicates whether that house's matter is PROMISED or DENIED; PROMISED iff it signifies the house or any one of the houses under consideration, l.4133; the "Time of Event" clause l.4154 makes the dasha periods deliver ONLY IF promised -- i.e. a gate ABOVE the ranker, matching the S186 "sub-lord is a promise gate not a ranker" lock). All inputs already exist (`kp_facts.cusp_sub_lords`, `kp_significator_facts.planet_significations`).
+
+Built `scripts/probe_cuspal_promise.py` (MEASURE ONLY -- no production change; disk-cached+rate-limited geocoder monkeypatched in, seeded city-centre coords in `diagnostics/runs/_geocode_cache.json` because Nominatim hard-blocked (HTTP 629) after the back-test bursts). Measured on the AA N=10 sample:
+- **FIDELITY: 7/29 real dated events DENIED (24% false-negative)** -- e.g. Steve Jobs/Muhammad Ali(x1)/Robin Williams(x2) marriage, 3 deaths. A hard gate would have told natives who demonstrably married that marriage was "not promised" -- the P-030 false-silence failure mode.
+- **NON-DISCRIMINATION: career 100% promised (saturated)** -- zero information there. Marriage 70%, death 70% base-rate, but that "denied" minority IS the false-negatives, not true discrimination.
+The same fixed rule is simultaneously too strict (marriage/death) and vacuous (career) -- one deterministic promise threshold cannot be right across domains (the S187 ablation lesson). The pruning KP practitioners use to resolve this (ruling planets, chief-governor, the multi-hop "connected with" chain l.1914-1919) is INTERPRETIVE -- which S161 assigns to the corpus/interpreter, NOT deterministic code.
+
+RULING (Sulabh): do NOT build it, in ANY form. He rejected the softened "non-gating promise fact" option too, on the sharp point that it would state two OPPOSITE things to the user (a confident ranking window + a "not promised" caution that is the WRONG half 24% of the time). A signal measured 24% wrong is not shipped in softer clothes. Nothing is lost: the raw KP primitives are already in the fact block and the promise doctrine is already in the corpus, applied by the interpreter (S161). Recorded in `docs/TIER2_TRANSIT_REDESIGN.md` (do-not-re-open) + a Locked Decision.
+
+### Carry-forward
+Next: the Astro-Databank robustness work (how to use ADB to make the model more robust/accurate) -- Sulabh's stated next topic.
+
 ## S187 (2026-12-13) -- REMOVE W_RET (Saturn-return bonus) + CONCLUDE the TRANSIT REDESIGN, both on an AA-rated N=10 Astro-Databank back-test + source-pinning. Method-first, cautious, one-change-at-a-time, every change guarded by a fact-block DIFF (not just pytest). **ALL PUSHED + DEPLOYED GREEN** (wip/interpretive-pilot -> Railway, after Sulabh lifted the hold). (No real birth data in this log.)
 
 ### What triggered it

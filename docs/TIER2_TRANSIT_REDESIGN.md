@@ -28,13 +28,16 @@ showed W_ACT still helps DEATH). The Saturn-return bonus (W_RET) was removed (Ti
 commit f5c771a). No further transit scoring is wired. Honest ceiling: marriage/career
 timing stays modest; death is sharpest; there is no interpretation oracle.
 
-**BACKLOG (vetted-by-source only, future, SEPARATE track — not timing-ranker accuracy):**
-the **cuspal sub-lord PROMISE/DENIAL gate** — KP-vetted (KP Readers; the passage the
-S186 lock cites), answering "is this house's matter PROMISED at all in the nativity?"
-It is a GATE, not a window ranker, so it does not conflict with the S186
-sub-lord-is-not-a-ranker lock. Not built. EXCLUDED per Sulabh (S187): improving the
-planner's target-house selection (a real input-quality issue, esp. career — our weakest
-domain — but NOT classical-source doctrine, so it fails the "vetted by the sources" bar).
+**CUSPAL SUB-LORD PROMISE/DENIAL GATE — MEASURED NOT VIABLE, S188.** The S187 backlog
+item was measured before building (`scripts/probe_cuspal_promise.py` + report, AA N=10)
+and dropped: the strict rule (KP Readers l.4133) DENIES 7/29 real dated events (24% false
+negative → false silence, P-030) yet is 100% promised = saturated for career — too strict
+and vacuous at once, the S187 ablation lesson. A softened non-gating "promise fact" was
+rejected too (it would feed the user a verdict proven 24% wrong, contradicting the
+ranking). Nothing lost: the primitives are already in the fact block and promise doctrine
+is already in the corpus, applied by the interpreter (S161). Do not re-open without a NEW
+mechanism that beats these numbers. Full rationale: SESSION_LOG S188. EXCLUDED per Sulabh
+(S187): planner target-house-selection quality (an input issue, not classical doctrine).
 
 ---
 
