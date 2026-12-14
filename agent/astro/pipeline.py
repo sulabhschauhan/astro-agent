@@ -1462,7 +1462,13 @@ def answer_question(
     # changes NOTHING about the answer. It exists so the capture can record what
     # scored where (the "is the 2026-2045 marriage gap a ranking artifact or a
     # calc bug" question could not be answered because only the winner was kept).
-    _timing_ranking = timing_ranker.build_timing_ranking(chart_facts, _target_weights)
+    # S188: supply the matter's natural KARAKA (marriage->Venus, longevity->Saturn;
+    # None for every other domain -> byte-identical). Measured to lift marriage/death
+    # timing on the AA ADB scorecard with zero regression elsewhere; the ranker owns
+    # the doctrine + weight, house_roles only names the planet (stays domain-neutral).
+    _timing_ranking = timing_ranker.build_timing_ranking(
+        chart_facts, _target_weights,
+        karaka=house_roles.karaka_for(verdict.plan.domains))
     _ranking_text = timing_ranker.render_ranking(_timing_ranking)
     if _ranking_text:
         fact_block = fact_block + "\n" + _ranking_text

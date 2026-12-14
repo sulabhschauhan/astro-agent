@@ -74,3 +74,23 @@ def test_marriage_plan_emits_no_negation_houses_in_practice():
 def test_empty_houses_returns_empty():
     assert hr.weighted_targets(["marriage"], []) == {}
     assert hr.weighted_targets(["marriage"], None) == {}
+
+
+# --- S188: domain -> natural karaka (timing significator) ----------------------
+def test_karaka_for_maps_only_measured_positive_domains():
+    # marriage=Venus (Phaladeepika Adh.X Sl.14), longevity=Saturn (BPHS ayu karaka);
+    # both measured-positive on the AA scorecard. children/Jupiter was REJECTED.
+    assert hr.karaka_for(["marriage"]) == {"Venus"}
+    assert hr.karaka_for(["longevity"]) == {"Saturn"}
+    assert hr.karaka_for(["marriage", "longevity"]) == {"Venus", "Saturn"}
+
+
+def test_karaka_for_is_none_for_unmapped_domains():
+    # Every other domain -> None, so the ranker's karaka term stays off ->
+    # byte-identical timing for all non-marriage/longevity questions (no regression).
+    for d in ("career", "children", "wealth", "health", "education", "property"):
+        assert hr.karaka_for([d]) is None
+    assert hr.karaka_for([]) is None
+    assert hr.karaka_for(None) is None
+    # a mixed plan still yields only the mapped domain's karaka
+    assert hr.karaka_for(["career", "marriage"]) == {"Venus"}

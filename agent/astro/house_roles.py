@@ -79,6 +79,32 @@ DOMAIN_ROLES: dict[str, dict[int, float]] = {
 }
 
 
+# S188: natural KARAKA (timing significator) per domain -- the "third pillar" fed
+# to the ranker exactly as the house-role weights are, so the ranker stays
+# domain-neutral (timing_ranker owns the doctrine + the weight; this only names the
+# planet). ONLY the matters MEASURED-POSITIVE on the AA 38-chart ADB scorecard carry
+# one: marriage=Venus (Phaladeepika Adh.X Sl.14 -- marriage times in Venus's dasa)
+# and longevity=Saturn (BPHS-1 ~#1228 -- ayu karaka; the planner's domain for death
+# is "longevity"). Both raised disc@3 with ZERO regression elsewhere; children=Jupiter
+# REGRESSED children and was REJECTED (don't re-add without a vetted timing source +
+# a positive measurement). Every other domain has NO karaka -> the ranker's karaka
+# term stays off -> byte-identical timing for every non-marriage/longevity question.
+DOMAIN_KARAKA: dict[str, tuple[str, ...]] = {
+    "marriage": ("Venus",),
+    "longevity": ("Saturn",),
+}
+
+
+def karaka_for(domains: Iterable[str] | None) -> set[str] | None:
+    """Union of the natural karaka planets for the planned domains that have one.
+    None when no mapped domain is planned, so build_timing_ranking stays
+    byte-identical for every question except marriage / longevity (S188)."""
+    out: set[str] = set()
+    for d in (domains or []):
+        out.update(DOMAIN_KARAKA.get(d, ()))
+    return out or None
+
+
 def weighted_targets(
     domains: Iterable[str] | None,
     houses: Iterable[int] | None,

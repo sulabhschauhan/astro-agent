@@ -37,6 +37,10 @@ from agent.astro import pipeline  # noqa: E402
 from agent.astro import timing_ranker  # noqa: E402
 
 KIND_HOUSES = {"marriage": [7, 2, 11], "career": [2, 10, 6, 11], "death": [8, 2, 7]}
+# S188: mirror the live pipeline's karaka wiring (house_roles.karaka_for) so this
+# guard reflects what the interpreter actually sees. marriage->Venus, death->Saturn
+# (the planner's domain for death is "longevity"); career has no karaka.
+KIND_KARAKA = {"marriage": ["Venus"], "death": ["Saturn"]}
 _BASELINE = os.path.join(_ROOT, "diagnostics", "factblock_baseline.txt")
 
 
@@ -75,7 +79,8 @@ def _render_all() -> str:
         for kind, houses in KIND_HOUSES.items():
             out.append(f"--- timing ranking [{kind}] houses {houses} ---")
             try:
-                r = timing_ranker.build_timing_ranking(cf, houses)
+                r = timing_ranker.build_timing_ranking(
+                    cf, houses, karaka=KIND_KARAKA.get(kind))
                 out.append(timing_ranker.render_ranking(r) or "(empty ranking)")
             except Exception as e:  # noqa: BLE001
                 out.append(f"  [ranking FAILED: {type(e).__name__}: {e}]")
