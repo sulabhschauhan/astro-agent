@@ -114,6 +114,13 @@ def karaka_for(domains: Iterable[str] | None) -> set[str] | None:
 # other domain -> no varga -> the ranker scores D1 only -> byte-identical.
 DOMAIN_VARGA: dict[str, str] = {
     "marriage": "D9",
+    # longevity/death -> D30 Trimsamsa (the classical arishta/misfortune chart).
+    # MEASURED-positive on the AA scorecard (death mean-norm-IH 0.632->0.571, MRR
+    # 0.511->0.544, paired 3 better/1 worse, no full-rank regression), ON TOP of the
+    # Saturn ayu-karaka already live. CAVEAT: death N=14 is SMALL -- indicative, not
+    # firm; RE-VALIDATE when death N grows (D3 Drekkana also helped but noisier/weaker-
+    # sourced -> not wired). Saturn karaka is in DOMAIN_KARAKA["longevity"].
+    "longevity": "D30",
 }
 
 

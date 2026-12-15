@@ -1,0 +1,197 @@
+# Timing-Ranker Validation Playbook (S188)
+
+**Read this before touching timing-ranker accuracy.** It captures the method, the
+tooling, the ground truth, and the findings-so-far so a new session does NOT re-derive
+or re-test anything. Companion: `docs/TIER2_TRANSIT_REDESIGN.md` (transit conclusions),
+memory `project_timing_ranker_validation`, SESSION_LOG S186-S188.
+
+---
+
+## 0. TL;DR — what is true right now
+
+- The live timing ranker = **KP significators (tiered) + Shadbala capacity** core, plus
+  two per-domain enhancements that SURVIVED measurement: **Venus kāraka + D9 navāṃśa
+  significators for marriage**, and **Saturn āyu-kāraka + D30 Trimsāṃśa significators
+  for longevity/death**. Children = D1-only (no enhancement helped). Career/education/
+  etc. = base significator ranker only (enhancements untested).
+- **Honest ceiling: chart-based event timing is near chance** (~1.3× on marriage
+  strict-#1; mean-norm ranks ~0.57–0.63). No mechanism makes it an oracle. Fidelity,
+  not truth. The base significator ranker already carries most of the signal; per-domain
+  kāraka/varga are small, evidence-gated nudges.
+- **Architecture is fundamental, not per-question:** one domain-neutral ranker + a few
+  general signal engines + DECLARATIVE per-domain maps. Adding a domain is a data row +
+  a measurement, never a new calculation. See §4.
+
+---
+
+## 1. The method (non-negotiable, from the S186/S187/S188 locks)
+
+1. **Vetted source FIRST.** Pin every mechanism to a renowned source (book file:line or
+   a labelled tradition) BEFORE coding. No hand-designed heuristics, no hardcoded magic
+   numbers, no tuning a magnitude to rescue a lever.
+2. **Measure BEFORE wiring.** Build the lever default-OFF; A/B it on the AA scorecard;
+   wire ONLY if it clears the bar. So there is never production churn to revert.
+3. **Success = RANK MOVEMENT, not thresholds** (§3). strict-#1/top-3 are too coarse
+   (they mis-labelled the 7th-lord as a "reject" when it was a wash).
+4. **No regression anywhere.** A lever is wired only if it helps its domain AND leaves
+   every other domain + the reference charts byte-identical (prove with
+   `probe_factblock_diff.py`, §5) and the offline suite green.
+5. **Evidence over assumption, per domain.** Domains DIFFER — Venus+D9 helped marriage,
+   Jupiter+D7 did NOT help children. Measure each; don't assume the recipe transfers.
+6. **Default-off = byte-identical.** Every new ranker input defaults to neutral so an
+   absent fact leaves scoring unchanged (the karaka/varga params all do this).
+7. **N=1 is NEVER a tuning target.** Validate on the AA sample; checking the pilot's own
+   chart is diagnostic only. Real birth data (pilot's DOB, marriage date) is NEVER
+   committed — see §6.
+
+---
+
+## 2. Vetted source citations (so you don't re-research)
+
+- **BPHS-1 (R.Santhanam)** `data/progress/BPHS - 1 RSanthanam.json` ~entry #1228:
+  "the 5th from **Jupiter**, the 7th from **Venus**, and both the 8th & 12th from
+  **Saturn** stand for **offspring, spouse and death** respectively… the lord is equally
+  important." → the natural kāraka per matter + "judge from the kāraka's frame too."
+- **Phaladeepika (Mantreśvara)** `data/progress/Phaladeepika 2nd Ed. 1950 ... .json`
+  Adhyāya X, Śloka 14 (~entry #144): marriage is declared in the **dasā of the stronger
+  of {the 7th-lord's rāsi/navāṃśa lords} and {Venus, the Moon}** → Venus is a co-equal
+  marriage TIMER (independent of house count); the navāṃśa (D9) matters for marriage.
+- **KP cuspal sub-lord promise rule** (measured not-viable as a gate, S188) — KP Readers
+  `data/pdfs/krishnamurti-padhdhati-vol-3-english/docuri.com_6-kp-readers_djvu.txt`
+  l.4128-4156. See the S188 Locked Decision; do not re-propose a deterministic promise
+  gate (24% false-negatives on real events).
+- **Shodashavarga** (which divisional governs which matter): PVR "Vedic Astrology" Ch.7;
+  BPHS Ch.6-7 — D9 marriage, D10 career, D7 children, D30 Trimsāṃśa arishta/misfortune,
+  D4 property, D24 education, etc. (see `agent/calculations/vargas/divisional.py` docstring).
+
+---
+
+## 3. The success metric (standing, per Sulabh S188)
+
+Judge a lever by the TRUE (containing) antardasha's RANK MOVEMENT, not strict-#1/top-3:
+- **mean-norm** = mean of (rank / N) in-horizon, 0 = best, 1 = worst — LOWER is better.
+- **MRR** = mean of (1 / rank) — HIGHER is better (rewards moving toward #1).
+- **paired better/worse/same** vs the comparison config (per-event).
+- Also report **full-lifetime** mean-norm (over all ~50-80 windows) — but the IN-HORIZON
+  (as_of = event date, +5y) metric is the realistic serving measure; prefer it.
+Wire a lever only if it improves mean-norm AND MRR in-horizon with net-positive paired
+and no full-rank regression. The scorecard (`run_adb_scorecard.py`) now leads with these.
+
+---
+
+## 4. Architecture — how to add a domain or lever (fundamental, not per-question)
+
+**Engines (general, built once, reused by every domain):** `agent/astro/timing_ranker.py`
+(domain-neutral; params: `target_houses`, `karaka`, `extra_significations`, plus S161
+tiers + S186 Shadbala); `agent/calculations/kp/significator_engine.py` (D1 KP
+significators); `agent/calculations/kp/varga_significators.py` (S188 — KP significators
+in ANY divisional, whole-sign occupant/owner); `shadbala`, `transit_facts`.
+
+**Per-domain DATA (declarative maps in `agent/astro/house_roles.py`):**
+- `DOMAIN_ROLES` — house weights (S145; marriage only).
+- `DOMAIN_KARAKA` — natural kāraka planet(s): `{marriage: Venus, longevity: Saturn}`.
+- `DOMAIN_VARGA` — the matter's divisional: `{marriage: D9, longevity: D30}`.
+- `karaka_for(domains)` / `varga_for(domains)` return the union for the planned domains;
+  None for unmapped domains → ranker byte-identical.
+
+**The pipeline** (`agent/astro/pipeline.py`, ~line 1457) calls
+`house_roles.weighted_targets` + `karaka_for` + `varga_for`
+(→ `varga_significator_facts.merge_varga_significations`) and passes them to
+`build_timing_ranking`. **Adding/validating a domain lever = a map row + a measurement.
+No new calculation. The BASE ranker already answers any domain the planner emits houses
+for, with zero build.**
+
+---
+
+## 5. The toolchain (`diagnostics/adb/`, all measure-only, offline, $0)
+
+Run `python diagnostics/adb/<probe>.py`. Reports write to `diagnostics/runs/<ts>_*.md`.
+
+- `adb_ingest.py` — parse an ADB export (XML/JSON) OR the hand-compiled native format
+  (`load_any`); `DOMAIN_HOUSES`, `DOMAIN_KARAKA` (diag copy), sevcode map. Coord parser.
+- `adb_chart.py` — build a chart via the PRODUCTION path from local date/time + lat/lon
+  (geocoding bypassed); `cross_check` oracle: converts ADB's TROPICAL Sun/Moon/Asc to
+  sidereal (via ayanamsa) and QUARANTINES charts that disagree (catches historical
+  local-mean-time + math errors).
+- `public_figures.json` — **39 AA/A public figures** (Wikipedia event dates + Astrotheme
+  ratings), 158 dated events; the committable ground truth (like `scripts/adb_charts.py`).
+- `run_adb_scorecard.py [export] [--karaka]` — the per-domain scorecard; leads with
+  mean-norm + MRR (§3). Use `--karaka` to include the live kāraka/varga wiring.
+- Lever A/Bs (the "measure before wiring" probes, reusable templates):
+  `varga_ab.py` (D9/D7), `house_lord_ab.py` (7th/8th-lord), `moon_karaka_ab.py`,
+  `vivaha_saham_ab.py`, `combo_ab.py` (combinations + a Sulabh diagnostic),
+  `rank_metrics_ab.py` (marriage, rank-movement), `children_rank_ab.py`,
+  `death_rank_ab.py`, `marriage_lifecycle.py`, `age_guard_ab.py`.
+- `../capture_net/adb_export_260911.xsd.xml` — the ADB export schema (format 260911).
+- **GUARD:** `scripts/probe_factblock_diff.py` — renders the full interpreter-visible
+  deterministic surface across the reference+AA charts; must stay IDENTICAL (modulo the
+  5-year horizon date) for a zero-impact change, and show ONLY the intended domain's
+  ranking sections for a wired lever. It MIRRORS the live wiring (KIND_KARAKA, KIND_VARGA)
+  — keep it in sync when you wire a new lever. Baseline `diagnostics/factblock_baseline.txt`
+  is gitignored/chart-derived; regenerate with `--save-baseline`.
+
+---
+
+## 6. Ground truth + privacy
+
+- Public figures (`public_figures.json`) are PUBLIC data → committable (like adb_charts).
+- A real ADB export is license-restricted → data files stay LOCAL/gitignored
+  (`diagnostics/adb/_local/`, `*.local.*`). The adapter code + synthetic fixture are
+  committed. The free sample loads but is distribution-restricted (local use only).
+- **The pilot's real birth data / marriage date is NEVER committed.** `expert_pilot.py`
+  (SULABH) is local/gitignored; probes take the date as a CLI arg; reports persist the
+  aggregate only. (The auto-mode classifier will block a commit that leaks it — heed it.)
+- The cross-check oracle validates our chart math against ADB's own positions; ~12/17 of
+  the free sample passed, the rest were historical local-mean-time charts (correctly
+  quarantined). jd_ut matched ADB exactly on modern charts (our timezone resolution is
+  right).
+
+---
+
+## 7. FINDINGS LEDGER — do NOT re-test these (S188)
+
+Metric = in-horizon rank movement on the 39-chart AA sample unless noted.
+
+| domain | lever | result | decision |
+|---|---|---|---|
+| marriage | Venus kāraka | mean-norm 0.650→0.615, MRR 0.485→0.512 | ✅ WIRED |
+| marriage | D9 navāṃśa significators | mean-norm 0.615→0.595, MRR 0.512→0.546; strict#1 27→32% | ✅ WIRED |
+| marriage | Moon secondary kāraka | strict#1 32→29%; mean-norm/MRR worse | ✗ rejected |
+| marriage | 7th-lord-as-timer | WASH (mean-norm 0.583 better, but MRR/full worse, paired 5/8) | ✗ not wired |
+| marriage | Vivaha Sahama lord | strict#1 32→25%, both metrics worse | ✗ rejected |
+| marriage | ALL combined | strict#1 32→23% (worst); dilution compounds | ✗ rejected |
+| marriage | deterministic age gate | unsourced + hurts; age stays in interpreter (S185) | ✗ rejected |
+| children | Jupiter kāraka | mean-norm 0.593→0.613, MRR 0.572→0.543 (worse) | ✗ not wired |
+| children | D7 saptāṃśa | in-horizon worse (helps full only) | ✗ not wired |
+| children | — | D1-only is best (children is the strongest base domain) | D1-only |
+| longevity/death | Saturn āyu-kāraka | mean-norm 0.731→0.632, MRR 0.447→0.511 | ✅ WIRED |
+| longevity/death | D30 Trimsāṃśa significators | mean-norm 0.632→0.571, MRR 0.511→0.544, paired 3/1 | ✅ WIRED (N=14, re-validate when N grows) |
+| longevity/death | D3 Drekkana | helps but noisier (paired 4/3), weaker-sourced | ✗ not wired |
+| cuspal sub-lord | promise GATE | 24% false-negatives on real events; career saturated | ✗ not viable (S188 lock) |
+
+Running marriage strict-#1: 25% (raw) → 27% (kāraka) → 32% (+D9). Death mean-norm:
+0.731 (D1) → 0.632 (Saturn) → 0.571 (+D30).
+
+**General rule learned:** piling MORE prime-timer PLANETS onto the kāraka set dilutes the
+true window's edge (every extra one regressed marriage). The two kinds of lever that CAN
+help are the natural kāraka (ONE planet) and the matter's VARGA significators — and only
+where the base D1 ranker is weak for that domain (marriage/death yes; children no).
+
+---
+
+## 8. Open items (for a new session)
+
+- **Grow death N** (currently 14 on the AA sample) — undeniable, easy; then RE-VALIDATE
+  the D30 wiring (its evidence is thin at N=14). Add more AA deceased public figures to
+  `public_figures.json` (3-subagent pattern; Wikipedia death dates + Astrotheme AA).
+- **Google-Form crowdsource** — a questionnaire is drafted (first-hand event data,
+  privacy/consent, local-only) for real users; see SESSION_LOG S188.
+- **Untested but available via the general capability** (one map row + a measurement
+  each): D10-career, divorce/separation TIMING (houses 6,8,12,7; dates are datable for
+  some AA charts — Woods/Jordan/Gates), education D24. The base ranker already serves
+  these; only the optional enhancements are untested.
+- **Marriage QUALITY / breakup-descriptive** questions are a DIFFERENT path (interpreter
+  + fact block, which already carries D1 7th-house + 7th-cusp sublord + D9 placements +
+  corpus). The timing work does NOT touch them, and they have NO validation oracle
+  (unmeasurable) — do not conflate with timing accuracy.
+- **Interpretation has no oracle.** Only event TIMING and chart MATH are validatable.
