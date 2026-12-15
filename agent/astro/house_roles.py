@@ -68,8 +68,39 @@ PROMOTION = 1.0
 NEUTRALISED = 0.0  # obstacle + negation, "dropped" via zero weight
 
 # domain -> {house: weight}. MARRIAGE ONLY (scope guard above).
+#
+# S189 HOUSE-PRIORITY (supersedes the flat S145 all-1.0 promotion weights):
+# the three KP marriage houses are NOT co-equal -- the 7th is the PRINCIPAL house
+# (KP-P3 l.740 "one of the houses is the principal house ... Marriage: 2,7,11 /
+# Sub of 7th cusp"; Phaladeepika Adh.X Sl.13 times marriage off the 7th alone).
+# The ORDER 7 > 2 > 11 is sourced + reasoned by MEANING, not assumed:
+#   7th  = "legal bondage of husband and wife" (KP-P1 l.12571) = the union itself = PRIMARY
+#   2nd  = "family set-up" (kutumba) = the spouse joining/expanding the family =
+#          a DIRECT, marriage-SPECIFIC consequence = first support
+#   11th = "permanent happiness / fulfilment of desire" = KP's GENERIC "desire met"
+#          house (fires for career, wealth, anything) = marriage-relevant but NOT
+#          marriage-specific = weakest support
+# The STEP SIZE (0.25 between ranks) is NOT a cardinal source claim -- it is the SAME
+# equal-step ordinal ladder already ratified for the significator tiers (S161). The
+# ranker combines these house weights with the tier strength per connection under an
+# l2 (root-sum-of-squares) aggregation, so (a) a genuinely strong connection to a
+# lower house can cross a weak connection to the 7th, (b) a window touching only the
+# 7th still beats one touching 2+11 (the subset order {7,2,11}>{7,2}>{7,11}>{7}>
+# {2,11}>{2}>{11} holds at equal tiers), and (c) scattered weak breadth does not
+# inflate. MEASURED on the AA back-test (S189): mean-norm 0.520->0.511, MRR
+# 0.080->0.086 vs flat, zero false-silence, no regression. Full reasoning: SESSION_LOG
+# S189 + docs/TIMING_VALIDATION_PLAYBOOK.md (the per-domain weight-selection method).
+#
+# GENERALISATION: every domain gets its own principal-ordinal from its own sourced
+# meaning (KP-P3 l.740 gives the principal house per matter) -- NEVER a copied or
+# assumed number. Add a domain here only after the same reasoned+vetted+measured pass.
+_PRINCIPAL = 1.0      # the matter's principal house (marriage: 7th)
+_SUPPORT_1 = 0.75     # first support, one ordinal step down (marriage: 2nd)
+_SUPPORT_2 = 0.5      # second support, two steps down (marriage: 11th)
 MARRIAGE_ROLES: dict[int, float] = {
-    2: PROMOTION, 7: PROMOTION, 11: PROMOTION,   # promotion (KP marriage group)
+    7: _PRINCIPAL,                                # principal -- the union
+    2: _SUPPORT_1,                                # family set-up (marriage-specific)
+    11: _SUPPORT_2,                               # fulfilment (generic, least specific)
     1: NEUTRALISED, 6: NEUTRALISED, 10: NEUTRALISED,  # negation (12th-from group)
     8: NEUTRALISED,                               # obstacle (mangalya, not KP-marriage)
 }

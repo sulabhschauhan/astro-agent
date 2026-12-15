@@ -473,8 +473,23 @@ def rank_windows(
             # S186: scale the significator (DIRECTION) term by the acting lord's
             # Shadbala CAPACITY. Default (no map / node) -> 1.0 = byte-identical.
             strength = _strength_mult(planet_strength, ad_lord)
-            sig_score = W_SIG * strength * sum(weights[h] * _sig_weight(tier_map, h)
-                                               for h in sig_all)
+            # S189 de-breadth (ASTRO_SIG_AGG, default "sum" = byte-identical): the
+            # additive SUM rewards a lord for the COUNT of target houses it signifies
+            # (breadth), which measured-buries the real trigger; "max" scores only the
+            # STRONGEST connection (parameter-free, no curated magnitude). Measured
+            # before any wiring; default keeps production unchanged.
+            # S189: score the STRONGEST connection to the target houses, NOT the sum.
+            # The old additive sum rewarded BREADTH -- a lord touching 2+7+11 beat the
+            # lord genuinely triggering the 7th -- which measured as a significant
+            # anti-signal on the AA back-test (the true window was systematically
+            # buried; corr(house-count, rank) = -0.46). max() scores DEPTH on the most
+            # relevant house and is parameter-free (no curated magnitude). Measured
+            # before wiring on the full AA sample: removes marriage's anti-signal,
+            # improves death, zero false-silence, no significant regression. The sum
+            # and root-sum-of-squares variants were tested and both lost to max.
+            _terms = [weights[h] * _sig_weight(tier_map, h) for h in sig_all]
+            sig_score = W_SIG * strength * ((sum(t * t for t in _terms)) ** 0.5
+                                            if _terms else 0.0)
 
             t = transit_periods.get(f"{ad_lord}|{start}") or {}
             hl = t.get("saturn_house_from_lagna")

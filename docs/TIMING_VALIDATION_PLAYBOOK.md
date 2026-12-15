@@ -195,3 +195,63 @@ where the base D1 ranker is weak for that domain (marriage/death yes; children n
   corpus). The timing work does NOT touch them, and they have NO validation oracle
   (unmeasurable) — do not conflate with timing accuracy.
 - **Interpretation has no oracle.** Only event TIMING and chart MATH are validatable.
+
+---
+
+## 9. DOMAIN-IMPROVEMENT METHOD (S189) — the reusable skill
+
+Apply this to each domain, one at a time. It is the combined discipline of S186–S189:
+**every weight/mechanism is reasoned from MEANING, vetted from a renowned SOURCE,
+validated by MEASUREMENT, and only then wired — never a random or assumed number.**
+Do not skip a step; do not re-order so that measurement precedes sourcing.
+
+**Step 0 — Honest success measure (do this first, every time).**
+Rank the true (containing) window ONLY among the AGE-PLAUSIBLE windows for that matter
+(the set the interpreter keeps — e.g. marriage 16–75), against a PROPER per-event chance
+baseline (mean-norm chance = (N+1)/2N; MRR chance = H_N/N), with a BOOTSTRAP 95% CI, and
+track FALSE-SILENCE (true window dropped from the ranking). Tool: `eval_plausible.py`.
+The age filter lives in the EVALUATOR (mirroring the interpreter, S185), NEVER in the
+ranker. The old full-lifetime and `[event,+5y]` metrics are both wrong (infancy/old-age
+pollution; circular forward-only) — do not use them to judge a fix.
+
+**Step 1 — White-box WHERE the true window is buried** (`whitebox_*.py`): dump the per-
+window score decomposition on the charts where the true window ranks mid-pack; name the
+mechanism (breadth? node gap? wrong house set? tier?). Diagnose the LAYER (data / base-
+calc / ranking) before proposing anything.
+
+**Step 2 — VETTED SOURCE for the levers**, quoted with book:line: the matter's HOUSES
+(KP-P3 l.740 gives the principal house per domain), its KARAKA (BPHS-1 ~#1228), its
+VARGA (BPHS Ch.6-7 / PVR Ch.7). No lever without a cited source.
+
+**Step 3 — Reason the ORDER from the house MEANINGS** (not assumed). The houses of a
+domain are NOT co-equal: identify the PRINCIPAL (the event itself), then rank supports by
+how SPECIFIC each is to the matter vs how GENERIC (e.g. marriage: 7th union > 2nd family-
+set-up (specific) > 11th fulfilment-of-desire (generic)). Record the reasoning. If two
+houses can't be ordered from meaning + source, leave them equal — do not invent an order.
+
+**Step 4 — Encode as ordinals, combine correctly.** House-priority and significator tier
+are BOTH ordinals on the ratified 0.25-step ladder (S161) — the ORDER is sourced/reasoned,
+the STEP is a convention (label it so; never fit it to events). Combine house_weight ×
+tier_strength per connection, aggregated with **l2 (root-sum-of-squares)**, NOT sum (sum
+rewards breadth → anti-signal) and NOT max (max discards genuine multi-strength →
+degenerate/chronological). l2 lets a strong lower-house cross a weak principal, keeps the
+principal-alone above a support-pair, and dampens scattered weak breadth.
+
+**Step 5 — MEASURE flat-vs-proposed on the AA sample BEFORE wiring** (bootstrap CI +
+false-silence; `house_priority_ab.py` is the template). A lever is wired ONLY if it helps
+(or is a source-correctness fix that is metric-neutral) AND regresses no other domain
+significantly AND causes ZERO false-silence.
+
+**Step 6 — Wire in-place, no flags in production.** Measurement flags are scaffolding; the
+final code is a direct edit to the existing module (ranker aggregation, `significator_engine`,
+or a `house_roles` row). No new production files. Update pinned tests with justification;
+run `probe_factblock_diff.py` (intended diffs) + the offline suite.
+
+**Step 7 — Keep genuinely-fuzzy doctrine in the INTERPRETER.** If a priority/order is not
+sourced-and-quantifiable (contested, lens-dependent, or only an ordinal with no clean sub-
+rank), it belongs in the corpus/interpreter (S161), NOT in an invented weight.
+
+**Standing truths carried forward:** the interpreter is RANKER-LED for timing SELECTION
+(S189) — so a correct ranker reaches the answer, and a wrong one does too; fidelity (a
+chart computed faithfully to the sources) is the goal, measured by no-regression +
+no-false-silence, not by beating chance.

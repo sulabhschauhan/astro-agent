@@ -13,28 +13,26 @@ in descending strength:
     tier 2  occupant         : the house(s) P occupies
     tier 3  star_of_owner    : the house(s) P's STAR-LORD owns
     tier 4  owner            : the house(s) P owns
-NODE AGENCY (Rahu/Ketu only, additional to the fourfold above): a node also
-signifies the houses of (i) its star-lord [already covered by tier 1/3 -- a
-node has a star-lord like any planet], (ii) the planet(s) it is CONJOINED
-with (same KP bhava), (iii) its SIGN-DISPOSITOR. Routes (ii)/(iii) are
-emitted with tier=None -- their strength RANKING relative to the classical
-1-4 tiers is doctrinally contested (Reader IV gives no closed ordering), so
-this engine does NOT hardcode a number for them; the interpreter weighs them
-against retrieved KP rules. Aspect-based node agency (a planet aspecting the
-node) is deliberately OUT OF SCOPE for v1 -- conjunction-only, documented, to
-keep the contested surface small; revisit if a reference chart needs it.
+NODE AGENCY (Rahu/Ketu only, additional to the fourfold above). A node owns no
+sign, so it ACTS AS the planet(s) it represents and signifies their houses, via:
+(i) its star-lord [already covered by tier 1/3], (ii) the planet(s) it is CONJOINED
+with (same KP bhava), (iii) its SIGN-DISPOSITOR, and (iv) any planet ASPECTING it
+(graha drishti). For (ii)-(iv) the node INHERITS the represented planet's own route
+tier -- that planet's OCCUPIED house at tier 2, its OWNED houses at tier 4 -- i.e. it
+scores a house exactly as the planet it stands in for would. No curated magnitude.
+Source: KP Readers l.3958-4119 / K-P-Reader-2 l.2137-2161, which give the agency rule
+explicitly and rank a node's representation at least as strong as the planet (l.4117,
+"stronger than any planet ... first preference").
 
-S145 DECISION (Task 2a -- Rahu house-12 keep-vs-drop): KEPT. The node_dispositor
-route is the one place this engine adds a house the AstroSage PDF oracle does not
-(for Sulabh's chart, Rahu -> 12 via its sign-dispositor). Keeping it is:
-  - classically defensible: KP Reader IV grants a node its dispositor's agency;
-  - already de-risked: it is emitted at tier=None, so it never outranks a genuine
-    tier 1-4 significator and the interpreter weighs it as the weak signal it is;
-  - irrelevant to the validated marriage result (Rahu already signifies 2 via a
-    numeric tier; the extra 12 changes no marriage-house score).
-So there is NO code change -- keep = current behaviour. Recorded per HANDOVER S145
-("make the call and record it"). Reopen only if a reference chart shows the
-dispositor route producing a wrong high-confidence significator.
+S189 CORRECTION (supersedes the earlier S145/S161 node handling): the engine formerly
+(a) OMITTED aspect-agency and (b) emitted conjunction/dispositor routes at tier=None,
+which the ranker floored at the WEAKEST weight -- the OPPOSITE of the doctrine. The
+"tier=None because the ordering is contested" rationale was factually wrong: the S189
+source trace found the ordering IS given and nodes rank first. Fixed for FIDELITY
+(the engine must compute the chart faithfully to the source); measured on the AA
+back-test = no significant regression, zero false-silence. The conservative INHERIT
+form (not the more aggressive "first-preference tier-1") is used -- it is what was
+measured.
 
 DOMAIN-NEUTRAL BY CONSTRUCTION: this computes significations for ALL 12 houses
 of every planet. It has no concept of "marriage"/"career"/"children" -- the
@@ -58,6 +56,7 @@ from __future__ import annotations
 import logging
 
 from agent.chart_calculator import SIGN_LORDS, _nakshatra, _sign
+from agent.calculations.core.aspects import does_planet_aspect_sign
 
 logger = logging.getLogger(__name__)
 
@@ -65,9 +64,20 @@ _PLANETS = ("Sun", "Moon", "Mars", "Mercury", "Jupiter",
             "Venus", "Saturn", "Rahu", "Ketu")
 _NODES = ("Rahu", "Ketu")
 
-# Classical fourfold strength, lower = stronger (KP Reader II). Node-agency
-# routes intentionally carry no number -- see module docstring.
+# Classical fourfold strength, lower = stronger (KP Reader II).
 _TIER = {"star_of_occupant": 1, "occupant": 2, "star_of_owner": 3, "owner": 4}
+
+# S189 node-agency route tiers (see module docstring): a node INHERITS the represented
+# planet's own route tier -- that planet's OCCUPIED house -> tier 2 (occupant-equivalent),
+# its OWNED houses -> tier 4 (owner-equivalent) -- so a node scores a house exactly as
+# the planet it stands in for would. No curated magnitude. Covers conjunction, aspect
+# (via core/aspects.does_planet_aspect_sign) and sign-dispositor agency.
+_NODE_ROUTE_TIER = {
+    "node_conjunction_occ": 2, "node_aspect_occ": 2, "node_dispositor_occ": 2,
+    "node_conjunction_own": 4, "node_aspect_own": 4, "node_dispositor_own": 4,
+}
+# combined route->tier lookup used by _emit (classical fourfold + node agency).
+_ROUTE_TIER = {**_TIER, **_NODE_ROUTE_TIER}
 
 # A planet within this many degrees of a KP cusp may be placed in the wrong
 # house by the Lahiri-vs-KP ayanamsha mix (see AYANAMSHA note above).
@@ -157,7 +167,7 @@ def compute_kp_significators(chart: dict) -> dict:
     def _emit(acc: dict[int, dict], house: int | None, via: str) -> None:
         if house is None:
             return
-        tier = _TIER.get(via)  # None for node-agency routes
+        tier = _ROUTE_TIER.get(via)  # numeric for every emitted route
         cur = acc.get(house)
         if cur is None:
             acc[house] = {"tier": tier, "via": via}
@@ -175,18 +185,35 @@ def compute_kp_significators(chart: dict) -> dict:
             _emit(acc, h, "star_of_owner")
         for h in owns.get(p, []):                # tier 4: own ownership
             _emit(acc, h, "owner")
-        if p in _NODES:                          # node agency (conjunction + dispositor)
+        if p in _NODES:                          # node agency (S189 -- see module docstring)
+            # A node ACTS AS the planet(s) it represents, INHERITING that planet's own
+            # route tier: the represented planet's OCCUPIED house -> tier 2, its OWNED
+            # houses -> tier 4 (so a node scores a house exactly as the planet it stands
+            # in for would -- no curated magnitude). KP Readers l.3958-4119.
+            # (ii) CONJUNCTION -- planets in the same KP bhava as the node
             for c in occupants[house_of[p]]:
                 if c == p:
                     continue
-                _emit(acc, house_of[c], "node_conjunction")
+                _emit(acc, house_of[c], "node_conjunction_occ")
                 for h in owns.get(c, []):
-                    _emit(acc, h, "node_conjunction")
+                    _emit(acc, h, "node_conjunction_own")
+            # (iii) SIGN-DISPOSITOR
             disp = SIGN_LORDS[_sign(planet_lon[p])]
             if disp in house_of:
-                _emit(acc, house_of[disp], "node_dispositor")
+                _emit(acc, house_of[disp], "node_dispositor_occ")
             for h in owns.get(disp, []):
-                _emit(acc, h, "node_dispositor")
+                _emit(acc, h, "node_dispositor_own")
+            # (iv) ASPECT-AGENCY: a planet ASPECTING the node (graha drishti) represents
+            # it just as a conjoined planet does (KP Readers l.3976/4044-4050;
+            # K-P-Reader-2 l.2137+). Non-node aspectors only.
+            node_sign = _sign(planet_lon[p])
+            for a in planet_lon:
+                if a in _NODES or a == p:
+                    continue
+                if does_planet_aspect_sign(a, _sign(planet_lon[a]), node_sign):
+                    _emit(acc, house_of[a], "node_aspect_occ")
+                    for h in owns.get(a, []):
+                        _emit(acc, h, "node_aspect_own")
         significators[p] = dict(sorted(acc.items()))
 
     return {

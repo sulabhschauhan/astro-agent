@@ -14,10 +14,11 @@ pyswisseph (skipped if unavailable, e.g. a firewalled sandbox).
 
 GROUND TRUTH: the computed output matches AstroSage's independently-parsed
 "Significators of Houses" table (tests/calculations/kp/test_significators.py's
-oracle) for 8/9 planets; the one delta is Rahu's node-dispositor signification
-of house 12, a classical KP node-agency route AstroSage's table omits. So this
-suite pins BOTH: the exact computed set per planet, AND that agreement with the
-parser oracle where the two methods should coincide.
+oracle) EXACTLY for the 7 non-node planets. For the two NODES our engine is a
+SUPERSET -- it adds the classical node-agency routes (sign-dispositor + aspect,
+KP Readers l.3958-4119) the PDF table omits: Rahu's dispositor house 12, and
+(S189) Ketu's aspect-agency houses 1/4/11/12. So this suite pins BOTH: the exact
+computed set per planet, AND agreement-or-superset with the parser oracle.
 
 HARDEST CASE: the Sulabh reference chart's 7th (Gemini) is empty and its lord
 Mercury is debilitated in the 4th -- the exact chart the marriage investigation
@@ -50,11 +51,16 @@ _EXPECTED_HOUSES = {
     "Venus": (3, 5, 6, 10),
     "Saturn": (2, 8, 12),
     "Rahu": (1, 2, 3, 4, 12),   # 12 = node-dispositor (Saturn); AstroSage omits it
-    "Ketu": (3, 8),
+    # S189: Ketu gained ASPECT-AGENCY houses (1,4 = occupied houses of planets
+    # aspecting Ketu; 11,12 = their owned houses) -- the aspect route KP Readers
+    # l.3958-4119 require and the old engine omitted. (Was (3, 8) pre-S189.)
+    "Ketu": (1, 3, 4, 8, 11, 12),
 }
-# AstroSage parser oracle (tests/calculations/kp/test_significators.py). The two
-# methods must agree everywhere EXCEPT Rahu's node-dispositor house 12.
-_ASTROSAGE_ORACLE = {**_EXPECTED_HOUSES, "Rahu": (1, 2, 3, 4)}
+# AstroSage parser oracle (tests/calculations/kp/test_significators.py) = the PDF
+# significator table, which OMITS classical node agency. Our engine is a SUPERSET for
+# the nodes: Rahu adds its node-dispositor house (12); Ketu adds its aspect-agency
+# houses (1,4,11,12). The two methods coincide EXACTLY for the 7 non-node planets.
+_ASTROSAGE_ORACLE = {**_EXPECTED_HOUSES, "Rahu": (1, 2, 3, 4), "Ketu": (3, 8)}
 
 
 @pytest.fixture(scope="module")
@@ -73,12 +79,16 @@ def test_computed_houses_match_pinned(sig, planet):
 
 
 @pytest.mark.parametrize("planet", list(_ASTROSAGE_ORACLE))
-def test_agrees_with_astrosage_parser_oracle_except_rahu_node_agency(sig, planet):
-    # Cross-method validation: ephemeris-compute vs PDF-parse must coincide,
-    # the one documented exception being Rahu's extra node-dispositor house 12.
-    assert sig[planet] == _ASTROSAGE_ORACLE[planet] or (
-        planet == "Rahu" and set(sig["Rahu"]) - set(_ASTROSAGE_ORACLE["Rahu"]) == {12}
-    )
+def test_agrees_with_astrosage_parser_oracle_except_node_agency(sig, planet):
+    # Cross-method validation: ephemeris-compute vs PDF-parse coincide EXACTLY for the
+    # 7 non-node planets. For the NODES (Rahu/Ketu) our engine is a SUPERSET -- it adds
+    # the classical node-agency houses (sign-dispositor + aspect, KP Readers l.3958-
+    # 4119) the PDF table omits (S189). So require equality for non-nodes, superset for
+    # nodes.
+    if planet in ("Rahu", "Ketu"):
+        assert set(_ASTROSAGE_ORACLE[planet]) <= set(sig[planet])
+    else:
+        assert sig[planet] == _ASTROSAGE_ORACLE[planet]
 
 
 # ---- marriage-relevant structural facts (what the discriminator can/can't do) ----

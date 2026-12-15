@@ -51,6 +51,14 @@ DOMAIN_HOUSES: dict[str, list[int]] = {
     "children":   [2, 5, 11],
     "education":  [4, 5, 9],
     "death":      [2, 7, 8],
+    # divorce/separation (S189): KP's explicit separation houses = 6 (discord/
+    # temporary separation) + 12 (separation/loss of partner), the pair every KP
+    # source agrees on ("Separation of husband and wife 6-12", KP Pt1 l.8606;
+    # "significators of 6 or 12 give separation", Pt5 l.8412). 8 is CONTESTED
+    # (death-of-spouse / quarrel-while-together, Progeny-Romance l.8951 excludes it)
+    # and 1,10 are the trigger-negation houses -- both tested as sourced variants in
+    # divorce_rank_ab.py, not baked into the base set.
+    "divorce":    [6, 12],
     # opportunistic (only where ADB carries a dated event):
     "health":     [6, 8, 12],
     "relocation": [3, 9, 12],
@@ -111,6 +119,8 @@ _SEVCODE_PATTERNS: list[tuple[str, str]] = [
 DOMAIN_KARAKA: dict[str, list[str]] = {
     "marriage": ["Venus"],      # kalatra karaka -- Phaladeepika Adh.X Sl.14 (Venus dasa)
     "death":    ["Saturn"],     # ayu karaka -- BPHS-1 ~#1228 (8th/12th from Saturn)
+    "divorce":  ["Venus"],      # kalatra karaka -- spouse matters incl. loss (BPHS l.3832,
+                                # l.1912 "Venus joining a malefic -> loss of wife"); TESTED
 }
 
 

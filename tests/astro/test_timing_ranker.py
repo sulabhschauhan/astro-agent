@@ -156,17 +156,17 @@ def test_weighted_all_ones_equals_set_path():
     assert [(_key(a), a["score"]) for a in from_set] == [(_key(b), b["score"]) for b in from_dict]
 
 
-def test_marriage_role_weighted_top_still_mercury_mercury_same_score():
-    # The whole point: zeroing the 8th must NOT disturb the validated #1 window.
-    # S187: the #1 is now Mercury-Mercury (significator-driven); it signifies 2 & 7,
-    # not 8, so zeroing the 8th leaves its score unchanged.
-    flat = _rank({2, 7, 8, 11})            # planner's raw emission (8 included)
+def test_marriage_role_weighted_top_is_mercury_mercury_eighth_excluded():
+    # S189: with the 7>2>11 priority weights (and the 8th zeroed as an obstacle), the
+    # significator-rich Mercury-Mercury (signifies 2 & 7) still tops. The old S187
+    # "score unchanged when only the 8th is zeroed" premise is OBSOLETE -- the S189
+    # weights also rank 2 (0.75) and 11 (0.5) below the 7th, and the l2 aggregation
+    # changed the arithmetic -- so we assert the ORDERING + that the 8th earns nothing.
     weights = hr.weighted_targets(["marriage"], [2, 7, 8, 11])
     weighted = tr.rank_windows(_tree(), _SIG, _periods(), weights, _NATAL_SATURN_HOUSE)
     top = weighted[0]
     assert (top["md_lord"], top["ad_lord"], top["start"]) == ("Mercury", "Mercury", "1 Aug 2008")
-    flat_top = next(w for w in flat if _key(w) == _key(top))
-    assert top["score"] == flat_top["score"]
+    assert top["sig_hits"] == [2, 7] and 8 not in top["sig_hits"]
 
 
 def test_role_weighting_strips_eighth_house_credit():
@@ -385,18 +385,20 @@ def test_tier_weighting_discriminates_equal_house_count():
     assert all(x["sig_hits"] == [7] for x in w)
 
 
-def test_mixed_tier_houses_sum_correctly():
-    # One lord signifies 6 (occupant, 0.75) and 10 (owner, 0.25) -> 1.0 tiered,
-    # vs 2.0 flat. Demonstrates a strong-looking flat score shrinking to its real
-    # KP weight.
+def test_mixed_tier_houses_l2_combine():
+    # S189: the significator term is an l2 (root-sum-of-squares) over the signified
+    # target houses, NOT a sum -- so breadth no longer inflates. A lord signifying
+    # 6 (occupant tier 2 -> 0.75) and 10 (owner tier 4 -> 0.25) scores
+    # sqrt(0.75^2 + 0.25^2) = 0.79 tiered; flat (both 1.0) scores sqrt(1^2+1^2) = 1.41,
+    # NOT the old additive 2.0 -- two connections no longer double a single one.
     tree = [{"mahadasha": {"lord": "M"}, "phase": "x", "antardashas": [
         {"lord": "V", "start": "1 Jan 2020", "end": "1 Jan 2021"}]}]
     sig = {"V": (6, 10)}
     tiered = tr.rank_windows(tree, sig, {}, {6, 10}, None,
                              signator_tiers={"V": {6: 2, 10: 4}})
     flat = tr.rank_windows(tree, sig, {}, {6, 10}, None)
-    assert tiered[0]["score"] == 0.75 + 0.25
-    assert flat[0]["score"] == 2.0
+    assert tiered[0]["score"] == 0.79          # round(sqrt(0.625), 2)
+    assert flat[0]["score"] == 1.41            # round(sqrt(2), 2)
 
 
 def test_build_timing_ranking_reads_tiers_key():

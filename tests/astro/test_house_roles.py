@@ -12,16 +12,21 @@ from __future__ import annotations
 from agent.astro import house_roles as hr
 
 
-def test_marriage_promotion_houses_weight_one():
+def test_marriage_house_priority_7_over_2_over_11():
+    # S189 (supersedes the flat S145 all-1.0): the 7th is PRINCIPAL (the union),
+    # 2nd is the first support (family set-up, marriage-specific), 11th the weakest
+    # (generic fulfilment). Order 7 > 2 > 11 sourced+reasoned; step = the ratified
+    # 0.25 tier-ladder convention. See house_roles.MARRIAGE_ROLES + SESSION_LOG S189.
     w = hr.weighted_targets(["marriage"], [2, 7, 11])
-    assert w == {2: 1.0, 7: 1.0, 11: 1.0}
+    assert w == {7: 1.0, 2: 0.75, 11: 0.5}
+    assert w[7] > w[2] > w[11]
 
 
 def test_marriage_obstacle_eighth_is_zeroed():
     # The exact S145 bug: planner emits [2,7,8,11]; the 8th must drop to 0.
     w = hr.weighted_targets(["marriage"], [2, 7, 8, 11])
     assert w[8] == 0.0
-    assert w[2] == w[7] == w[11] == 1.0
+    assert (w[7], w[2], w[11]) == (1.0, 0.75, 0.5)   # S189 priority
 
 
 def test_marriage_negation_houses_zeroed():

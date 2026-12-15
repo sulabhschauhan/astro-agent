@@ -1001,9 +1001,9 @@
   },
   "events": [
    {
-    "kind": "death",
+    "kind": "bereavement",
     "date": "1978-03-12",
-    "desc": "Partner John Cazale died",
+    "desc": "Partner John Cazale died (NOT native's own death; excluded from death-timing validation)",
     "source": "https://en.wikipedia.org/wiki/John_Cazale"
    },
    {
@@ -1607,6 +1607,1128 @@
     "date": "2022-09-23",
     "desc": "Retirement announced",
     "source": "https://en.wikipedia.org/wiki/Roger_Federer"
+   }
+  ]
+ },
+ {
+  "name": "Presley, Elvis",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1935-01-08",
+  "tob": "04:35",
+  "time_source": "Astrotheme AA (birth certificate or birth record)",
+  "place": "Tupelo, Mississippi, USA",
+  "lat": 34.2576,
+  "lon": -88.7034,
+  "pos": {
+   "sun_sign": "Capricorn",
+   "asc_sign": "Sagittarius"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1977-08-16",
+    "desc": "Died at Graceland, Memphis",
+    "source": "https://en.wikipedia.org/wiki/Elvis_Presley"
+   },
+   {
+    "kind": "marriage",
+    "date": "1967-05-01",
+    "desc": "Married Priscilla Beaulieu",
+    "source": "https://en.wikipedia.org/wiki/Elvis_Presley"
+   },
+   {
+    "kind": "children",
+    "date": "1968-02-01",
+    "desc": "Daughter Lisa Marie born",
+    "source": "https://en.wikipedia.org/wiki/Elvis_Presley"
+   },
+   {
+    "kind": "career",
+    "date": "1955-11-21",
+    "desc": "RCA Victor bought his contract from Sun Records",
+    "source": "https://en.wikipedia.org/wiki/Elvis_Presley"
+   }
+  ]
+ },
+ {
+  "name": "Jobs, Steve",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1955-02-24",
+  "tob": "19:15",
+  "time_source": "Astrotheme AA (birth certificate or birth record)",
+  "place": "San Francisco, California, USA",
+  "lat": 37.7749,
+  "lon": -122.4194,
+  "pos": {
+   "sun_sign": "Pisces",
+   "asc_sign": "Virgo"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "2011-10-05",
+    "desc": "Died of pancreatic cancer",
+    "source": "https://en.wikipedia.org/wiki/Steve_Jobs"
+   },
+   {
+    "kind": "marriage",
+    "date": "1991-03-18",
+    "desc": "Married Laurene Powell",
+    "source": "https://en.wikipedia.org/wiki/Steve_Jobs"
+   },
+   {
+    "kind": "children",
+    "date": "1991-09-22",
+    "desc": "Son Reed born",
+    "source": "https://en.wikipedia.org/wiki/Steve_Jobs"
+   },
+   {
+    "kind": "career",
+    "date": "1976-04-01",
+    "desc": "Apple founded",
+    "source": "https://en.wikipedia.org/wiki/Steve_Jobs"
+   }
+  ]
+ },
+ {
+  "name": "Churchill, Winston",
+  "rodden": "A",
+  "gender": "M",
+  "dob": "1874-11-30",
+  "tob": "01:30",
+  "time_source": "Astrotheme A (from memory or autobiography)",
+  "place": "Woodstock, Oxfordshire, England",
+  "lat": 51.8478,
+  "lon": -1.355,
+  "pos": {
+   "sun_sign": "Sagittarius",
+   "asc_sign": "Virgo"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1965-01-24",
+    "desc": "Died in London",
+    "source": "https://en.wikipedia.org/wiki/Winston_Churchill"
+   },
+   {
+    "kind": "marriage",
+    "date": "1908-09-12",
+    "desc": "Married Clementine Hozier",
+    "source": "https://en.wikipedia.org/wiki/Winston_Churchill"
+   },
+   {
+    "kind": "children",
+    "date": "1911-05-22",
+    "desc": "Son Randolph born",
+    "source": "https://en.wikipedia.org/wiki/Winston_Churchill"
+   },
+   {
+    "kind": "career",
+    "date": "1940-05-10",
+    "desc": "Became Prime Minister",
+    "source": "https://en.wikipedia.org/wiki/Winston_Churchill"
+   }
+  ]
+ },
+ {
+  "name": "Kelly, Grace",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1929-11-12",
+  "tob": "05:31",
+  "time_source": "Astrotheme AA (birth certificate or birth record)",
+  "place": "Philadelphia, Pennsylvania, USA",
+  "lat": 39.9526,
+  "lon": -75.1652,
+  "pos": {
+   "sun_sign": "Scorpio",
+   "asc_sign": "Scorpio"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1982-09-14",
+    "desc": "Died after a car accident (September 13 crash)",
+    "source": "https://en.wikipedia.org/wiki/Grace_Kelly"
+   },
+   {
+    "kind": "marriage",
+    "date": "1956-04-19",
+    "desc": "Religious wedding to Prince Rainier III (civil ceremony 18 April)",
+    "source": "https://en.wikipedia.org/wiki/Grace_Kelly"
+   },
+   {
+    "kind": "children",
+    "date": "1957-01-23",
+    "desc": "Daughter Caroline born",
+    "source": "https://en.wikipedia.org/wiki/Grace_Kelly"
+   },
+   {
+    "kind": "career",
+    "date": "1955-03-30",
+    "desc": "Won Academy Award for Best Actress (The Country Girl)",
+    "source": "https://en.wikipedia.org/wiki/Grace_Kelly"
+   }
+  ]
+ },
+ {
+  "name": "Hepburn, Audrey",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1929-05-04",
+  "tob": "03:00",
+  "time_source": "Astrotheme AA (birth certificate or birth record)",
+  "place": "Ixelles, Brussels, Belgium",
+  "lat": 50.8333,
+  "lon": 4.3667,
+  "pos": {
+   "sun_sign": "Taurus",
+   "asc_sign": "Aquarius"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1993-01-20",
+    "desc": "Died in Tolochenaz, Switzerland",
+    "source": "https://en.wikipedia.org/wiki/Audrey_Hepburn"
+   },
+   {
+    "kind": "marriage",
+    "date": "1954-09-25",
+    "desc": "Married Mel Ferrer",
+    "source": "https://en.wikipedia.org/wiki/Audrey_Hepburn"
+   },
+   {
+    "kind": "children",
+    "date": "1960-07-17",
+    "desc": "Son Sean Ferrer born",
+    "source": "https://en.wikipedia.org/wiki/Audrey_Hepburn"
+   },
+   {
+    "kind": "career",
+    "date": "1954-03-25",
+    "desc": "Won Academy Award for Best Actress (Roman Holiday)",
+    "source": "https://en.wikipedia.org/wiki/Audrey_Hepburn"
+   }
+  ]
+ },
+ {
+  "name": "Bowie, David",
+  "rodden": "A",
+  "gender": "M",
+  "dob": "1947-01-08",
+  "tob": "09:00",
+  "time_source": "Astrotheme A (from memory or autobiography)",
+  "place": "Brixton, London, England",
+  "lat": 51.4613,
+  "lon": -0.1156,
+  "pos": {
+   "sun_sign": "Capricorn",
+   "asc_sign": "Aquarius"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "2016-01-10",
+    "desc": "Died of liver cancer in New York",
+    "source": "https://en.wikipedia.org/wiki/David_Bowie"
+   },
+   {
+    "kind": "marriage",
+    "date": "1970-03-19",
+    "desc": "Married Angie Barnett",
+    "source": "https://en.wikipedia.org/wiki/David_Bowie"
+   },
+   {
+    "kind": "children",
+    "date": "1971-05-30",
+    "desc": "Son Duncan Jones born",
+    "source": "https://en.wikipedia.org/wiki/David_Bowie"
+   },
+   {
+    "kind": "career",
+    "date": "1969-07-11",
+    "desc": "Released Space Oddity",
+    "source": "https://en.wikipedia.org/wiki/David_Bowie"
+   }
+  ]
+ },
+ {
+  "name": "Monroe, Marilyn",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1926-06-01",
+  "tob": "09:30",
+  "time_source": "Astrotheme AA (birth certificate or birth record)",
+  "place": "Los Angeles, California, USA",
+  "lat": 34.0522,
+  "lon": -118.2437,
+  "pos": {
+   "sun_sign": "Gemini",
+   "asc_sign": "Leo"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1962-08-04",
+    "desc": "Died at her Los Angeles home",
+    "source": "https://en.wikipedia.org/wiki/Marilyn_Monroe"
+   },
+   {
+    "kind": "marriage",
+    "date": "1954-01-14",
+    "desc": "Married Joe DiMaggio",
+    "source": "https://en.wikipedia.org/wiki/Marilyn_Monroe"
+   },
+   {
+    "kind": "marriage",
+    "date": "1956-06-29",
+    "desc": "Married Arthur Miller",
+    "source": "https://en.wikipedia.org/wiki/Marilyn_Monroe"
+   }
+  ]
+ },
+ {
+  "name": "Diana, Princess of Wales",
+  "rodden": "A",
+  "gender": "F",
+  "dob": "1961-07-01",
+  "tob": "19:45",
+  "time_source": "Astrotheme A (from memory or autobiography)",
+  "place": "Sandringham, England",
+  "lat": 52.83,
+  "lon": 0.5,
+  "pos": {
+   "sun_sign": "Cancer",
+   "asc_sign": "Sagittarius"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1997-08-31",
+    "desc": "Died after a car crash in Paris",
+    "source": "https://en.wikipedia.org/wiki/Diana,_Princess_of_Wales"
+   },
+   {
+    "kind": "marriage",
+    "date": "1981-07-29",
+    "desc": "Married Charles, Prince of Wales",
+    "source": "https://en.wikipedia.org/wiki/Diana,_Princess_of_Wales"
+   },
+   {
+    "kind": "children",
+    "date": "1982-06-21",
+    "desc": "Son William born",
+    "source": "https://en.wikipedia.org/wiki/Diana,_Princess_of_Wales"
+   },
+   {
+    "kind": "children",
+    "date": "1984-09-15",
+    "desc": "Son Harry born",
+    "source": "https://en.wikipedia.org/wiki/Diana,_Princess_of_Wales"
+   }
+  ]
+ },
+ {
+  "name": "Williams, Robin",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1951-07-21",
+  "tob": "13:34",
+  "time_source": "Astrotheme AA (birth certificate or birth record)",
+  "place": "Chicago, Illinois, USA",
+  "lat": 41.8781,
+  "lon": -87.6298,
+  "pos": {
+   "sun_sign": "Cancer",
+   "asc_sign": "Scorpio"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "2014-08-11",
+    "desc": "Died by suicide in Paradise Cay, California",
+    "source": "https://en.wikipedia.org/wiki/Robin_Williams"
+   },
+   {
+    "kind": "marriage",
+    "date": "1989-04-30",
+    "desc": "Married Marsha Garces",
+    "source": "https://en.wikipedia.org/wiki/Robin_Williams"
+   },
+   {
+    "kind": "children",
+    "date": "1983-07-31",
+    "desc": "Son Zachary born",
+    "source": "https://en.wikipedia.org/wiki/Robin_Williams"
+   },
+   {
+    "kind": "career",
+    "date": "1998-03-23",
+    "desc": "Won Academy Award for Best Supporting Actor (Good Will Hunting)",
+    "source": "https://en.wikipedia.org/wiki/Robin_Williams"
+   }
+  ]
+ },
+ {
+  "name": "Picasso, Pablo",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1881-10-25",
+  "tob": "23:15",
+  "time_source": "Astrotheme AA (birth certificate or birth record)",
+  "place": "Malaga, Spain",
+  "lat": 36.7213,
+  "lon": -4.4214,
+  "pos": {
+   "sun_sign": "Scorpio",
+   "asc_sign": "Leo"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1973-04-08",
+    "desc": "Died in Mougins, France",
+    "source": "https://en.wikipedia.org/wiki/Pablo_Picasso"
+   },
+   {
+    "kind": "marriage",
+    "date": "1918-07-12",
+    "desc": "Married Olga Khokhlova",
+    "source": "https://en.wikipedia.org/wiki/Pablo_Picasso"
+   },
+   {
+    "kind": "children",
+    "date": "1921-02-04",
+    "desc": "Son Paulo born",
+    "source": "https://en.wikipedia.org/wiki/Pablo_Picasso"
+   },
+   {
+    "kind": "children",
+    "date": "1935-09-05",
+    "desc": "Daughter Maya born",
+    "source": "https://en.wikipedia.org/wiki/Pablo_Picasso"
+   }
+  ]
+ },
+ {
+  "name": "Dean, James",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1931-02-08",
+  "tob": "09:00",
+  "time_source": "Astrotheme AA (birth certificate or birth record)",
+  "place": "Marion, Indiana, USA",
+  "lat": 40.5584,
+  "lon": -85.6589,
+  "pos": {
+   "sun_sign": "Aquarius",
+   "asc_sign": "Aries"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1955-09-30",
+    "desc": "Killed in a car crash near Cholame, California",
+    "source": "https://en.wikipedia.org/wiki/James_Dean"
+   },
+   {
+    "kind": "career",
+    "date": "1955-03-09",
+    "desc": "East of Eden premiered",
+    "source": "https://en.wikipedia.org/wiki/James_Dean"
+   }
+  ]
+ },
+ {
+  "name": "Cobain, Kurt",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1967-02-20",
+  "tob": "19:38",
+  "time_source": "Astrotheme AA (birth certificate or birth record)",
+  "place": "Aberdeen, Washington, USA",
+  "lat": 46.9754,
+  "lon": -123.8157,
+  "pos": {
+   "sun_sign": "Pisces",
+   "asc_sign": "Virgo"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1994-04-05",
+    "desc": "Died by suicide in Seattle (date estimated; body found 8 April)",
+    "source": "https://en.wikipedia.org/wiki/Kurt_Cobain"
+   },
+   {
+    "kind": "marriage",
+    "date": "1992-02-24",
+    "desc": "Married Courtney Love",
+    "source": "https://en.wikipedia.org/wiki/Kurt_Cobain"
+   },
+   {
+    "kind": "children",
+    "date": "1992-08-18",
+    "desc": "Daughter Frances Bean born",
+    "source": "https://en.wikipedia.org/wiki/Kurt_Cobain"
+   },
+   {
+    "kind": "career",
+    "date": "1991-09-24",
+    "desc": "Nirvana released Nevermind",
+    "source": "https://en.wikipedia.org/wiki/Kurt_Cobain"
+   }
+  ]
+ },
+ {
+  "name": "Winehouse, Amy",
+  "rodden": "A",
+  "gender": "F",
+  "dob": "1983-09-14",
+  "tob": "22:25",
+  "time_source": "Astrotheme A (from memory or autobiography)",
+  "place": "Enfield, London, England",
+  "lat": 51.6538,
+  "lon": -0.0799,
+  "pos": {
+   "sun_sign": "Virgo",
+   "asc_sign": "Gemini"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "2011-07-23",
+    "desc": "Died of alcohol poisoning in London",
+    "source": "https://en.wikipedia.org/wiki/Amy_Winehouse"
+   },
+   {
+    "kind": "marriage",
+    "date": "2007-05-18",
+    "desc": "Married Blake Fielder-Civil",
+    "source": "https://en.wikipedia.org/wiki/Amy_Winehouse"
+   },
+   {
+    "kind": "career",
+    "date": "2008-02-10",
+    "desc": "Won five Grammy Awards",
+    "source": "https://en.wikipedia.org/wiki/Amy_Winehouse"
+   }
+  ]
+ },
+ {
+  "name": "Joplin, Janis",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1943-01-19",
+  "tob": "09:45",
+  "time_source": "Astrotheme AA (birth certificate or birth record)",
+  "place": "Port Arthur, Texas, USA",
+  "lat": 29.885,
+  "lon": -93.9399,
+  "pos": {
+   "sun_sign": "Capricorn",
+   "asc_sign": "Aquarius"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1970-10-04",
+    "desc": "Died of heroin overdose in Hollywood",
+    "source": "https://en.wikipedia.org/wiki/Janis_Joplin"
+   },
+   {
+    "kind": "career",
+    "date": "1967-06-17",
+    "desc": "Breakthrough performance at Monterey Pop Festival",
+    "source": "https://en.wikipedia.org/wiki/Janis_Joplin"
+   }
+  ]
+ },
+ {
+  "name": "Hendrix, Jimi",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1942-11-27",
+  "tob": "10:15",
+  "time_source": "Astrotheme AA (birth certificate or birth record)",
+  "place": "Seattle, Washington, USA",
+  "lat": 47.6062,
+  "lon": -122.3321,
+  "pos": {
+   "sun_sign": "Sagittarius",
+   "asc_sign": "Sagittarius"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1970-09-18",
+    "desc": "Died in London",
+    "source": "https://en.wikipedia.org/wiki/Jimi_Hendrix"
+   },
+   {
+    "kind": "career",
+    "date": "1967-06-18",
+    "desc": "US breakthrough at Monterey Pop Festival",
+    "source": "https://en.wikipedia.org/wiki/Jimi_Hendrix"
+   }
+  ]
+ },
+ {
+  "name": "Ali, Muhammad",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1942-01-17",
+  "tob": "18:35",
+  "time_source": "Astrotheme AA (birth certificate or birth record)",
+  "place": "Louisville, Kentucky, USA",
+  "lat": 38.2527,
+  "lon": -85.7585,
+  "pos": {
+   "sun_sign": "Capricorn",
+   "asc_sign": "Leo"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "2016-06-03",
+    "desc": "Died in Scottsdale, Arizona",
+    "source": "https://en.wikipedia.org/wiki/Muhammad_Ali"
+   },
+   {
+    "kind": "marriage",
+    "date": "1967-08-17",
+    "desc": "Married Belinda Boyd",
+    "source": "https://en.wikipedia.org/wiki/Muhammad_Ali"
+   },
+   {
+    "kind": "children",
+    "date": "1968-06-03",
+    "desc": "Daughter Maryum born",
+    "source": "https://en.wikipedia.org/wiki/Muhammad_Ali"
+   },
+   {
+    "kind": "career",
+    "date": "1964-02-25",
+    "desc": "Won world heavyweight title vs Sonny Liston",
+    "source": "https://en.wikipedia.org/wiki/Muhammad_Ali"
+   }
+  ]
+ },
+ {
+  "name": "Newman, Paul",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1925-01-26",
+  "tob": "06:30",
+  "time_source": "Astrotheme AA (birth certificate or birth record)",
+  "place": "Cleveland, Ohio, USA",
+  "lat": 41.4993,
+  "lon": -81.6944,
+  "pos": {
+   "sun_sign": "Aquarius",
+   "asc_sign": "Capricorn"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "2008-09-26",
+    "desc": "Died of lung cancer in Westport, Connecticut",
+    "source": "https://en.wikipedia.org/wiki/Paul_Newman"
+   },
+   {
+    "kind": "marriage",
+    "date": "1958-01-29",
+    "desc": "Married Joanne Woodward",
+    "source": "https://en.wikipedia.org/wiki/Paul_Newman"
+   },
+   {
+    "kind": "career",
+    "date": "1987-03-30",
+    "desc": "Won Academy Award for Best Actor (The Color of Money)",
+    "source": "https://en.wikipedia.org/wiki/Paul_Newman"
+   }
+  ]
+ },
+ {
+  "name": "Brando, Marlon",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1924-04-03",
+  "tob": "23:00",
+  "time_source": "Astrotheme AA (birth certificate or birth record)",
+  "place": "Omaha, Nebraska, USA",
+  "lat": 41.2565,
+  "lon": -95.9345,
+  "pos": {
+   "sun_sign": "Aries",
+   "asc_sign": "Sagittarius"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "2004-07-01",
+    "desc": "Died in Los Angeles",
+    "source": "https://en.wikipedia.org/wiki/Marlon_Brando"
+   },
+   {
+    "kind": "marriage",
+    "date": "1957-10-11",
+    "desc": "Married Anna Kashfi",
+    "source": "https://en.wikipedia.org/wiki/Marlon_Brando"
+   },
+   {
+    "kind": "children",
+    "date": "1958-05-11",
+    "desc": "Son Christian born",
+    "source": "https://en.wikipedia.org/wiki/Marlon_Brando"
+   },
+   {
+    "kind": "career",
+    "date": "1955-03-30",
+    "desc": "Won Academy Award for Best Actor (On the Waterfront)",
+    "source": "https://en.wikipedia.org/wiki/Marlon_Brando"
+   }
+  ]
+ },
+ {
+  "name": "Plath, Sylvia",
+  "rodden": "A",
+  "gender": "F",
+  "dob": "1932-10-27",
+  "tob": "14:10",
+  "time_source": "Astrotheme A (from memory or autobiography)",
+  "place": "Boston, Massachusetts, USA",
+  "lat": 42.3601,
+  "lon": -71.0589,
+  "pos": {
+   "sun_sign": "Scorpio",
+   "asc_sign": "Aquarius"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1963-02-11",
+    "desc": "Died by suicide in London",
+    "source": "https://en.wikipedia.org/wiki/Sylvia_Plath"
+   },
+   {
+    "kind": "marriage",
+    "date": "1956-06-16",
+    "desc": "Married Ted Hughes",
+    "source": "https://en.wikipedia.org/wiki/Sylvia_Plath"
+   },
+   {
+    "kind": "children",
+    "date": "1960-04-01",
+    "desc": "Daughter Frieda born",
+    "source": "https://en.wikipedia.org/wiki/Sylvia_Plath"
+   },
+   {
+    "kind": "career",
+    "date": "1963-01-14",
+    "desc": "The Bell Jar published",
+    "source": "https://en.wikipedia.org/wiki/Sylvia_Plath"
+   }
+  ]
+ },
+ {
+  "name": "de Gaulle, Charles",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1890-11-22",
+  "tob": "04:00",
+  "time_source": "Astrotheme AA (birth certificate or birth record)",
+  "place": "Lille, France",
+  "lat": 50.6292,
+  "lon": 3.0573,
+  "pos": {
+   "sun_sign": "Scorpio",
+   "asc_sign": "Libra"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1970-11-09",
+    "desc": "Died at Colombey-les-Deux-Eglises",
+    "source": "https://en.wikipedia.org/wiki/Charles_de_Gaulle"
+   },
+   {
+    "kind": "marriage",
+    "date": "1921-04-07",
+    "desc": "Married Yvonne Vendroux",
+    "source": "https://en.wikipedia.org/wiki/Charles_de_Gaulle"
+   },
+   {
+    "kind": "children",
+    "date": "1921-12-28",
+    "desc": "Son Philippe born",
+    "source": "https://en.wikipedia.org/wiki/Charles_de_Gaulle"
+   },
+   {
+    "kind": "career",
+    "date": "1958-12-21",
+    "desc": "Elected President of France",
+    "source": "https://en.wikipedia.org/wiki/Charles_de_Gaulle"
+   }
+  ]
+ },
+ {
+  "name": "Elizabeth II",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1926-04-21",
+  "tob": "02:40",
+  "time_source": "Astrotheme AA (birth certificate or birth record)",
+  "place": "Mayfair, London, England",
+  "lat": 51.51,
+  "lon": -0.147,
+  "pos": {
+   "sun_sign": "Taurus",
+   "asc_sign": "Capricorn"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "2022-09-08",
+    "desc": "Died at Balmoral Castle",
+    "source": "https://en.wikipedia.org/wiki/Elizabeth_II"
+   },
+   {
+    "kind": "marriage",
+    "date": "1947-11-20",
+    "desc": "Married Prince Philip",
+    "source": "https://en.wikipedia.org/wiki/Elizabeth_II"
+   },
+   {
+    "kind": "children",
+    "date": "1948-11-14",
+    "desc": "Son Charles born",
+    "source": "https://en.wikipedia.org/wiki/Elizabeth_II"
+   },
+   {
+    "kind": "career",
+    "date": "1952-02-06",
+    "desc": "Accession to the throne",
+    "source": "https://en.wikipedia.org/wiki/Elizabeth_II"
+   }
+  ]
+ },
+ {
+  "name": "Holmes, Katie",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1978-12-18",
+  "tob": "21:32",
+  "time_source": "Astrotheme: birth certificate (Rodden AA)",
+  "place": "Toledo, Ohio, USA",
+  "lat": 41.6639,
+  "lon": -83.5552,
+  "pos": {
+   "sun_sign": "Sagittarius",
+   "asc_sign": "Leo"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "2006-11-18",
+    "desc": "Married Tom Cruise",
+    "source": "https://en.wikipedia.org/wiki/Katie_Holmes"
+   },
+   {
+    "kind": "divorce",
+    "date": "2012-06-29",
+    "desc": "Filed for divorce from Tom Cruise (FILING date; settlement July 2012, exact finalization day not in source)",
+    "source": "https://en.wikipedia.org/wiki/Katie_Holmes"
+   }
+  ]
+ },
+ {
+  "name": "Affleck, Ben",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1972-08-15",
+  "tob": "02:53",
+  "time_source": "Astrotheme: birth certificate (Rodden AA)",
+  "place": "Berkeley, California, USA",
+  "lat": 37.8716,
+  "lon": -122.2727,
+  "pos": {
+   "sun_sign": "Leo",
+   "asc_sign": "Cancer"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "2005-06-29",
+    "desc": "Married Jennifer Garner",
+    "source": "https://en.wikipedia.org/wiki/Jennifer_Garner"
+   },
+   {
+    "kind": "marriage",
+    "date": "2022-07-16",
+    "desc": "Married Jennifer Lopez (Las Vegas)",
+    "source": "https://en.wikipedia.org/wiki/Ben_Affleck"
+   },
+   {
+    "kind": "divorce",
+    "date": "2024-08-20",
+    "desc": "Jennifer Lopez filed for divorce (FILING date; settled/finalized Jan 2025)",
+    "source": "https://www.nbcnews.com/pop-culture/pop-culture-news/jennifer-lopez-settles-divorce-ben-affleck-rcna187264"
+   }
+  ]
+ },
+ {
+  "name": "Kardashian, Kim",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1980-10-21",
+  "tob": "10:46",
+  "time_source": "Astrotheme: birth certificate (Rodden AA)",
+  "place": "Los Angeles, California, USA",
+  "lat": 34.0522,
+  "lon": -118.2437,
+  "pos": {
+   "sun_sign": "Libra",
+   "asc_sign": "Sagittarius"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "2011-08-20",
+    "desc": "Married Kris Humphries",
+    "source": "https://en.wikipedia.org/wiki/Kim_Kardashian"
+   },
+   {
+    "kind": "divorce",
+    "date": "2013-06-03",
+    "desc": "Divorce from Kris Humphries finalized (filed 2011-10-31)",
+    "source": "https://en.wikipedia.org/wiki/Kim_Kardashian"
+   },
+   {
+    "kind": "marriage",
+    "date": "2014-05-24",
+    "desc": "Married Kanye West",
+    "source": "https://en.wikipedia.org/wiki/Kim_Kardashian"
+   },
+   {
+    "kind": "divorce",
+    "date": "2021-02-19",
+    "desc": "Filed for divorce from Kanye West (FILING date; declared legally single 2022-03-02)",
+    "source": "https://en.wikipedia.org/wiki/Kim_Kardashian"
+   }
+  ]
+ },
+ {
+  "name": "Perry, Katy",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1984-10-25",
+  "tob": "07:58",
+  "time_source": "Astrotheme: birth certificate (Rodden AA)",
+  "place": "Santa Barbara, California, USA",
+  "lat": 34.4208,
+  "lon": -119.6982,
+  "pos": {
+   "sun_sign": "Scorpio",
+   "asc_sign": "Scorpio"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "2010-10-23",
+    "desc": "Married Russell Brand",
+    "source": "https://en.wikipedia.org/wiki/Katy_Perry"
+   },
+   {
+    "kind": "divorce",
+    "date": "2011-12-30",
+    "desc": "Brand filed for divorce (FILING date; legally final mid-July 2012)",
+    "source": "https://www.cbsnews.com/news/katy-perry-and-russell-brand-finalize-divorce"
+   }
+  ]
+ },
+ {
+  "name": "Moore, Demi",
+  "rodden": "A",
+  "gender": "F",
+  "dob": "1962-11-11",
+  "tob": "14:16",
+  "time_source": "Astrotheme A (from memory/autobiography)",
+  "place": "Roswell, New Mexico, USA",
+  "lat": 33.3943,
+  "lon": -104.523,
+  "pos": {
+   "sun_sign": "Scorpio",
+   "asc_sign": "Pisces"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "1981-02-08",
+    "desc": "Married Freddy Moore",
+    "source": "https://en.wikipedia.org/wiki/Demi_Moore"
+   },
+   {
+    "kind": "divorce",
+    "date": "1985-08-07",
+    "desc": "Divorce from Freddy Moore finalized",
+    "source": "https://en.wikipedia.org/wiki/Demi_Moore"
+   },
+   {
+    "kind": "marriage",
+    "date": "1987-11-21",
+    "desc": "Married Bruce Willis",
+    "source": "https://en.wikipedia.org/wiki/Demi_Moore"
+   },
+   {
+    "kind": "divorce",
+    "date": "2000-10-18",
+    "desc": "Divorce from Bruce Willis (separation announced 1998-06-24)",
+    "source": "https://en.wikipedia.org/wiki/Demi_Moore"
+   },
+   {
+    "kind": "marriage",
+    "date": "2005-09-24",
+    "desc": "Married Ashton Kutcher",
+    "source": "https://en.wikipedia.org/wiki/Demi_Moore"
+   },
+   {
+    "kind": "divorce",
+    "date": "2013-11-26",
+    "desc": "Divorce from Ashton Kutcher finalized (Kutcher filed 2012-12-21)",
+    "source": "https://en.wikipedia.org/wiki/Demi_Moore"
+   }
+  ]
+ },
+ {
+  "name": "Willis, Bruce",
+  "rodden": "A",
+  "gender": "M",
+  "dob": "1955-03-19",
+  "tob": "18:32",
+  "time_source": "Astrotheme A (from memory/autobiography)",
+  "place": "Idar-Oberstein, Germany",
+  "lat": 49.7134,
+  "lon": 7.3167,
+  "pos": {
+   "sun_sign": "Pisces",
+   "asc_sign": "Virgo"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "1987-11-21",
+    "desc": "Married Demi Moore",
+    "source": "https://en.wikipedia.org/wiki/Bruce_Willis"
+   },
+   {
+    "kind": "divorce",
+    "date": "2000-10-18",
+    "desc": "Divorce from Demi Moore (separation announced 1998-06-24)",
+    "source": "https://en.wikipedia.org/wiki/Bruce_Willis"
+   }
+  ]
+ },
+ {
+  "name": "Stefani, Gwen",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1969-10-03",
+  "tob": "14:09",
+  "time_source": "Astrotheme: birth certificate (Rodden AA)",
+  "place": "Fullerton, California, USA",
+  "lat": 33.8704,
+  "lon": -117.9242,
+  "pos": {
+   "sun_sign": "Libra",
+   "asc_sign": "Capricorn"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "2002-09-14",
+    "desc": "Married Gavin Rossdale",
+    "source": "https://en.wikipedia.org/wiki/Gwen_Stefani"
+   },
+   {
+    "kind": "divorce",
+    "date": "2016-04-08",
+    "desc": "Divorce from Gavin Rossdale finalized (filed 2015-08-03)",
+    "source": "https://en.wikipedia.org/wiki/Gwen_Stefani"
+   }
+  ]
+ },
+ {
+  "name": "Barrymore, Drew",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1975-02-22",
+  "tob": "11:51",
+  "time_source": "Astrotheme: birth certificate (Rodden AA)",
+  "place": "Culver City, California, USA",
+  "lat": 34.0211,
+  "lon": -118.3965,
+  "pos": {
+   "sun_sign": "Pisces",
+   "asc_sign": "Gemini"
+  },
+  "events": [
+   {
+    "kind": "divorce",
+    "date": "2002-10-15",
+    "desc": "Divorce from Tom Green finalized",
+    "source": "https://en.wikipedia.org/wiki/Drew_Barrymore"
+   },
+   {
+    "kind": "marriage",
+    "date": "2012-06-02",
+    "desc": "Married Will Kopelman",
+    "source": "https://en.wikipedia.org/wiki/Drew_Barrymore"
+   },
+   {
+    "kind": "divorce",
+    "date": "2016-08-03",
+    "desc": "Divorce from Will Kopelman finalized (filed 2016-07-15)",
+    "source": "https://en.wikipedia.org/wiki/Drew_Barrymore"
+   }
+  ]
+ },
+ {
+  "name": "Anderson, Pamela",
+  "rodden": "A",
+  "gender": "F",
+  "dob": "1967-07-01",
+  "tob": "04:08",
+  "time_source": "Astrotheme A (from memory/autobiography; contributor Lois Rodden)",
+  "place": "Ladysmith, British Columbia, Canada",
+  "lat": 48.9953,
+  "lon": -123.816,
+  "pos": {
+   "sun_sign": "Cancer",
+   "asc_sign": "Gemini"
+  },
+  "events": [
+   {
+    "kind": "marriage",
+    "date": "2007-10-06",
+    "desc": "Married Rick Salomon (later annulment requested 2008-02-22)",
+    "source": "https://en.wikipedia.org/wiki/Pamela_Anderson"
+   },
+   {
+    "kind": "divorce",
+    "date": "2007-12-13",
+    "desc": "Separated from Rick Salomon (SEPARATION date)",
+    "source": "https://en.wikipedia.org/wiki/Pamela_Anderson"
+   },
+   {
+    "kind": "divorce",
+    "date": "2015-04-29",
+    "desc": "Divorce from Rick Salomon (second marriage) finalized",
+    "source": "https://en.wikipedia.org/wiki/Pamela_Anderson"
    }
   ]
  }
