@@ -261,6 +261,27 @@ def get_balance(user_id: str) -> dict:
         conn.close()
 
 
+def user_exists(user_id: str) -> bool:
+    """True iff `user_id` is a real account row.
+
+    A session cookie whose user_id has NO row is a GHOST -- e.g. the accounts DB
+    was recreated after the cookie was issued (a redeploy before the persistent
+    volume existed, S177). The credit gate must treat a ghost as "log in again"
+    (401), NEVER "out of credits" (402): a missing user has no `credits` row, so
+    get_balance reports remaining=0, which is INDISTINGUISHABLE from a genuinely
+    exhausted account without this existence check. See auth.current_user (S193)."""
+    if not user_id:
+        return False
+    conn = _connect()
+    try:
+        conn.executescript(_SCHEMA)
+        return conn.execute(
+            "SELECT 1 FROM users WHERE user_id=?", (user_id,)
+        ).fetchone() is not None
+    finally:
+        conn.close()
+
+
 def has_credits(user_id: str, min_remaining: float = 0.0) -> bool:
     """True iff the user has strictly more than `min_remaining` credits left.
     Gate BEFORE an answer; the actual cost is charged AFTER (post-hoc token

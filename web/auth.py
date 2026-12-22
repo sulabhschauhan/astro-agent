@@ -79,17 +79,43 @@ def _spa_redirect() -> str:
 
 # ---- Dependencies ------------------------------------------------------------
 def current_user(request: Request) -> str | None:
-    """The logged-in user_id, or None when anonymous. Never raises."""
+    """The logged-in user_id, or None when anonymous OR when the session is a GHOST.
+
+    A ghost = a signed cookie carrying a user_id that no longer exists in the
+    accounts DB (the DB was recreated after the cookie was issued -- a redeploy
+    before the persistent volume existed, S177). It is treated as anonymous so
+    /api/me reports authenticated:false and the SPA prompts a fresh login, instead
+    of the paid endpoints later raising a FALSE "out of credits" 402 (a ghost has no
+    credits row, so has_credits is False). S193 ghost-cookie fix.
+
+    Never raises. A DB error fails OPEN (trusts the cookie) so a transient DB hiccup
+    can never mass-log-out real users."""
     try:
-        return request.session.get("user_id")
+        uid = request.session.get("user_id")
     except Exception:  # noqa: BLE001 -- no SessionMiddleware / bad cookie
         return None
+    if not uid:
+        return None
+    try:
+        if not accounts.user_exists(uid):
+            return None   # ghost cookie -> anonymous (prompt a fresh login)
+    except Exception:  # noqa: BLE001 -- DB hiccup: fail OPEN, never mass-logout
+        return uid
+    return uid
 
 
 def require_user(request: Request) -> str:
-    """Fail-closed guard for protected endpoints: 401 when not logged in."""
+    """Fail-closed guard for protected endpoints: 401 when not logged in or when the
+    session is a ghost (S193). A ghost cookie is CLEARED here so the browser stops
+    presenting it and the SPA's next /api/me sees anonymous -- the automatic
+    equivalent of the old manual 'fresh login' workaround. A 401 (not a 402) is the
+    correct signal: the problem is identity, not an exhausted credit balance."""
     uid = current_user(request)
     if not uid:
+        try:
+            request.session.clear()   # drop a stale/ghost cookie
+        except Exception:  # noqa: BLE001 -- no SessionMiddleware
+            pass
         raise HTTPException(status_code=401, detail="login required")
     return uid
 

@@ -101,6 +101,29 @@ def test_ask_out_of_credits_is_402(client, calls, monkeypatch):
         "/api/ask", json={"birth": BIRTH, "question": "q"}).status_code == 402
 
 
+def test_ghost_cookie_is_401_not_402(client, calls):
+    """S193: a session whose user_id no longer exists in the accounts DB (the DB was
+    recreated/wiped after the cookie was issued) must be told to LOG IN AGAIN (401),
+    never falsely reported 'out of credits' (402). Exercises the real
+    accounts.user_exists path against a wiped DB."""
+    import os
+    import sqlite3
+    # sanity: the logged-in user exists and /api/me is authenticated
+    assert client.get("/api/me").json()["authenticated"] is True
+    # make the cookie a GHOST: wipe the users table (simulates a DB recreate)
+    conn = sqlite3.connect(os.environ["ASTRO_ACCOUNTS_DB"])
+    try:
+        conn.execute("DELETE FROM users")
+        conn.commit()
+    finally:
+        conn.close()
+    # /api/me now reports anonymous -> the SPA prompts a fresh login
+    assert client.get("/api/me").json()["authenticated"] is False
+    # /api/ask is 401 (identity), NOT a false 402 (credits)
+    assert client.post(
+        "/api/ask", json={"birth": BIRTH, "question": "q"}).status_code == 401
+
+
 def test_ask_happy(client, calls):
     r = client.post("/api/ask", json={"birth": BIRTH, "question": "q?"})
     assert r.status_code == 200
