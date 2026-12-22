@@ -194,6 +194,22 @@ where the base D1 ranker is weak for that domain (marriage/death yes; children n
 
 ## 8. Open items (for a new session)
 
+- **DE-SATURATION PROBE (S192 diagnostics → next experiment).** A cross-domain audit
+  (`significator_saturation_audit.py`, N=303) found the KP significator SATURATED: the
+  event-period AD-lord signifies the event domain 0.79 vs a random period's 0.81 (lift
+  −0.03). That is the mechanistic root of the near-chance ceiling — the base binary
+  signal is noise; discrimination lives only in the fine-weighting layer. Source-backed
+  fix to PROBE (measure-only first): the **Four-Step Theory (Gondhalekar) strong-
+  significator ELIMINATION** and/or **Ruling Planets** — narrow each planet's
+  significations to the strong tiers, re-run the audit (does event-rate pull ABOVE base?)
+  + marriage/death plausible-set, wire ONLY if discrimination rises with ZERO added
+  false-silence (narrowing's failure mode is false silence, P-030). First lever that
+  could move the STRUCTURAL ceiling, not the fine layer. No controlled evidence it works.
+- **LONGEVITY-BAND validation DONE (S192, `longevity_band_validate.py`): no signal.**
+  Computed longevity-strength signals do not predict real age-at-death on the 58 AA
+  charts (composite r=−0.107); empirically confirms the S166/S167 no-number lock. Do not
+  re-propose a lifespan number/band. (Full three-pairs still deferred; it builds on the
+  same signal-less ingredients.)
 - **Grow death N** (now 58 on the AA sample, up from 14) — keep growing it; the death
   levers (Saturn kāraka, house-priority {2>7>8}) are re-validated at N=58 under l2, and
   D30 was dropped there, but a larger N still firms it up. Add more AA deceased public
