@@ -248,6 +248,15 @@ class Plan:
     # as before: the natal reading corpus is always in scope, and with the MC
     # book flag off nothing else exists to add.
     roles: list[str] = field(default_factory=lambda: ["reading"])
+    # obstacle_houses (S191): houses the planner EXAMINED as obstacles/negations to
+    # the asked outcome -- NOT promoters, so they are NOT timing targets. `houses`
+    # carries the promoters (what times the event); this carries the against-houses
+    # (e.g. the 8th mangalya for a marriage-FORMATION question). The timing ranker
+    # consumes ONLY `houses`, so an obstacle contributes nothing by EXCLUSION -- this
+    # is what let us delete the per-domain zero tables in house_roles (polarity is
+    # intent-dependent, so only the planner, which knows the intent, can set it).
+    # Defaults to [] so every earlier Plan(...) stays valid and the ranker unchanged.
+    obstacle_houses: list[int] = field(default_factory=list)
     # out_of_scope_kind: WHY an out-of-scope plan was refused, as a structured
     # flag. Only "remedy" (a request to PRESCRIBE a gemstone/mantra/puja/yantra/
     # rudraksha/upay) exists today; the user-facing head is keyed on this flag,
@@ -309,8 +318,11 @@ EXCEPTION to timing_dasha: a pure PERIOD LOOKUP -- which dasha/antardasha the na
 planetary_nature -> ONLY when the question is about a graha's intrinsic nature or significations AS SUCH (what Saturn or Jupiter signifies in general), not about a life area it happens to rule.
 If a question could plausibly touch several, LIST THEM ALL. Widening is correct; narrowing is a failure. A question that asks "when" always includes timing_dasha.
 
-2. HOUSES -- which houses of the NATIVE'S OWN chart must be examined, as integers 1-12. Reason them out; do not use a fixed subject-to-house table. When the question is about another person, resolve it onto the native's own chart using bhavat-bhavam (house-from-house): e.g. a child's career is the 10th from the 5th, which is the 2nd house of the native's chart. Include the base house as well as the derived one when both are relevant.
-WIDEN HERE TOO. Naming only the single most obvious house is a failure, not precision. A classical reading of any life event consults the SUPPORTING houses alongside the primary one -- for marriage that is the 7th but also the 2nd (kutumba/family), the 11th (fulfilment of desire) and often the 8th (mangalya); for career the 10th but also the 1st, 2nd, 6th and 11th. List every house a Parashari would actually look at, not just the textbook headline.
+2. HOUSES -- the PROMOTER houses of the NATIVE'S OWN chart: the houses whose activation TIMES or BRINGS the asked outcome, as integers 1-12. Reason them out; do not use a fixed subject-to-house table. When the question is about another person, resolve it onto the native's own chart using bhavat-bhavam (house-from-house): e.g. a child's career is the 10th from the 5th, which is the 2nd house of the native's chart. Include the base house as well as the derived one when both are relevant.
+WIDEN among the PROMOTERS. Naming only the single most obvious house is a failure, not precision: name the primary house AND its genuine supporters -- for marriage ONSET the 7th (the union), the 2nd (kutumba/family) and the 11th (fulfilment of desire); for career the 10th with the 1st, 2nd, 6th and 11th. List every promoter a Parashari would actually time on, not just the textbook headline.
+INTENT FLIPS THE PROMOTERS. The SAME life area needs DIFFERENT promoter houses depending on what is being timed. For the END of a union (divorce, separation, breakup, leaving or losing a spouse) the promoters are the houses that UNDO the union, by the same bhavat-bhavam logic: the 6th (12th-from-the-7th = separation from the partner) and the 12th (6th-from-the-7th = discord and undoing of the union); the 7th still matters as the union being dissolved. Do NOT put the marriage-formation set (2, 11) in `houses` for a dissolution question.
+
+2b. OBSTACLE_HOUSES -- houses you EXAMINE as working AGAINST the asked outcome, which must NOT time it: for a marriage-FORMATION question the 8th (mangalya / longevity-of-union, an obstacle to onset); for a DISSOLUTION question the 8th again but as death-of-spouse (2nd/maraka from the 7th), which is NOT divorce. These are reported for the reading but are NEVER timing triggers, so keep them OUT of `houses` and list them here as integers 1-12. Most questions have none -> []. A house is EITHER a promoter (in `houses`) OR an obstacle (here), never both.
 
 3. WHOSE_CHART -- "self" if the question is about the native, "other" if it is about another person (child, spouse, parent, sibling, colleague). Either way the houses you give are ALWAYS houses of the native's own chart -- the system has only one chart.
 
@@ -332,7 +344,7 @@ CAPABILITIES -- some questions are answered from CALCULATION, not from the class
 8. REASONING -- two or three sentences saying why, naming the house derivations explicitly.
 
 Output STRICT JSON only. No markdown fences, no text before or after, exactly this shape:
-{"domains": ["..."], "houses": [1], "whose_chart": "self", "time_scope": "none", "in_scope": true, "capabilities": [], "muhurta_horizon": null, "out_of_scope_kind": null, "reasoning": "..."}"""
+{"domains": ["..."], "houses": [1], "obstacle_houses": [], "whose_chart": "self", "time_scope": "none", "in_scope": true, "capabilities": [], "muhurta_horizon": null, "out_of_scope_kind": null, "reasoning": "..."}"""
 
 # The computed-capability manifest is appended from the ONE registry
 # (capability_registry), so adding a capability is a single registry row and the
@@ -455,6 +467,27 @@ def validate_plan_object(obj: object) -> tuple[Optional[dict], list[str]]:
         houses = sorted({h for h in houses if isinstance(h, int)
                          and not isinstance(h, bool) and 1 <= h <= 12})
 
+    # obstacle_houses (S191): examined-but-against houses, NEVER timing targets.
+    # Optional (absent -> []). Validated like `houses`; a bad entry is a shape
+    # error. OVERLAP RULE: a house listed in BOTH is treated as an OBSTACLE and
+    # removed from `houses` -- never time a house the planner also flagged against
+    # the outcome (the conservative choice, matching the old zero semantics).
+    obstacle_houses: list[int] = []
+    raw_obstacles = obj.get("obstacle_houses", [])
+    if raw_obstacles is None:
+        raw_obstacles = []
+    if not isinstance(raw_obstacles, list):
+        errors.append("obstacle_houses must be a list")
+    else:
+        bad_o = [h for h in raw_obstacles if not isinstance(h, int)
+                 or isinstance(h, bool) or not (1 <= h <= 12)]
+        if bad_o:
+            errors.append(f"obstacle_houses outside 1-12 or non-integer: {bad_o}")
+        obstacle_houses = sorted({h for h in raw_obstacles if isinstance(h, int)
+                                  and not isinstance(h, bool) and 1 <= h <= 12})
+        if isinstance(houses, list):
+            houses = [h for h in houses if h not in set(obstacle_houses)]
+
     whose = obj.get("whose_chart")
     if whose not in WHOSE_CHART:
         errors.append(f"whose_chart={whose!r} not in {WHOSE_CHART}")
@@ -504,6 +537,7 @@ def validate_plan_object(obj: object) -> tuple[Optional[dict], list[str]]:
         "out_of_scope_kind": kind,
         "domains": domains,
         "houses": houses,
+        "obstacle_houses": obstacle_houses,
         "whose_chart": whose,
         "time_scope": scope,
         "in_scope": in_scope,

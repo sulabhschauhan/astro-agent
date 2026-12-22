@@ -90,7 +90,7 @@ significators); `agent/calculations/kp/varga_significators.py` (S188 — KP sign
 in ANY divisional, whole-sign occupant/owner); `shadbala`, `transit_facts`.
 
 **Per-domain DATA (declarative maps in `agent/astro/house_roles.py`):**
-- `DOMAIN_ROLES` — per-domain house-priority weights: `{marriage: {7:1,2:.75,11:.5} (S189), longevity: {2:1,7:.75,8:.5} (S190)}`; unmapped domain → all-1.0 flat.
+- `DOMAIN_ROLES` — per-domain house-priority weights: `{marriage: {7:1,2:.75,11:.5} (S189), longevity: {2:1,7:.75,8:.5} (S190)}`; unmapped domain → all-1.0 flat. S191: POSITIVE-ORDINAL-ONLY (no zeros). POLARITY (promoter vs obstacle) is the PLANNER's job — `plan.houses` = promoters (the ranker's only input), `plan.obstacle_houses` = examined-but-against (excluded → 0 by absence, never a zero-weight). This is why there is no per-domain negation table and why divorce needs no `SEPARATION_ROLES`.
 - `DOMAIN_KARAKA` — natural kāraka planet(s): `{marriage: Venus, longevity: Saturn}`.
 - `DOMAIN_VARGA` — the matter's divisional: `{marriage: D9}` (S190: longevity D30 removed).
 - `karaka_for(domains)` / `varga_for(domains)` return the union for the planned domains;
@@ -173,7 +173,7 @@ Metric = in-horizon rank movement on the 39-chart AA sample unless noted.
 | longevity/death | 22nd-drekkana lord | paired 12/32; interpretive selection-of-weakest, not an additive timer (→corpus, S161) | ✗ rejected (S190) |
 | longevity/death | D3 Drekkana | helps but noisier (paired 4/3), weaker-sourced | ✗ not wired |
 | cuspal sub-lord | promise GATE | 24% false-negatives on real events; career saturated | ✗ not viable (S188 lock) |
-| divorce/separation | house set [6,12] + D9/Venus | source-vetted; on [6,12] D9 cleanest (mean-norm 0.590→0.570, paired 3/1, N=14); Venus a wash | ✗ NOT WIRED — reachability gap (S190, below) |
+| divorce/separation | planner promoter houses [6,12] | S191: FIXED the reachability gap — planner now emits 6,12 (12th-/6th-from-7th) as promoters for a dissolution question; house_roles no longer zeroes them | ✅ REACHABLE (S191); base ranker. D9/Venus/{12>6} = optional Phase-2, measure-first (N=14) |
 
 Running marriage strict-#1: 25% (raw) → 27% (kāraka) → 32% (+D9). Death plausible
 mean-norm (N=58, l2): 0.524 (D1) → 0.488 (Saturn kāraka) → 0.477 (+house-priority {2>7>8});
@@ -195,21 +195,20 @@ where the base D1 ranker is weak for that domain (marriage/death yes; children n
   figures to `public_figures.json` (3-subagent pattern; Wikipedia death dates + Astrotheme AA).
 - **Google-Form crowdsource** — a questionnaire is drafted (first-hand event data,
   privacy/consent, local-only) for real users; see SESSION_LOG S188.
-- **DIVORCE/SEPARATION — MEASURED (S190), BLOCKED on a PLANNER-ROUTING gap, NOT a ranker
-  lever. DECISION OWED (Sulabh).** Source vetted + `divorce_rank_ab.py` run (N=14): on the
-  KP separation houses [6,12] the D9 lever is the cleanest (mean-norm 0.590→0.570, paired
-  3/1), Venus a wash — modest, indicative. BUT the house-role skill cannot reach it: there
-  is NO "divorce"/"separation" domain in the closed-16 (`planner.DOMAINS`), so a separation
-  question routes to `marriage`, and the planner's house guidance teaches marriage=[2,7,8,11]
-  — it never emits the separation houses [6,12]. A `house_roles` divorce map is therefore
-  inert (no domain) or wrong (under `marriage` it reweights 2/7/11, never 6/12). The real
-  lever is the PLANNER emitting 6,12 for separation — which S187's Locked Decision EXPLICITLY
-  EXCLUDED from this vetted-ranker track ("planner target-house-selection quality… a real
-  input issue, not classical-source doctrine"). Options for Sulabh: (A) teach the planner
-  separation→[6,12] (+ a role map) — reopens the S187 exclusion; (B) add a "separation"
-  domain to the closed-16 — reopens S124 domain-lock + S187; (C) leave divorce on the base
-  ranker and move on (recommended: modest N=14 near-chance payoff doesn't justify reopening
-  two locks). Nothing wired pending this call.
+- **DIVORCE/SEPARATION — FIXED ARCHITECTURALLY (S191), reachable now.** The gap was
+  planner routing, not a ranker lever: a separation question routes to the `marriage`
+  domain (no `divorce` domain in the closed-16; corpus is fine — KP separation doctrine
+  is tagged `marriage`, BPHS has none), but the planner emitted the FORMATION houses
+  [2,7,8,11] and `MARRIAGE_ROLES` zeroed house 6. Fixed by the S191 polarity split (see
+  that Locked Decision): the planner emits PROMOTERS in `plan.houses` (for dissolution:
+  6 = 12th-from-7th, 12 = 6th-from-7th, via bhavat-bhavam) and obstacles in
+  `plan.obstacle_houses`; the role maps dropped every zero, so 6/12 reach the ranker at
+  flat promotion. Live-verified (divorce→[6,7,12]; "will it last"→not flipped;
+  "remarry"→formation). Base significator ranker serves it; no `SEPARATION_ROLES` map
+  and no invented 6-vs-12 order. OPTIONAL Phase-2 (measure-first, N=14, low priority): a
+  `{12>6}` priority and/or D9 for the dissolution intent — needs an intent signal to
+  `house_roles` (the `obstacle_houses` field is the hook) + an honest plausible-set A/B;
+  re-measure on [6,7,12] (the harness used [6,12]).
 - **Untested but available via the general capability** (one map row + a measurement
   each): D10-career, education D24. The base ranker already serves these; only the
   optional enhancements are untested.

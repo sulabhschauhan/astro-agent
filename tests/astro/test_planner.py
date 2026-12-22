@@ -89,6 +89,73 @@ def test_validator_does_not_judge_doctrine():
     assert errs == [] and fields["houses"] == [6]
 
 
+# ------------------------------------------------- obstacle_houses (S191) ----
+def test_obstacle_houses_parsed_and_defaulted():
+    # Absent -> [] (backward compat with every pre-S191 plan shape).
+    fields, errs = P.validate_plan_object(_ok_obj())
+    assert errs == [] and fields["obstacle_houses"] == []
+    # Present -> validated, de-duped, sorted (like houses).
+    fields, errs = P.validate_plan_object(
+        _ok_obj(domains=["marriage"], houses=[2, 7, 11], obstacle_houses=[8, 8]))
+    assert errs == [] and fields["obstacle_houses"] == [8]
+    assert fields["houses"] == [2, 7, 11]
+
+
+def test_obstacle_house_overlapping_promoter_is_dropped_from_houses():
+    # OVERLAP RULE: a house in BOTH lists is treated as an obstacle and removed from
+    # houses -- never time a house the planner also flagged against the outcome.
+    fields, errs = P.validate_plan_object(
+        _ok_obj(domains=["marriage"], houses=[2, 7, 8, 11], obstacle_houses=[8]))
+    assert errs == []
+    assert fields["houses"] == [2, 7, 11]       # 8 removed from promoters
+    assert fields["obstacle_houses"] == [8]
+
+
+@pytest.mark.parametrize("bad", ([0], [13], ["8"], [True]))
+def test_obstacle_houses_bad_values_rejected(bad):
+    fields, errs = P.validate_plan_object(_ok_obj(obstacle_houses=bad))
+    assert fields is None
+    assert any("obstacle_houses outside 1-12" in e for e in errs), (bad, errs)
+
+
+def test_obstacle_houses_non_list_rejected():
+    fields, errs = P.validate_plan_object(_ok_obj(obstacle_houses=8))
+    assert fields is None and any("obstacle_houses must be a list" in e for e in errs)
+
+
+def test_obstacle_houses_null_is_empty():
+    # A null (JSON) obstacle_houses is tolerated as [] (not every plan sets it).
+    fields, errs = P.validate_plan_object(_ok_obj(obstacle_houses=None))
+    assert errs == [] and fields["obstacle_houses"] == []
+
+
+def test_plan_default_obstacle_houses_empty():
+    # The dataclass default keeps every pre-S191 Plan(...) valid.
+    p = P.plan_question("career?", llm=stub(_ok_obj()), log_path=None)
+    assert p.obstacle_houses == []
+
+
+def test_fallback_obstacle_houses_empty():
+    p = P.plan_question("what about my career?", llm=stub("garbage"), log_path=None)
+    assert p.planner_fallback and p.obstacle_houses == []
+
+
+def test_dissolution_plan_promoters_reach_weighting_without_zeroing():
+    # END-TO-END of the S191 fix at the plan level: a plan emitting promoters [6,7,12]
+    # for a divorce question (domain marriage) must weight the 6th and 12th > 0 (NOT
+    # zeroed as the old MARRIAGE_ROLES did), and keep the 8th obstacle out of houses.
+    p = P.plan_question(
+        "when will I divorce?",
+        llm=stub(_ok_obj(domains=["marriage", "timing_dasha"], houses=[6, 7, 12],
+                         obstacle_houses=[8], time_scope="future",
+                         reasoning="6=12th-from-7th, 12=6th-from-7th, 7=union dissolved.")),
+        log_path=None)
+    from agent.astro import house_roles as hr
+    w = hr.weighted_targets(p.domains, p.houses)
+    assert w[6] == 1.0 and w[12] == 1.0 and w[7] == 1.0  # divorce fix: 6/12 not zeroed
+    assert 8 not in p.houses and p.obstacle_houses == [8]
+
+
 def test_fences_and_prose_are_tolerated():
     fields, errs = P.parse_llm_plan("```json\n" + json.dumps(_ok_obj()) + "\n```")
     assert errs == [] and fields["domains"] == ["career"]

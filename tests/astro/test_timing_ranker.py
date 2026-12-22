@@ -157,36 +157,37 @@ def test_weighted_all_ones_equals_set_path():
 
 
 def test_marriage_role_weighted_top_is_mercury_mercury_eighth_excluded():
-    # S189: with the 7>2>11 priority weights (and the 8th zeroed as an obstacle), the
-    # significator-rich Mercury-Mercury (signifies 2 & 7) still tops. The old S187
-    # "score unchanged when only the 8th is zeroed" premise is OBSOLETE -- the S189
-    # weights also rank 2 (0.75) and 11 (0.5) below the 7th, and the l2 aggregation
-    # changed the arithmetic -- so we assert the ORDERING + that the 8th earns nothing.
-    weights = hr.weighted_targets(["marriage"], [2, 7, 8, 11])
+    # S189/S191: with the 7>2>11 priority weights, significator-rich Mercury-Mercury
+    # (signifies 2 & 7) tops. S191: the 8th is NOT a marriage timing target -- it is
+    # an obstacle the planner keeps in obstacle_houses, so the promoter set is
+    # [2,7,11] and the 8th earns nothing by EXCLUSION (not by a zero weight).
+    weights = hr.weighted_targets(["marriage"], [2, 7, 11])
     weighted = tr.rank_windows(_tree(), _SIG, _periods(), weights, _NATAL_SATURN_HOUSE)
     top = weighted[0]
     assert (top["md_lord"], top["ad_lord"], top["start"]) == ("Mercury", "Mercury", "1 Aug 2008")
     assert top["sig_hits"] == [2, 7] and 8 not in top["sig_hits"]
 
 
-def test_role_weighting_strips_eighth_house_credit():
-    # Windows whose ONLY significator hit was the 8th lose that credit.
-    flat = {_key(w): w for w in _rank({2, 7, 8, 11})}
-    weights = hr.weighted_targets(["marriage"], [2, 7, 8, 11])
-    weighted = {_key(w): w for w in
-                tr.rank_windows(_tree(), _SIG, _periods(), weights, _NATAL_SATURN_HOUSE)}
-    # Mercury-Ketu (Ketu signifies 3,8): under flat the 8 counted; weighted it must not.
+def test_eighth_only_window_earns_no_marriage_credit():
+    # S191 (supersedes test_role_weighting_strips_eighth_house_credit): a window whose
+    # ONLY significator hit is the 8th earns no marriage-TIMING credit. The MECHANISM
+    # changed -- the 8th is EXCLUDED from the promoter set [2,7,11] (it is an obstacle),
+    # not zeroed. Mercury-Ketu (Ketu signifies 3,8) hits the 8th only if the 8th is a
+    # target; with the real promoter set it hits nothing.
+    if_8_target = {_key(w): w for w in _rank({2, 7, 8, 11})}
+    promoters = {_key(w): w for w in _rank({2, 7, 11})}
     k = "Mercury-Ketu|29 Dec 2010"
-    assert 8 in [h for h in (3, 8) if h in (2, 7, 8, 11)]  # sanity: 8 is a flat target
-    assert flat[k]["sig_hits"] == [8]                      # flat rewarded the 8th
-    assert weighted[k]["sig_hits"] == []                   # weighted strips it
-    assert weighted[k]["score"] < flat[k]["score"]         # score genuinely dropped
+    assert if_8_target[k]["sig_hits"] == [8]   # 8 WOULD count were it a target
+    assert promoters[k]["sig_hits"] == []      # excluded -> no marriage credit
+    assert promoters[k]["score"] < if_8_target[k]["score"]
 
 
-def test_weighting_never_raises_a_window_score():
-    # Monotonicity: no window can score HIGHER once obstacle houses are zeroed.
-    flat = {_key(w): w for w in _rank({2, 7, 8, 11})}
-    weights = hr.weighted_targets(["marriage"], [2, 7, 8, 11])
+def test_priority_weighting_never_raises_a_window_score():
+    # Monotonicity: the 7>2>11 priority (vs flat) can only LOWER a window's score,
+    # never raise it -- supporting houses contribute less, nothing more. On the real
+    # promoter set [2,7,11]. (S191: no zeros involved -- purely the priority ordinals.)
+    flat = {_key(w): w for w in _rank({2, 7, 11})}
+    weights = hr.weighted_targets(["marriage"], [2, 7, 11])
     weighted = {_key(w): w for w in
                 tr.rank_windows(_tree(), _SIG, _periods(), weights, _NATAL_SATURN_HOUSE)}
     for k, w in weighted.items():
@@ -194,14 +195,15 @@ def test_weighting_never_raises_a_window_score():
 
 
 def test_build_timing_ranking_reports_only_positive_houses():
-    # The fact block must advertise houses 2,7,11 -- not the zeroed 8 the planner emitted.
+    # The fact block advertises the PROMOTER houses [2,7,11] -- the 8th obstacle was
+    # never in plan.houses (S191), so it is not among the target houses.
     facts = {
         "dasha_periods": {"mahadasha_tree": _tree()},
         "kp_planet_significations": {"planet_significations": {k: list(v) for k, v in _SIG.items()}},
         "transits": {"periods": _periods()},
         "planet_positions": {"Saturn": {"house": _NATAL_SATURN_HOUSE}},
     }
-    weights = hr.weighted_targets(["marriage"], [2, 7, 8, 11])
+    weights = hr.weighted_targets(["marriage"], [2, 7, 11])
     ranking = tr.build_timing_ranking(facts, weights)
     assert ranking["target_houses"] == [2, 7, 11]
     assert ranking["windows"][0]["ad_lord"] == "Mercury"   # S187: significator-driven top

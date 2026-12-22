@@ -2,6 +2,42 @@
 
 > ARCHIVES: Sessions 19-66 -> `SESSION_LOG_ARCHIVE_S19-S66.md` (split at S81); Sessions 67-104 -> `SESSION_LOG_ARCHIVE_S67-S104.md` (split at S105); Sessions 105-145 -> `SESSION_LOG_ARCHIVE_S105-S145.md` (split at S146, S151); Sessions 146-160 -> `SESSION_LOG_ARCHIVE_S146-S160.md` (split at S169). This live file holds head-matter + S161 onward.
 
+## S191 (2026-12-22) -- DIVORCE/SEPARATION TIMING via a FUNDAMENTAL fix, not patchwork: move house POLARITY (promoter vs obstacle) to the PLANNER (which alone knows intent), delete every per-domain ZERO from house_roles, and let the vetted maps hold only positive priority. Rigorously tested (unit + guard + full suite + live planner incl. failure-mode edges) and SHIPPED. Sulabh-driven architecture session (he rejected the flag patchwork and pushed for the simpler, intent-aware design). (No real birth data; AA charts are public figures.)
+
+### What triggered it
+Continuation of S190's queue (next item: divorce/separation). The source was already vetted (S189: KP separation houses 6,12 = 12th-/6th-from-7th; Venus karaka; D9 to test) and `divorce_rank_ab.py` run (N=14, modest: D9 cleanest paired 3/1). But a REACHABILITY probe found the fix was blocked architecturally, and the fix turned into a fundamental cleanup Sulabh drove.
+
+### The chain of findings (each Sulabh's question, each right)
+1. **"Does divorce even route anywhere?"** -> No `divorce`/`separation` domain in the closed-16 (`planner.DOMAINS`); a separation question routes to `marriage`. The CORPUS is fine (KP separation doctrine is in the KP books, tagged `marriage` -- BPHS has ZERO separation doctrine, it is purely a KP concept). The gap is TIMING HOUSES only: `plan.houses` feeds ONLY the timing ranker (verified: single consumer, `pipeline.py:1460`), and the planner emitted the marriage-FORMATION houses [2,7,8,11], never the separation houses [6,12].
+2. **"Can we sub-classify within marriage so the corpus doesn't bloat?"** -> No, and we don't need to. Two selection axes exist (domain flat-16 + content-role reading/compatibility/muhurta); NO within-domain facet (S124/S126 rejected it; S140 rejected relevance-narrowing). But the fix keeps `domain=marriage` -> ZERO corpus growth; only the timing houses change.
+3. **"Is the planner's house reasoning hardcoded?"** -> No -- it is LLM-contextual (`planner.py`: "Reason them out; do not use a fixed subject-to-house table"; bhavat-bhavam). The only domain->house content is ILLUSTRATIVE examples; validation is shape-only ("hardcoding it here would reintroduce the table this architecture removed"). So the fix is a doctrine-grounded prompt cue, not a table.
+4. **Live planner call** (after adding the dissolution cue): divorce -> [6,7,12] with correct bhavat-bhavam reasoning; marriage control unchanged [2,7,8,11]. BUT verification surfaced the real blocker: `MARRIAGE_ROLES` ZEROES house 6 (negation {1,6,10} + obstacle 8), so a divorce question's [6,7,12] came out `{6:0.0,7:1.0,12:1.0}` -- the PRIMARY separation house silenced.
+5. **"Can we do this WITHOUT deliberate zeros -- simpler, not per-use-case patchwork?"** -> THE KEY INSIGHT. A house's POLARITY (promoter vs obstacle) is INTENT-DEPENDENT (6 obstructs marriage-formation but IS the divorce target; 8 obstructs marriage but promotes death). A static per-domain zero table CANNOT express intent, which is why every reused house forced a new rule. 
+6. **"If positive ordinals, won't they interfere since not zeroed?"** -> Among PROMOTERS, graded contribution is intended (l2-dampened). OBSTACLES contribute 0 by EXCLUSION (not a term in the score) -- mathematically identical to a zero, with no table. Positive ordinals only ever rank promoters.
+
+### The fix (S191 -- fundamental, ratified by Sulabh)
+Split the two kinds of knowledge to where each lives:
+- **POLARITY -> the planner** (intent-aware). `plan.houses` now carries the PROMOTERS (houses whose activation TIMES the outcome); a NEW `plan.obstacle_houses` carries the examined-but-against houses (e.g. 8th mangalya for formation). The ranker consumes ONLY `plan.houses`.
+- **MAGNITUDE/priority -> the deterministic maps** (S189/S190), which now hold ONLY positive ordinals (7>2>11, 2>7>8) -- every ZERO entry DELETED. An obstacle contributes 0 by EXCLUSION; an unranked promoter keeps the fail-safe 1.0.
+This SUPERSEDES the S145/S189/S190 per-domain zero tables. Marriage is byte-identical (the 8th was zeroed->0; now excluded->0). Divorce works with NO special `SEPARATION_ROLES` map -- the planner emits 6,12 as promoters and the map leaves them at flat promotion.
+
+### Shipped (code)
+- `agent/astro/planner.py`: `Plan.obstacle_houses` field (default []); prompt HOUSES section reworked to PROMOTERS + a new OBSTACLE_HOUSES (2b) item + the dissolution/bhavat-bhavam cue + the intent-flip rule; JSON schema example gains `obstacle_houses`; `validate_plan_object` parses it (ints 1-12, dedup) with an OVERLAP RULE (a house in both -> obstacle wins, removed from houses).
+- `agent/astro/house_roles.py`: all NEUTRALISED (0.0) entries removed from `MARRIAGE_ROLES` (now {7:1.0,2:0.75,11:0.5}); `NEUTRALISED` constant deleted; docstrings record the polarity-vs-magnitude split. `LONGEVITY_ROLES` unchanged (it never had zeros). `weighted_targets` docstring updated (promoters-only; obstacles excluded upstream).
+- `agent/astro/pipeline.py`: logs `obstacle_houses` in both `plan_before_gate` traces (auditability).
+
+### Gates (all green)
+- Targeted `test_house_roles` + `test_timing_ranker` + `test_planner` = 104 pass (breaking zero-mechanism tests rewritten for the exclusion model; +11 new: divorce-fix, positive-ordinals-only invariant, obstacle-excluded, obstacle_houses validation incl. overlap/bad/null, Plan default, fallback, end-to-end dissolution-weighting).
+- Fact-block guard (`probe_factblock_diff.py`): byte-identical except the rolling 5-year horizon date (the guard passes raw houses, never `weighted_targets`, so the marriage/death/career surface is provably unchanged).
+- Full offline suite: **5485 pass** (+11 new), 3 fail = ONLY the known pre-existing `test_nature_reading.py` gender-stub baseline (S185+), 0 new, 5 skipped, 2 xfailed.
+- LIVE planner (gpt-6-luna, 8 cases incl. failure-mode edges): formation->[2,7,11]/obstacle[8]; divorce/separation/"leave me"->[6,7,12] (6 NOT zeroed); "happy married life"->[2,4,7,11]; **"will my marriage survive/last?"->[2,7,8,11] (correctly did NOT flip to separation)**; **"marry again after divorce?"->[2,7,11] (correctly formation, not separation)**; career control unchanged. All correct.
+
+### Carry-forward
+- Divorce Phase 2 (OPTIONAL, measure-first): a `{12>6}` priority and D9 for the dissolution intent were NOT wired -- the harness (N=14) never established a 6-vs-12 order, and per the skill no unmeasured order is encoded. If pursued, it needs an intent signal to reach `house_roles` (the obstacle_houses field is the hook) + an honest plausible-set measurement. Low priority (N=14, near-chance).
+- Divorce production now emits [6,7,12]; the harness measured [6,12] core -- re-measure on [6,7,12] if Phase 2 is taken up.
+- RESIDUAL RISK (documented, monitored): with no zeros, a planner that stray-emits an obstacle into `houses` would give it flat weight. Mitigated: the prompt no longer widens into obstacles, the obstacle_houses split forces explicit polarity (live-verified reliable across 8 cases incl. edges), and the fact-block guard / AA A-B catch systematic leakage. If leakage ever appears, the hook (obstacle_houses) is already there to drop it in the ranker.
+- Queue continues: career (D10) -> education (D24), each a reasoned+vetted+measured map-row pass.
+
 ## S190 (2026-12-22) -- APPLY THE S189 PER-DOMAIN SKILL TO DEATH/LONGEVITY (first queue item), then SHIP S189+S190 LIVE. Death got its own reasoned+vetted+measured house-priority pass under l2; the S188 D30 wiring was RE-VALIDATED under l2 on a 4x-larger sample and REMOVED; 22nd-drekkana tested + rejected. All timing work (S189 held commit + S190) committed and PUSHED (auto-deploys to Railway) on Sulabh's go-ahead. (No real birth data in this log; AA charts are public figures.)
 
 > **Authoritative method/findings record stays `docs/TIMING_VALIDATION_PLAYBOOK.md`.** Companion memory: `project_timing_ranker_validation`.

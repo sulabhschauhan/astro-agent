@@ -32,14 +32,27 @@ SCOPE: MARRIAGE (S145/S189) + LONGEVITY (S190). Every other domain returns
   are UNVALIDATED here and deliberately left flat until each clears that bar. Do NOT
   add a domain without the measurement + a source for the house ORDER.
 
+POLARITY LIVES WITH THE PLANNER, MAGNITUDE LIVES HERE (S191). A house's POLARITY
+  -- does it PROMOTE the asked outcome or OBSTRUCT it -- is INTENT-DEPENDENT and
+  cannot be a static per-domain fact: the 6th OBSTRUCTS marriage-formation but IS
+  the primary target of SEPARATION; the 8th obstructs marriage-onset but PROMOTES
+  death. Only the planner knows the intent, so IT decides polarity: `plan.houses`
+  carries the PROMOTERS (the houses whose activation times the outcome) and
+  `plan.obstacle_houses` the examined-but-against houses. The ranker consumes ONLY
+  `plan.houses`, so an obstacle contributes exactly 0 by EXCLUSION -- no zero-weight
+  entry is ever needed here. These maps therefore hold ONLY positive priority
+  ordinals among promoters; they NEVER zero a house (that was the S145-S190 patchwork
+  -- a static per-domain negation table that broke the moment an intent reused a
+  house, e.g. 6 for divorce). SUPERSEDES the S145 negation/obstacle zeros.
+
 SOURCES (K-P-Reader-2, in data/pdfs/.../K-P-Reader-2_djvu.txt):
   - promotion {2,7,11}: "Houses 2, 7 and 11 are considered for marriage"
-    (line ~12763; the significator method, lines ~13506-13518).
-  - negation {1,6,10}: "12th house to any bhava is the negation of the Bhava"
-    (line ~2871) applied to each promotion house -> 12th-from-2=1, 12th-from-7=6,
-    12th-from-11=10.
-  - obstacle {8}: mangalya / longevity-of-union (BPHS 8th = 2nd-from-7th). Absent
-    from the KP marriage house-group, hence irrelevant to marriage ONSET timing.
+    (line ~12763; the significator method, lines ~13506-13518). Priority 7>2>11 (S189).
+  - The old {1,6,10} negation / {8} obstacle entries are DELETED: those are the
+    planner's `obstacle_houses` for a formation question, not promoters, so they
+    never reach the ranker. For a DISSOLUTION question the planner emits 6,12 as
+    PROMOTERS (12th-/6th-from-7th; bhavat-bhavam) -- which this map now leaves at
+    flat promotion (fail-safe) rather than wrongly zeroing.
 
 Python 3.11.
 """
@@ -49,24 +62,18 @@ from typing import Iterable
 
 # THRESHOLD DISCIPLINE (project rule: justification + scope guard + tuning note).
 #   PROMOTION = 1.0  -- baseline. Equals the implicit weight every target house
-#     carried in the S144 flat-set ranker, so a plan with only promotion houses
-#     scores byte-identically to pre-S145.
-#   OBSTACLE / NEGATION = 0.0  -- DROP semantics, NOT a penalty. A significator
-#     hit on such a house contributes nothing to the marriage-timing score, which
-#     removes the S144 inflation without introducing a tuning knob.
-#   WHY ZERO AND NOT NEGATIVE: a negative weight is a tunable lever, and there is
-#     exactly ONE marriage ground-truth chart. Tuning a lever on N=1 is forbidden
-#     (SAMPLE-before-SCALE / THRESHOLD DISCIPLINE). Zero is the conservative,
-#     defensible first step: it cannot change the #1 window (which scores on
-#     promotion houses) and only strips spurious credit from runner-ups.
-#   TUNING NOTE: negation houses (1,6,10 = loss/separation of the union) are
-#     doctrinally a genuine NEGATIVE for marriage onset. Moving them below zero is
-#     a real enhancement, but ONLY after >1 reference chart shows the current zero
-#     under-penalising. The ranker's scoring is already weight-additive, so this
-#     becomes a one-line change here plus a recorded justification -- no ranker or
-#     interpreter edit. Do not make it on the marriage chart alone.
+#     carried in the S144 flat-set ranker, so a plan whose promoters are all at
+#     the principal weight scores byte-identically to the flat set.
+#   NO ZERO WEIGHTS (S191). These maps hold ONLY positive priority ordinals among
+#     promoter houses. An obstacle/negation house is NOT demoted here -- it is kept
+#     out of `plan.houses` by the planner (it lives in `plan.obstacle_houses`), so
+#     the ranker never sees it and it contributes exactly 0 by EXCLUSION. This
+#     replaces the S145-S190 static zero entries, which could not express an
+#     intent that reuses a house (6 obstructs marriage but IS the divorce target).
+#   PRIORITY STEP = 0.25, the ratified ordinal ladder (S161/S189), NOT a fitted
+#     lever. A house a map does not list keeps the fail-safe PROMOTION (1.0):
+#     widen-not-narrow -- never silently demote a house the doctrine did not rank.
 PROMOTION = 1.0
-NEUTRALISED = 0.0  # obstacle + negation, "dropped" via zero weight
 
 # domain -> {house: weight}. MARRIAGE + LONGEVITY (scope guard above).
 #
@@ -102,8 +109,10 @@ MARRIAGE_ROLES: dict[int, float] = {
     7: _PRINCIPAL,                                # principal -- the union
     2: _SUPPORT_1,                                # family set-up (marriage-specific)
     11: _SUPPORT_2,                               # fulfilment (generic, least specific)
-    1: NEUTRALISED, 6: NEUTRALISED, 10: NEUTRALISED,  # negation (12th-from group)
-    8: NEUTRALISED,                               # obstacle (mangalya, not KP-marriage)
+    # S191: the old 1/6/10 negation + 8 obstacle ZERO entries are DELETED. Those are
+    # the planner's obstacle_houses for a FORMATION question (never promoters), so
+    # they never reach the ranker -- excluded, not zeroed. And for a DISSOLUTION
+    # question the planner emits 6,12 as PROMOTERS, which must NOT be zeroed here.
 }
 
 # S190 DEATH HOUSE-PRIORITY (longevity domain) -- the same reasoned+vetted+measured
@@ -199,25 +208,29 @@ def weighted_targets(
     domains: Iterable[str] | None,
     houses: Iterable[int] | None,
 ) -> dict[int, float]:
-    """Map the planner's flat target houses to role weights.
+    """Map the planner's PROMOTER target houses to priority weights.
 
-    Returns {house: weight}. The ranker consumes this dict directly.
+    `houses` is `plan.houses` -- the PROMOTERS only (the planner keeps obstacle
+    houses in `plan.obstacle_houses`, which never reaches here; S191). Returns
+    {house: weight}; the ranker consumes this dict directly and only ever sees
+    promoters, so an obstacle contributes 0 by EXCLUSION, never a zero weight.
 
     SCOPE GUARD: if NONE of the planned domains has a role map (i.e. anything
-    other than marriage today), every house gets weight PROMOTION (1.0) and the
-    ranker behaves exactly as the pre-S145 flat-set version -- no unvalidated
-    domain is ever re-weighted.
+    other than marriage/longevity today), every house gets weight PROMOTION (1.0)
+    and the ranker behaves exactly as the pre-S145 flat-set version -- no
+    unvalidated domain is ever re-weighted.
 
-    FAIL-SAFE: a house present in `houses` but not classified by any applicable
-    role map keeps weight PROMOTION (1.0). We never silently zero a house the
-    doctrine does not explicitly demote -- that would be narrowing.
+    FAIL-SAFE: a house present in `houses` but not ranked by any applicable role
+    map keeps weight PROMOTION (1.0). We never silently demote a house the doctrine
+    did not rank -- that would be narrowing. (This is why a dissolution question's
+    6/12, absent from the marriage map, correctly stay at flat promotion rather
+    than being zeroed.)
 
     MULTI-DOMAIN: when several planned domains carry role maps, a house takes the
-    MAX weight any of them assigns. Rationale: a house that is an obstacle for one
-    domain but a promotion house for another (e.g. the 8th -- obstacle for
-    marriage, promotion for longevity) must not be zeroed on account of the
-    stricter domain. MAX is the widen-not-narrow choice and is forward-correct as
-    more domains are added. (Moot today: marriage is the only mapped domain.)
+    MAX weight any of them assigns -- the widen-not-narrow choice (the strongest
+    promotion any planned matter gives the house), forward-correct as domains grow.
+    (All map weights are now positive, so MAX never resurrects a zero; it simply
+    picks the higher priority.)
     """
     house_list = [int(h) for h in (houses or [])]
     maps = [DOMAIN_ROLES[d] for d in (domains or []) if d in DOMAIN_ROLES]

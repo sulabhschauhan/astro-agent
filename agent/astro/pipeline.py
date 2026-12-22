@@ -1449,13 +1449,13 @@ def answer_question(
     # neutrality of the ranker is preserved: it just honours the weights it is handed.
     # See agent/astro/house_roles.py.
     #
-    # NOT A BUG (S145 Task 2a decision): plan.houses is the FULL set of houses a
-    # Parashari would EXAMINE for a reading (marriage -> [2,7,8,11], the 8th being
-    # mangalya/spouse-longevity), whereas the ranking's target set is the TIMING
-    # subset (2,7,11). They differ by design: house_roles down-weights houses that
-    # belong to the reading but not to onset-timing. The planner is deliberately
-    # NOT narrowed -- keeping the 8th preserves reading breadth for any future
-    # consumer of plan.houses, and costs nothing here (it scores 0).
+    # S191: plan.houses is the PROMOTER set -- the houses whose activation TIMES the
+    # asked outcome. Examined-but-against houses (e.g. the 8th mangalya for a marriage
+    # FORMATION question) are in plan.obstacle_houses, which the ranker does NOT
+    # consume, so they contribute 0 by EXCLUSION. house_roles.weighted_targets applies
+    # only positive priority ordinals among the promoters (no zeros). This is what
+    # lets a DISSOLUTION question's 6/12 (planner-emitted promoters) reach the ranker
+    # instead of being zeroed by a static marriage map. (Supersedes S145 Task 2a.)
     _target_weights = house_roles.weighted_targets(verdict.plan.domains,
                                                    verdict.plan.houses)
     # S148 (DIAGNOSTIC ONLY): retain the FULL scored ranking -- every antardasha
@@ -1558,6 +1558,7 @@ def answer_question(
                       "timing_ranking": _timing_ranking,
                       "plan_before_gate": {"domains": list(plan.domains or []),
                                            "houses": list(plan.houses or []),
+                                           "obstacle_houses": list(getattr(plan, "obstacle_houses", []) or []),
                                            "time_scope": plan.time_scope}},
             "pipeline_version": PIPELINE_VERSION,
         }
@@ -1605,6 +1606,7 @@ def answer_question(
         # output (observed on the first live capture, S129).
         "plan_before_gate": {"domains": list(plan.domains or []),
                              "houses": list(plan.houses or []),
+                             "obstacle_houses": list(getattr(plan, "obstacle_houses", []) or []),
                              "time_scope": plan.time_scope,
                              "whose_chart": plan.whose_chart,
                              "in_scope": plan.in_scope,
