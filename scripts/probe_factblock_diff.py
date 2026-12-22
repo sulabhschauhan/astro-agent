@@ -36,15 +36,21 @@ from agent.astro.static_facts import build_static_facts  # noqa: E402
 from agent.astro import pipeline  # noqa: E402
 from agent.astro import timing_ranker  # noqa: E402
 from agent.astro import varga_significator_facts  # noqa: E402
+from agent.astro import house_roles  # noqa: E402
 
-KIND_HOUSES = {"marriage": [7, 2, 11], "career": [2, 10, 6, 11], "death": [8, 2, 7]}
+# death mirrors the live S190 house-priority (house_roles.LONGEVITY_ROLES, {2:1,7:.75,
+# 8:.5}) so the guard reflects the ranker's weighted death scoring; marriage is still
+# flat here (the guard has never mirrored MARRIAGE_ROLES -- a pre-existing simplification
+# out of scope for S190).
+KIND_HOUSES = {"marriage": [7, 2, 11], "career": [2, 10, 6, 11],
+               "death": dict(house_roles.LONGEVITY_ROLES)}
 # S188: mirror the live pipeline's karaka wiring (house_roles.karaka_for) so this
 # guard reflects what the interpreter actually sees. marriage->Venus, death->Saturn
 # (the planner's domain for death is "longevity"); career has no karaka.
 KIND_KARAKA = {"marriage": ["Venus"], "death": ["Saturn"]}
 # S188: mirror the live DOMAIN_VARGA (marriage->D9) so the guard reflects the ranker's
 # divisional-significator merge. career/death have no live varga.
-KIND_VARGA = {"marriage": ["D9"], "death": ["D30"]}
+KIND_VARGA = {"marriage": ["D9"]}  # S190: D30 removed from death (re-validation failed)
 _BASELINE = os.path.join(_ROOT, "diagnostics", "factblock_baseline.txt")
 
 

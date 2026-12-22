@@ -35,6 +35,28 @@ def test_marriage_negation_houses_zeroed():
     assert w == {1: 0.0, 6: 0.0, 10: 0.0}
 
 
+def test_longevity_house_priority_2_over_7_over_8():
+    # S190: death's maraka houses are NOT co-equal. 2nd = PRINCIPAL killer (BPHS-1
+    # p440: "the 2nd is given a more important place to kill than the 7th"; double-
+    # qualified -- 12th-from-3rd AND 7th-from-8th); 7th = maraka support; 8th =
+    # randhra/ayus longevity CONTAINER (BPHS-1 p439), least specific to the death
+    # event. Order 2 > 7 > 8 sourced+reasoned; 0.25 step = ratified convention.
+    # MEASURED on the AA back-test (death N=58 under l2): helps, 0 false-silence.
+    w = hr.weighted_targets(["longevity"], [2, 7, 8])
+    assert w == {2: 1.0, 7: 0.75, 8: 0.5}
+    assert w[2] > w[7] > w[8]
+
+
+def test_longevity_weights_never_exceed_flat():
+    # SAFETY INVARIANT: every longevity weight <= the pre-S190 flat 1.0, so for ANY
+    # houses the contextual planner emits the priority map can only DE-emphasize non-
+    # principal houses vs flat -- never inflate one above flat. An extra (unmapped)
+    # house keeps the fail-safe 1.0 (widen-not-narrow).
+    w = hr.weighted_targets(["longevity"], [2, 7, 8, 12, 6])
+    assert all(v <= 1.0 for v in w.values())
+    assert w[12] == 1.0 and w[6] == 1.0   # unmapped -> fail-safe keep
+
+
 def test_scope_guard_unmapped_domain_is_all_promotion():
     # career/children are NOT mapped -> every house weight 1.0, so the ranker is
     # byte-identical to pre-S145. This is the scope guard that protects the
@@ -104,7 +126,12 @@ def test_karaka_for_is_none_for_unmapped_domains():
 def test_varga_for_only_marriage_d9():
     # marriage -> D9 (measured-positive); every other domain -> None (byte-identical).
     assert hr.varga_for(["marriage"]) == {"D9"}
-    assert hr.varga_for(["longevity"]) == {"D30"}  # S188 death varga (Trimsamsa)
+    # S190: D30 REMOVED from longevity. It was wired S188 on N=14 under the old SUM
+    # aggregation; re-validated under the S189 l2 aggregation on the grown AA sample
+    # (death N=58) it no longer helps (+Saturn->+Saturn+D30 paired 16 better/28 worse,
+    # identical mean-norm). So longevity -> no varga (D1-only), byte-identical to
+    # pre-S188. (SESSION_LOG S190; docs/TIMING_VALIDATION_PLAYBOOK.md.)
+    assert hr.varga_for(["longevity"]) is None
     assert hr.varga_for(["career"]) is None
     assert hr.varga_for(["children"]) is None   # D7 was tested + rejected (marginal)
     assert hr.varga_for([]) is None and hr.varga_for(None) is None

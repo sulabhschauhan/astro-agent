@@ -10,10 +10,12 @@ memory `project_timing_ranker_validation`, SESSION_LOG S186-S188.
 ## 0. TL;DR — what is true right now
 
 - The live timing ranker = **KP significators (tiered) + Shadbala capacity** core, plus
-  two per-domain enhancements that SURVIVED measurement: **Venus kāraka + D9 navāṃśa
-  significators for marriage**, and **Saturn āyu-kāraka + D30 Trimsāṃśa significators
-  for longevity/death**. Children = D1-only (no enhancement helped). Career/education/
-  etc. = base significator ranker only (enhancements untested).
+  per-domain enhancements that SURVIVED measurement: **Venus kāraka + D9 navāṃśa
+  significators + house-priority {7>2>11} for marriage**, and **Saturn āyu-kāraka +
+  house-priority {2>7>8} for longevity/death** (S190: D30 Trimsāṃśa was re-validated
+  under the l2 aggregation on a 4×-larger sample and REMOVED — it no longer helps;
+  longevity is D1-only varga). Children = D1-only (no enhancement helped). Career/
+  education/divorce = base significator ranker only (enhancements untested).
 - **Honest ceiling: chart-based event timing is near chance** (~1.3× on marriage
   strict-#1; mean-norm ranks ~0.57–0.63). No mechanism makes it an oracle. Fidelity,
   not truth. The base significator ranker already carries most of the signal; per-domain
@@ -88,9 +90,9 @@ significators); `agent/calculations/kp/varga_significators.py` (S188 — KP sign
 in ANY divisional, whole-sign occupant/owner); `shadbala`, `transit_facts`.
 
 **Per-domain DATA (declarative maps in `agent/astro/house_roles.py`):**
-- `DOMAIN_ROLES` — house weights (S145; marriage only).
+- `DOMAIN_ROLES` — per-domain house-priority weights: `{marriage: {7:1,2:.75,11:.5} (S189), longevity: {2:1,7:.75,8:.5} (S190)}`; unmapped domain → all-1.0 flat.
 - `DOMAIN_KARAKA` — natural kāraka planet(s): `{marriage: Venus, longevity: Saturn}`.
-- `DOMAIN_VARGA` — the matter's divisional: `{marriage: D9, longevity: D30}`.
+- `DOMAIN_VARGA` — the matter's divisional: `{marriage: D9}` (S190: longevity D30 removed).
 - `karaka_for(domains)` / `varga_for(domains)` return the union for the planned domains;
   None for unmapped domains → ranker byte-identical.
 
@@ -164,13 +166,18 @@ Metric = in-horizon rank movement on the 39-chart AA sample unless noted.
 | children | Jupiter kāraka | mean-norm 0.593→0.613, MRR 0.572→0.543 (worse) | ✗ not wired |
 | children | D7 saptāṃśa | in-horizon worse (helps full only) | ✗ not wired |
 | children | — | D1-only is best (children is the strongest base domain) | D1-only |
-| longevity/death | Saturn āyu-kāraka | mean-norm 0.731→0.632, MRR 0.447→0.511 | ✅ WIRED |
-| longevity/death | D30 Trimsāṃśa significators | mean-norm 0.632→0.571, MRR 0.511→0.544, paired 3/1 | ✅ WIRED (N=14, re-validate when N grows) |
+| marriage | house-priority {7>2>11} | mean-norm 0.520→0.511, MRR 0.080→0.086, 0 false-silence | ✅ WIRED (S189) |
+| longevity/death | Saturn āyu-kāraka | plausible mean-norm 0.524→0.488 (N=58 under l2) | ✅ WIRED |
+| longevity/death | house-priority {2>7>8} | plausible mean-norm 0.524→0.507 base / 0.488→0.477 +Saturn, paired ~2.3:1, 0 false-silence (N=58) | ✅ WIRED (S190) |
+| longevity/death | D30 Trimsāṃśa significators | S188 win (N=14, SUM) did NOT survive l2 on N=58: +Saturn→+Saturn+D30 paired 16/28, identical mean-norm | ✗ REMOVED (S190) |
+| longevity/death | 22nd-drekkana lord | paired 12/32; interpretive selection-of-weakest, not an additive timer (→corpus, S161) | ✗ rejected (S190) |
 | longevity/death | D3 Drekkana | helps but noisier (paired 4/3), weaker-sourced | ✗ not wired |
 | cuspal sub-lord | promise GATE | 24% false-negatives on real events; career saturated | ✗ not viable (S188 lock) |
 
-Running marriage strict-#1: 25% (raw) → 27% (kāraka) → 32% (+D9). Death mean-norm:
-0.731 (D1) → 0.632 (Saturn) → 0.571 (+D30).
+Running marriage strict-#1: 25% (raw) → 27% (kāraka) → 32% (+D9). Death plausible
+mean-norm (N=58, l2): 0.524 (D1) → 0.488 (Saturn kāraka) → 0.477 (+house-priority {2>7>8});
+D30 tested here and dropped. NOTE: the old pre-l2 death mean-norm figures (0.731→0.632→0.571,
+N=14) are SUPERSEDED — they were under the additive SUM on a 4× smaller sample.
 
 **General rule learned:** piling MORE prime-timer PLANETS onto the kāraka set dilutes the
 true window's edge (every extra one regressed marriage). The two kinds of lever that CAN
@@ -181,9 +188,10 @@ where the base D1 ranker is weak for that domain (marriage/death yes; children n
 
 ## 8. Open items (for a new session)
 
-- **Grow death N** (currently 14 on the AA sample) — undeniable, easy; then RE-VALIDATE
-  the D30 wiring (its evidence is thin at N=14). Add more AA deceased public figures to
-  `public_figures.json` (3-subagent pattern; Wikipedia death dates + Astrotheme AA).
+- **Grow death N** (now 58 on the AA sample, up from 14) — keep growing it; the death
+  levers (Saturn kāraka, house-priority {2>7>8}) are re-validated at N=58 under l2, and
+  D30 was dropped there, but a larger N still firms it up. Add more AA deceased public
+  figures to `public_figures.json` (3-subagent pattern; Wikipedia death dates + Astrotheme AA).
 - **Google-Form crowdsource** — a questionnaire is drafted (first-hand event data,
   privacy/consent, local-only) for real users; see SESSION_LOG S188.
 - **Untested but available via the general capability** (one map row + a measurement

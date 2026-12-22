@@ -2731,5 +2731,701 @@
     "source": "https://en.wikipedia.org/wiki/Pamela_Anderson"
    }
   ]
+ },
+ {
+  "name": "Hitler, Adolf",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1889-04-20",
+  "tob": "18:30",
+  "time_source": "birth certificate/birth record per Astrotheme (AA)",
+  "place": "Braunau am Inn, Upper Austria, Austria",
+  "lat": 48.2556,
+  "lon": 13.0372,
+  "pos": {
+   "sun_sign": "Taurus",
+   "asc_sign": "Libra"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1945-04-30",
+    "desc": "Died (suicide, Berlin)",
+    "source": "https://en.wikipedia.org/wiki/Adolf_Hitler"
+   },
+   {
+    "kind": "marriage",
+    "date": "1945-04-29",
+    "desc": "Married Eva Braun",
+    "source": "https://en.wikipedia.org/wiki/Eva_Braun"
+   },
+   {
+    "kind": "career",
+    "date": "1933-01-30",
+    "desc": "Appointed Chancellor of Germany",
+    "source": "https://en.wikipedia.org/wiki/Adolf_Hitler"
+   }
+  ]
+ },
+ {
+  "name": "Mussolini, Benito",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1883-07-29",
+  "tob": "14:00",
+  "time_source": "birth certificate/birth record per Astrotheme (AA)",
+  "place": "Dovia di Predappio, Emilia-Romagna, Italy",
+  "lat": 44.1,
+  "lon": 11.98,
+  "pos": {
+   "sun_sign": "Leo",
+   "asc_sign": "Scorpio"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1945-04-28",
+    "desc": "Executed near Giulino di Mezzegra",
+    "source": "https://en.wikipedia.org/wiki/Benito_Mussolini"
+   },
+   {
+    "kind": "marriage",
+    "date": "1915-12-16",
+    "desc": "Civil marriage to Rachele Guidi",
+    "source": "https://en.wikipedia.org/wiki/Benito_Mussolini"
+   },
+   {
+    "kind": "career",
+    "date": "1922-10-31",
+    "desc": "Became Prime Minister of Italy",
+    "source": "https://en.wikipedia.org/wiki/Benito_Mussolini"
+   }
+  ]
+ },
+ {
+  "name": "Nehru, Jawaharlal",
+  "rodden": "A",
+  "gender": "M",
+  "dob": "1889-11-14",
+  "tob": "23:30",
+  "time_source": "from memory/autobiography per Astrotheme (A)",
+  "place": "Allahabad, Uttar Pradesh, India",
+  "lat": 25.4358,
+  "lon": 81.8463,
+  "pos": {
+   "sun_sign": "Scorpio",
+   "asc_sign": "Leo"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1964-05-27",
+    "desc": "Died in office",
+    "source": "https://en.wikipedia.org/wiki/Jawaharlal_Nehru"
+   },
+   {
+    "kind": "marriage",
+    "date": "1916-02-08",
+    "desc": "Married Kamala Kaul",
+    "source": "https://en.wikipedia.org/wiki/Jawaharlal_Nehru"
+   }
+  ]
+ },
+ {
+  "name": "Houston, Whitney",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1963-08-09",
+  "tob": "20:55",
+  "time_source": "Astrotheme AA: birth certificate/record",
+  "place": "Newark, New Jersey, USA",
+  "lat": 40.7357,
+  "lon": -74.1724,
+  "pos": {
+   "sun_sign": "Leo",
+   "asc_sign": "Pisces"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "2012-02-11",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Whitney_Houston"
+   },
+   {
+    "kind": "marriage",
+    "date": "1992-07-18",
+    "desc": "Married Bobby Brown",
+    "source": "https://en.wikipedia.org/wiki/Whitney_Houston"
+   }
+  ]
+ },
+ {
+  "name": "Fisher, Carrie",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1956-10-21",
+  "tob": "12:49",
+  "time_source": "Astrotheme AA: birth certificate/record",
+  "place": "Burbank, California, USA",
+  "lat": 34.1808,
+  "lon": -118.309,
+  "pos": {
+   "sun_sign": "Libra",
+   "asc_sign": "Capricorn"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "2016-12-27",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Carrie_Fisher"
+   },
+   {
+    "kind": "marriage",
+    "date": "1983-08-16",
+    "desc": "Married Paul Simon",
+    "source": "https://en.wikipedia.org/wiki/Carrie_Fisher"
+   }
+  ]
+ },
+ {
+  "name": "Reynolds, Debbie",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1932-04-01",
+  "tob": "17:49",
+  "time_source": "Astrotheme AA: birth certificate/record",
+  "place": "El Paso, Texas, USA",
+  "lat": 31.7619,
+  "lon": -106.485,
+  "pos": {
+   "sun_sign": "Aries",
+   "asc_sign": "Libra"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "2016-12-28",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Debbie_Reynolds"
+   },
+   {
+    "kind": "marriage",
+    "date": "1955-09-26",
+    "desc": "Married Eddie Fisher",
+    "source": "https://en.wikipedia.org/wiki/Debbie_Reynolds"
+   }
+  ]
+ },
+ {
+  "name": "Davis, Bette",
+  "rodden": "A",
+  "gender": "F",
+  "dob": "1908-04-05",
+  "tob": "21:00",
+  "time_source": "Astrotheme A: from memory/autobiography",
+  "place": "Lowell, Massachusetts, USA",
+  "lat": 42.6334,
+  "lon": -71.3162,
+  "pos": {
+   "sun_sign": "Aries",
+   "asc_sign": "Scorpio"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1989-10-06",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Bette_Davis"
+   },
+   {
+    "kind": "marriage",
+    "date": "1932-08-18",
+    "desc": "Married Harmon Nelson",
+    "source": "https://en.wikipedia.org/wiki/Bette_Davis"
+   }
+  ]
+ },
+ {
+  "name": "Gable, Clark",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1901-02-01",
+  "tob": "05:30",
+  "time_source": "Astrotheme AA: birth certificate/record",
+  "place": "Cadiz, Ohio, USA",
+  "lat": 40.272,
+  "lon": -81.0073,
+  "pos": {
+   "sun_sign": "Aquarius",
+   "asc_sign": "Capricorn"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1960-11-16",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Clark_Gable"
+   },
+   {
+    "kind": "marriage",
+    "date": "1939-03-29",
+    "desc": "Married Carole Lombard",
+    "source": "https://en.wikipedia.org/wiki/Clark_Gable"
+   }
+  ]
+ },
+ {
+  "name": "Welles, Orson",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1915-05-06",
+  "tob": "07:00",
+  "time_source": "Astrotheme AA: birth certificate/record",
+  "place": "Kenosha, Wisconsin, USA",
+  "lat": 42.5847,
+  "lon": -87.8212,
+  "pos": {
+   "sun_sign": "Taurus",
+   "asc_sign": "Gemini"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1985-10-10",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Orson_Welles"
+   },
+   {
+    "kind": "marriage",
+    "date": "1943-09-07",
+    "desc": "Married Rita Hayworth",
+    "source": "https://en.wikipedia.org/wiki/Orson_Welles"
+   }
+  ]
+ },
+ {
+  "name": "Sellers, Peter",
+  "rodden": "A",
+  "gender": "M",
+  "dob": "1925-09-08",
+  "tob": "06:00",
+  "time_source": "Astrotheme A: from memory/autobiography",
+  "place": "Southsea, Portsmouth, England, UK",
+  "lat": 50.7845,
+  "lon": -1.064,
+  "pos": {
+   "sun_sign": "Virgo",
+   "asc_sign": "Virgo"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1980-07-24",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Peter_Sellers"
+   },
+   {
+    "kind": "marriage",
+    "date": "1964-02-19",
+    "desc": "Married Britt Ekland",
+    "source": "https://en.wikipedia.org/wiki/Peter_Sellers"
+   }
+  ]
+ },
+ {
+  "name": "Rivers, Joan",
+  "rodden": "A",
+  "gender": "F",
+  "dob": "1933-06-08",
+  "tob": "02:00",
+  "time_source": "Astrotheme A: from memory/autobiography",
+  "place": "Brooklyn, New York, USA",
+  "lat": 40.6501,
+  "lon": -73.9496,
+  "pos": {
+   "sun_sign": "Gemini",
+   "asc_sign": "Aries"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "2014-09-04",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Joan_Rivers"
+   }
+  ]
+ },
+ {
+  "name": "Piaf, Edith",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1915-12-19",
+  "tob": "05:00",
+  "time_source": "Astrotheme AA: birth certificate/record",
+  "place": "Paris, France",
+  "lat": 48.8566,
+  "lon": 2.3522,
+  "pos": {
+   "sun_sign": "Sagittarius",
+   "asc_sign": "Scorpio"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1963-10-10",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Edith_Piaf"
+   },
+   {
+    "kind": "marriage",
+    "date": "1952-09-29",
+    "desc": "Married Jacques Pills",
+    "source": "https://en.wikipedia.org/wiki/Edith_Piaf"
+   }
+  ]
+ },
+ {
+  "name": "Pavarotti, Luciano",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1935-10-12",
+  "tob": "01:40",
+  "time_source": "Astrotheme AA: birth certificate/record",
+  "place": "Modena, Italy",
+  "lat": 44.6471,
+  "lon": 10.9252,
+  "pos": {
+   "sun_sign": "Libra",
+   "asc_sign": "Leo"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "2007-09-06",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Luciano_Pavarotti"
+   },
+   {
+    "kind": "marriage",
+    "date": "1961-09-30",
+    "desc": "Married Adua Veroni",
+    "source": "https://en.wikipedia.org/wiki/Luciano_Pavarotti"
+   }
+  ]
+ },
+ {
+  "name": "Kelly, Gene",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1912-08-23",
+  "tob": "07:00",
+  "time_source": "Astrotheme AA: birth certificate/record",
+  "place": "Pittsburgh, Pennsylvania, USA",
+  "lat": 40.4406,
+  "lon": -79.9959,
+  "pos": {
+   "sun_sign": "Leo",
+   "asc_sign": "Virgo"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1996-02-02",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Gene_Kelly"
+   }
+  ]
+ },
+ {
+  "name": "Astaire, Fred",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1899-05-10",
+  "tob": "21:16",
+  "time_source": "Astrotheme AA: birth certificate/record",
+  "place": "Omaha, Nebraska, USA",
+  "lat": 41.2565,
+  "lon": -95.9345,
+  "pos": {
+   "sun_sign": "Taurus",
+   "asc_sign": "Sagittarius"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1987-06-22",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Fred_Astaire"
+   },
+   {
+    "kind": "marriage",
+    "date": "1933-07-12",
+    "desc": "Married Phyllis Potter",
+    "source": "https://en.wikipedia.org/wiki/Fred_Astaire"
+   }
+  ]
+ },
+ {
+  "name": "Reed, Lou",
+  "rodden": "A",
+  "gender": "M",
+  "dob": "1942-03-02",
+  "tob": "10:00",
+  "time_source": "Astrotheme A: from memory/autobiography",
+  "place": "Brooklyn, New York, USA",
+  "lat": 40.6501,
+  "lon": -73.9496,
+  "pos": {
+   "sun_sign": "Pisces",
+   "asc_sign": "Taurus"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "2013-10-27",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Lou_Reed"
+   },
+   {
+    "kind": "marriage",
+    "date": "2008-04-12",
+    "desc": "Married Laurie Anderson",
+    "source": "https://en.wikipedia.org/wiki/Lou_Reed"
+   }
+  ]
+ },
+ {
+  "name": "Harrison, George",
+  "rodden": "A",
+  "gender": "M",
+  "dob": "1943-02-25",
+  "tob": "00:10",
+  "time_source": "Astrotheme A: from memory/autobiography",
+  "place": "Liverpool, England, UK",
+  "lat": 53.4084,
+  "lon": -2.9916,
+  "pos": {
+   "sun_sign": "Pisces",
+   "asc_sign": "Scorpio"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "2001-11-29",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/George_Harrison"
+   },
+   {
+    "kind": "marriage",
+    "date": "1966-01-21",
+    "desc": "Married Pattie Boyd",
+    "source": "https://en.wikipedia.org/wiki/George_Harrison"
+   }
+  ]
+ },
+ {
+  "name": "Hudson, Rock",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1925-11-17",
+  "tob": "02:15",
+  "time_source": "Astrotheme AA: birth certificate/record",
+  "place": "Winnetka, Illinois, USA",
+  "lat": 42.1081,
+  "lon": -87.7359,
+  "pos": {
+   "sun_sign": "Scorpio",
+   "asc_sign": "Libra"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1985-10-02",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Rock_Hudson"
+   },
+   {
+    "kind": "marriage",
+    "date": "1955-11-09",
+    "desc": "Married Phyllis Gates",
+    "source": "https://en.wikipedia.org/wiki/Rock_Hudson"
+   }
+  ]
+ },
+ {
+  "name": "Curie, Marie",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1867-11-07",
+  "tob": "12:00",
+  "time_source": "Astrotheme: birth record (noon recorded)",
+  "place": "Warsaw, Mazovia, Poland",
+  "lat": 52.2297,
+  "lon": 21.0122,
+  "pos": {
+   "sun_sign": "Scorpio",
+   "asc_sign": "Capricorn"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1934-07-04",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Marie_Curie"
+   },
+   {
+    "kind": "marriage",
+    "date": "1895-07-26",
+    "desc": "Married Pierre Curie",
+    "source": "https://en.wikipedia.org/wiki/Marie_Curie"
+   }
+  ]
+ },
+ {
+  "name": "Kahlo, Frida",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1907-07-06",
+  "tob": "08:30",
+  "time_source": "Astrotheme: birth certificate or birth record",
+  "place": "Coyoacan, Mexico City, Mexico",
+  "lat": 19.3467,
+  "lon": -99.1617,
+  "pos": {
+   "sun_sign": "Cancer",
+   "asc_sign": "Leo"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1954-07-13",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Frida_Kahlo"
+   },
+   {
+    "kind": "marriage",
+    "date": "1929-08-21",
+    "desc": "Married Diego Rivera",
+    "source": "https://en.wikipedia.org/wiki/Frida_Kahlo"
+   }
+  ]
+ },
+ {
+  "name": "Senna, Ayrton",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1960-03-21",
+  "tob": "02:35",
+  "time_source": "Astrotheme: birth certificate or birth record",
+  "place": "Sao Paulo, Brazil",
+  "lat": -23.5505,
+  "lon": -46.6333,
+  "pos": {
+   "sun_sign": "Aries",
+   "asc_sign": "Aquarius"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1994-05-01",
+    "desc": "Died (San Marino GP crash)",
+    "source": "https://en.wikipedia.org/wiki/Ayrton_Senna"
+   },
+   {
+    "kind": "career",
+    "date": "1988-10-30",
+    "desc": "First F1 World Championship",
+    "source": "https://en.wikipedia.org/wiki/Ayrton_Senna"
+   }
+  ]
+ },
+ {
+  "name": "Ginsberg, Allen",
+  "rodden": "A",
+  "gender": "M",
+  "dob": "1926-06-03",
+  "tob": "02:00",
+  "time_source": "Astrotheme: recorded from memory or autobiography",
+  "place": "Newark, New Jersey, USA",
+  "lat": 40.7357,
+  "lon": -74.1724,
+  "pos": {
+   "sun_sign": "Gemini",
+   "asc_sign": "Pisces"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1997-04-05",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Allen_Ginsberg"
+   }
+  ]
+ },
+ {
+  "name": "Ashe, Arthur",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1943-07-10",
+  "tob": "12:55",
+  "time_source": "Astrotheme: birth certificate or birth record",
+  "place": "Richmond, Virginia, USA",
+  "lat": 37.5407,
+  "lon": -77.436,
+  "pos": {
+   "sun_sign": "Cancer",
+   "asc_sign": "Libra"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1993-02-06",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Arthur_Ashe"
+   },
+   {
+    "kind": "marriage",
+    "date": "1977-02-20",
+    "desc": "Married Jeanne Moutoussamy",
+    "source": "https://en.wikipedia.org/wiki/Arthur_Ashe"
+   }
+  ]
+ },
+ {
+  "name": "Christie, Agatha",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1890-09-15",
+  "tob": "14:14",
+  "time_source": "Astrotheme: birth certificate or birth record",
+  "place": "Torquay, Devon, United Kingdom",
+  "lat": 50.4619,
+  "lon": -3.5253,
+  "pos": {
+   "sun_sign": "Virgo",
+   "asc_sign": "Sagittarius"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1976-01-12",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Agatha_Christie"
+   },
+   {
+    "kind": "marriage",
+    "date": "1914-12-24",
+    "desc": "Married Archibald Christie",
+    "source": "https://en.wikipedia.org/wiki/Agatha_Christie"
+   },
+   {
+    "kind": "marriage",
+    "date": "1930-09-11",
+    "desc": "Married Max Mallowan",
+    "source": "https://en.wikipedia.org/wiki/Agatha_Christie"
+   }
+  ]
  }
 ]

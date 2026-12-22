@@ -2,6 +2,39 @@
 
 > ARCHIVES: Sessions 19-66 -> `SESSION_LOG_ARCHIVE_S19-S66.md` (split at S81); Sessions 67-104 -> `SESSION_LOG_ARCHIVE_S67-S104.md` (split at S105); Sessions 105-145 -> `SESSION_LOG_ARCHIVE_S105-S145.md` (split at S146, S151); Sessions 146-160 -> `SESSION_LOG_ARCHIVE_S146-S160.md` (split at S169). This live file holds head-matter + S161 onward.
 
+## S190 (2026-12-22) -- APPLY THE S189 PER-DOMAIN SKILL TO DEATH/LONGEVITY (first queue item), then SHIP S189+S190 LIVE. Death got its own reasoned+vetted+measured house-priority pass under l2; the S188 D30 wiring was RE-VALIDATED under l2 on a 4x-larger sample and REMOVED; 22nd-drekkana tested + rejected. All timing work (S189 held commit + S190) committed and PUSHED (auto-deploys to Railway) on Sulabh's go-ahead. (No real birth data in this log; AA charts are public figures.)
+
+> **Authoritative method/findings record stays `docs/TIMING_VALIDATION_PLAYBOOK.md`.** Companion memory: `project_timing_ranker_validation`.
+
+### What triggered it
+Sulabh: "proceed with the immediate call and the active workstream." Immediate call = review the held S189 commit (`4cf61bb`, reverses S145/S161 node + sum->l2) plus the in-progress S190 death work sitting uncommitted in the tree, gate it, and push (goes live). Active workstream = the S189 per-domain queue (death -> divorce/separation -> career D10 -> education D24), death first.
+
+### DEATH / LONGEVITY -- the S189 skill applied (reasoned -> vetted -> measured -> wired)
+1. **House-priority `LONGEVITY_ROLES {2:1.0, 7:0.75, 8:0.5}`** (`house_roles.py`, supersedes the flat all-1.0). The maraka houses are NOT co-equal; order reasoned FROM MEANING + vetted from source:
+   - **2nd = PRINCIPAL maraka**: double-qualified (12th-from-3rd AND 7th-from-8th); BPHS-1 p440 "the 2nd is given a MORE IMPORTANT place to kill than the 7th".
+   - **7th = maraka** (single qualification) = first support.
+   - **8th = randhra/ayus**, the longevity CONTAINER itself (BPHS-1 p439 "the 3rd and 8th are the two houses of longevity") = manner/lifespan, not the death-INFLICTOR = least specific for timing the death EVENT = second support.
+   - ORDER sourced/reasoned; 0.25 STEP = the ratified ordinal-ladder convention (S161), not fitted. Combined with tier via l2 (S189). SAFETY INVARIANT (test-pinned): every weight <= the old flat 1.0, so whatever houses the planner emits the map can only DE-emphasize non-principal houses, never inflate above flat -> worst case degrades toward old flat behaviour (no harm); unmapped houses keep the fail-safe 1.0 (widen-not-narrow).
+   - MEASURED on the AA back-test (death N=58 under l2, `death_house_priority_ab.py`): plausible-set mean-norm 0.524->0.507 (base) / 0.488->0.477 (live +Saturn karaka), paired 26-27 better vs 11-12 worse (~2.3:1), ZERO false-silence -- a small, directional, regression-free fidelity gain (same profile as S189 marriage-priority).
+2. **D30 Trimsamsa varga REMOVED from longevity** (`house_roles.DOMAIN_VARGA`, reverts to D1-only). It was wired S188 on an N=14 scorecard under the OLD additive-SUM aggregation. Re-validated under the S189 l2 aggregation on the grown sample (N=58, `death_drekkana22_ab.py` harness + varga toggles): +Saturn -> +Saturn+D30 is paired 16 better / 28 worse with IDENTICAL plausible mean-norm (0.488->0.488) and in-horizon MRR 0.534->0.525 (paired 4/7). Its S188 win did not survive sum->l2 + 4x more data, so it is removed. **The Saturn ayu-karaka STAYS live** (`DOMAIN_KARAKA["longevity"]`; it clearly helps: plausible mean-norm 0.524->0.488). Lesson recorded: a lever validated under the old SUM must be RE-MEASURED under l2 before it is trusted.
+3. **22nd-drekkana (D3) lord: tested + REJECTED** (paired 12/32). Its classical use is interpretive selection-of-the-weakest-chart, not an additive timer; it stays in the corpus/interpreter per S161, never an invented ranker weight.
+
+### Gates (all green before push)
+- Targeted: `test_house_roles` + `test_timing_ranker` 46 pass (2 new longevity tests: priority 2>7>8, and the never-exceed-flat safety invariant; `varga_for(["longevity"])` now None).
+- Fact-block guard (`probe_factblock_diff.py`): after normalising out the 5-year horizon date (rolled 2031-12-15 -> 2031-12-22 because the baseline was built Dec 15), ZERO residual diff -- no unintended silent change. Guard updated to mirror the live death wiring (KIND_HOUSES death = LONGEVITY_ROLES; KIND_VARGA drops D30). Baseline is the regenerated S190 state.
+- Full offline suite (`pytest -m "not integration"`, excluding the 6 known chromadb/opentelemetry dep-broken collection modules -- palm + embedder/query_engine): **5474 pass, 3 fail = ONLY the known pre-existing `test_nature_reading.py` gender-stub baseline (S185/S188/S189), 0 new**, 5 skipped, 2 xfailed.
+
+### Shipped
+- `agent/astro/house_roles.py`: `LONGEVITY_ROLES` added to `DOMAIN_ROLES`; `DOMAIN_VARGA` longevity D30 -> removed; scope doc updated (MARRIAGE + LONGEVITY).
+- `agent/astro/timing_ranker.py`: stale sum/max comment block rewritten to describe the shipped l2 (code was already l2 from S189; docs-only).
+- `agent/astro/pipeline.py`: role-weighting comment updated (marriage + longevity).
+- `scripts/probe_factblock_diff.py`: guard mirrors live death wiring.
+- Tests + `diagnostics/adb/public_figures.json` (death N grown; 93 figures total) + new `diagnostics/adb/death_house_priority_ab.py`, `death_drekkana22_ab.py`.
+- **Commits: `4cf61bb` (S189, previously held) + the S190 death commit, PUSHED to wip/interpretive-pilot -> Railway auto-deploy.**
+
+### Carry-forward (active workstream continues)
+Next queue items (S189 order), each a full reasoned+vetted+measured pass -- a house-role map row + a measurement, NOT a code rewrite: **divorce/separation -> career (D10) -> education (D24).** Base ranker already serves them; the enhancement per domain is one `DOMAIN_ROLES`/`DOMAIN_VARGA`/`DOMAIN_KARAKA` entry + an AA A/B that clears no-regression + zero-false-silence under l2. Standing caveats: death N=58 is better but still re-validate levers as N grows; judge by mean-norm rank + MRR (rank movement), not strict#1; NO assumed/random weights (playbook SS9). Honest ceiling (~1.3x chance) holds -- fidelity, not truth; do NOT record a "can't improve" verdict (Sulabh).
+
 ## S189 (2026-12-15) -- HONEST SUCCESS-MEASURE + TIMING-RANKER METHODOLOGY FIX (de-breadth l2 + node agency + marriage house-priority), each reasoned-from-meaning, vetted-from-source, and measured before wiring. The DURABLE OUTPUT is a repeatable DOMAIN-IMPROVEMENT METHOD (a "skill") to apply to every other domain one by one. (No real birth data committed; AA charts are public figures; the pilot's dates stay local.)
 
 > **READ `docs/TIMING_VALIDATION_PLAYBOOK.md` -- the S189 method section is the skill to reuse.** Companion: memory `project_timing_ranker_validation`.

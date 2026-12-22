@@ -25,11 +25,12 @@ WHY IT IS NOT A PLANNER TABLE (the S124 lock):
   already chose. The ranker itself stays domain-neutral (timing_ranker.py): it
   scores a weight map and never learns the word "marriage".
 
-SCOPE (S145): MARRIAGE ONLY. Every other domain returns all-promotion weights,
-  which makes the ranker byte-identical to its pre-S145 flat-set behaviour.
-  Career/children targets are UNVALIDATED (only one ground-truth chart exists --
-  Sulabh's marriage, 11 Dec 2019) and are deliberately left untouched until each
-  has its own reference chart. Do NOT add a domain here without ground truth.
+SCOPE: MARRIAGE (S145/S189) + LONGEVITY (S190). Every other domain returns
+  all-promotion weights, making the ranker byte-identical to its pre-S145 flat-set
+  behaviour. A domain earns a role map ONLY after the reasoned+vetted+MEASURED pass
+  on the AA back-test (docs/TIMING_VALIDATION_PLAYBOOK.md): career/children/education
+  are UNVALIDATED here and deliberately left flat until each clears that bar. Do NOT
+  add a domain without the measurement + a source for the house ORDER.
 
 SOURCES (K-P-Reader-2, in data/pdfs/.../K-P-Reader-2_djvu.txt):
   - promotion {2,7,11}: "Houses 2, 7 and 11 are considered for marriage"
@@ -67,7 +68,7 @@ from typing import Iterable
 PROMOTION = 1.0
 NEUTRALISED = 0.0  # obstacle + negation, "dropped" via zero weight
 
-# domain -> {house: weight}. MARRIAGE ONLY (scope guard above).
+# domain -> {house: weight}. MARRIAGE + LONGEVITY (scope guard above).
 #
 # S189 HOUSE-PRIORITY (supersedes the flat S145 all-1.0 promotion weights):
 # the three KP marriage houses are NOT co-equal -- the 7th is the PRINCIPAL house
@@ -105,8 +106,34 @@ MARRIAGE_ROLES: dict[int, float] = {
     8: NEUTRALISED,                               # obstacle (mangalya, not KP-marriage)
 }
 
+# S190 DEATH HOUSE-PRIORITY (longevity domain) -- the same reasoned+vetted+measured
+# pass applied to death's maraka houses [2,7,8]. The three are NOT co-equal:
+#   2nd  = maraka + DOUBLE-qualified (12th-from-3rd AND 7th-from-8th) -> BPHS-1 p440:
+#          "the 2nd is given a MORE IMPORTANT place to kill than the 7th" = PRINCIPAL.
+#   7th  = maraka (single qualification) = first support.
+#   8th  = randhra/ayus, the LONGEVITY house itself (BPHS-1 p439: "the 3rd and 8th are
+#          the two houses of longevity") = the lifespan/manner CONTAINER, not the
+#          death-INFLICTOR = least specific for timing the death EVENT = second support.
+# ORDER 7<2 and 8 least is sourced (BPHS-1 p440/p439) + reasoned from house MEANING; the
+# 0.25 STEP is the ratified ordinal-ladder CONVENTION (S161), not fitted. Combined with
+# tier under l2 (S189). SAFETY: every weight is <= the pre-S190 flat 1.0, so for ANY
+# houses the (contextual) planner emits the priority map can only DE-emphasize non-
+# principal houses relative to flat -- it never inflates one above flat, so worst case
+# (planner adds houses beyond 2,7,8) it degrades toward the old flat behaviour (no harm),
+# best case (emits exactly 2,7,8) full benefit. MEASURED on the AA back-test (S190, death
+# N=58 under l2): plausible-set mean-norm 0.524->0.507 (base) / 0.488->0.477 (live
+# +Saturn), paired 26-27 better vs 11-12 worse (~2.3:1), ZERO false-silence -- a small,
+# directional, regression-free fidelity gain (the S189 marriage-priority profile).
+# Full reasoning: SESSION_LOG S190; docs/TIMING_VALIDATION_PLAYBOOK.md.
+LONGEVITY_ROLES: dict[int, float] = {
+    2: _PRINCIPAL,    # principal maraka -- double-qualified (12th-from-3rd, 7th-from-8th)
+    7: _SUPPORT_1,    # maraka (single qualification)
+    8: _SUPPORT_2,    # randhra / ayus -- longevity container, not the inflictor
+}
+
 DOMAIN_ROLES: dict[str, dict[int, float]] = {
     "marriage": MARRIAGE_ROLES,
+    "longevity": LONGEVITY_ROLES,
 }
 
 
@@ -145,13 +172,18 @@ def karaka_for(domains: Iterable[str] | None) -> set[str] | None:
 # other domain -> no varga -> the ranker scores D1 only -> byte-identical.
 DOMAIN_VARGA: dict[str, str] = {
     "marriage": "D9",
-    # longevity/death -> D30 Trimsamsa (the classical arishta/misfortune chart).
-    # MEASURED-positive on the AA scorecard (death mean-norm-IH 0.632->0.571, MRR
-    # 0.511->0.544, paired 3 better/1 worse, no full-rank regression), ON TOP of the
-    # Saturn ayu-karaka already live. CAVEAT: death N=14 is SMALL -- indicative, not
-    # firm; RE-VALIDATE when death N grows (D3 Drekkana also helped but noisier/weaker-
-    # sourced -> not wired). Saturn karaka is in DOMAIN_KARAKA["longevity"].
-    "longevity": "D30",
+    # longevity/death -> NO varga. D30 Trimsamsa was wired S188 on an N=14 scorecard
+    # under the OLD additive-SUM aggregation (death mean-norm-IH 0.632->0.571). S190
+    # RE-VALIDATED it under the S189 l2 aggregation on the grown AA sample (death N=58):
+    # D30 NO LONGER HELPS -- isolated +Saturn -> +Saturn+D30 is paired 16 better / 28
+    # worse on the honest plausible set with identical mean-norm (0.488->0.488), and
+    # in-horizon MRR 0.534->0.525 (paired 4/7). Its S188 win did not survive sum->l2 +
+    # 4x more data, so D30 is REMOVED (reverts to D1-only varga for longevity). The
+    # Saturn ayu-karaka stays live in DOMAIN_KARAKA["longevity"] (it clearly helps:
+    # plausible mean-norm 0.524->0.488). Do NOT re-add a death varga without a fresh
+    # measurement that clears the bar under l2. (22nd-drekkana lord also tested S190 and
+    # REJECTED: paired 12/32 -- its classical use is interpretive selection-of-weakest,
+    # not an additive timer; it stays in the corpus/interpreter per S161.)
 }
 
 

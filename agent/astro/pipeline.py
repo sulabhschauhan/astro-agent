@@ -1442,11 +1442,12 @@ def answer_question(
     # re-ranking from its own priors -- the run-to-run variance that motivated
     # this. Fail-soft: an empty ranking leaves the block unchanged.
     # S145: role-weight the planner's flat target houses before ranking.
-    # MARRIAGE ONLY today; every other domain -> all-promotion weights, i.e. the
-    # ranking is byte-identical to pre-S145. Weighting zeroes the obstacle 8th
-    # (mangalya) the planner emits for marriage, so it stops inflating runner-up
-    # windows. Domain-neutrality of the ranker is preserved: it just honours the
-    # weights it is handed. See agent/astro/house_roles.py.
+    # MARRIAGE + LONGEVITY (S190); every other domain -> all-promotion weights, i.e.
+    # the ranking is byte-identical to pre-S145. Weighting zeroes the obstacle 8th
+    # (mangalya) the planner emits for marriage and ranks death's maraka houses
+    # (2>7>8, BPHS-1 p440/p439), so it stops inflating runner-up windows. Domain-
+    # neutrality of the ranker is preserved: it just honours the weights it is handed.
+    # See agent/astro/house_roles.py.
     #
     # NOT A BUG (S145 Task 2a decision): plan.houses is the FULL set of houses a
     # Parashari would EXAMINE for a reading (marriage -> [2,7,8,11], the 8th being

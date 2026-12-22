@@ -473,20 +473,21 @@ def rank_windows(
             # S186: scale the significator (DIRECTION) term by the acting lord's
             # Shadbala CAPACITY. Default (no map / node) -> 1.0 = byte-identical.
             strength = _strength_mult(planet_strength, ad_lord)
-            # S189 de-breadth (ASTRO_SIG_AGG, default "sum" = byte-identical): the
-            # additive SUM rewards a lord for the COUNT of target houses it signifies
-            # (breadth), which measured-buries the real trigger; "max" scores only the
-            # STRONGEST connection (parameter-free, no curated magnitude). Measured
-            # before any wiring; default keeps production unchanged.
-            # S189: score the STRONGEST connection to the target houses, NOT the sum.
-            # The old additive sum rewarded BREADTH -- a lord touching 2+7+11 beat the
-            # lord genuinely triggering the 7th -- which measured as a significant
-            # anti-signal on the AA back-test (the true window was systematically
-            # buried; corr(house-count, rank) = -0.46). max() scores DEPTH on the most
-            # relevant house and is parameter-free (no curated magnitude). Measured
-            # before wiring on the full AA sample: removes marriage's anti-signal,
-            # improves death, zero false-silence, no significant regression. The sum
-            # and root-sum-of-squares variants were tested and both lost to max.
+            # S189 DE-BREADTH: aggregate the per-house connection terms with l2
+            # (root-sum-of-squares), NOT the additive SUM. The old sum rewarded a lord
+            # for the COUNT of target houses it signified (breadth) -- a lord touching
+            # 2+7+11 beat the lord genuinely triggering the 7th -- which measured as a
+            # significant ANTI-signal on the AA back-test (the true window was
+            # systematically buried; corr(house-count, rank) = -0.46). l2 keeps the
+            # sensible shape "two strong connections beat one, scattered weak ones do
+            # not": it preserves the subset order {7,2,11}>{7,2}>{7,11}>{7}>{2,11}>{2}>
+            # {11} at equal tiers, lets a strong lower-house cross a weak principal, and
+            # dampens breadth. p=2 is a fixed CONVENTION (not fitted). max (p=inf) was
+            # tested first and REJECTED as degenerate: it discards genuine multi-strength
+            # and falls back to chronological order (tie-tops infancy windows). Measured
+            # before wiring on the full AA sample: removed marriage's anti-signal,
+            # improved death, zero false-silence, no significant regression. No flag --
+            # l2 IS the behaviour. (SESSION_LOG S189.)
             _terms = [weights[h] * _sig_weight(tier_map, h) for h in sig_all]
             sig_score = W_SIG * strength * ((sum(t * t for t in _terms)) ** 0.5
                                             if _terms else 0.0)
