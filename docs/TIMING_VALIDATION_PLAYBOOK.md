@@ -177,6 +177,7 @@ Metric = in-horizon rank movement on the 39-chart AA sample unless noted.
 | career | Sun karaka | paired 2/14 — harmful | ✗ rejected (S192) |
 | career | Saturn karaka | aggregate better but paired 6/10 net-negative | ✗ rejected (S192) |
 | cuspal sub-lord | promise GATE | 24% false-negatives on real events; career saturated | ✗ not viable (S188 lock) |
+| ALL (significator engine) | Parāśari-adds-signal blend (occ+lord+aspect, where KP silent) | marriage N=109 + death N=58: null-to-NEGATIVE, paired net-worse in every cell, all bootstrap CIs span 0; worse as the add strengthens (breadth dilution, the S189 anti-signal). Researched first: no documented gain, KP/Parāśari use different house systems | ✗ rejected (S192) |
 | divorce/separation | planner promoter houses [6,12] | S191: FIXED the reachability gap — planner now emits 6,12 (12th-/6th-from-7th) as promoters for a dissolution question; house_roles no longer zeroes them | ✅ REACHABLE (S191); base ranker. D9/Venus/{12>6} = optional Phase-2, measure-first (N=14) |
 
 Running marriage strict-#1: 25% (raw) → 27% (kāraka) → 32% (+D9). Death plausible
