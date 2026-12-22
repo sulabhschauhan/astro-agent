@@ -173,6 +173,7 @@ Metric = in-horizon rank movement on the 39-chart AA sample unless noted.
 | longevity/death | 22nd-drekkana lord | paired 12/32; interpretive selection-of-weakest, not an additive timer (→corpus, S161) | ✗ rejected (S190) |
 | longevity/death | D3 Drekkana | helps but noisier (paired 4/3), weaker-sourced | ✗ not wired |
 | cuspal sub-lord | promise GATE | 24% false-negatives on real events; career saturated | ✗ not viable (S188 lock) |
+| divorce/separation | house set [6,12] + D9/Venus | source-vetted; on [6,12] D9 cleanest (mean-norm 0.590→0.570, paired 3/1, N=14); Venus a wash | ✗ NOT WIRED — reachability gap (S190, below) |
 
 Running marriage strict-#1: 25% (raw) → 27% (kāraka) → 32% (+D9). Death plausible
 mean-norm (N=58, l2): 0.524 (D1) → 0.488 (Saturn kāraka) → 0.477 (+house-priority {2>7>8});
@@ -194,10 +195,24 @@ where the base D1 ranker is weak for that domain (marriage/death yes; children n
   figures to `public_figures.json` (3-subagent pattern; Wikipedia death dates + Astrotheme AA).
 - **Google-Form crowdsource** — a questionnaire is drafted (first-hand event data,
   privacy/consent, local-only) for real users; see SESSION_LOG S188.
+- **DIVORCE/SEPARATION — MEASURED (S190), BLOCKED on a PLANNER-ROUTING gap, NOT a ranker
+  lever. DECISION OWED (Sulabh).** Source vetted + `divorce_rank_ab.py` run (N=14): on the
+  KP separation houses [6,12] the D9 lever is the cleanest (mean-norm 0.590→0.570, paired
+  3/1), Venus a wash — modest, indicative. BUT the house-role skill cannot reach it: there
+  is NO "divorce"/"separation" domain in the closed-16 (`planner.DOMAINS`), so a separation
+  question routes to `marriage`, and the planner's house guidance teaches marriage=[2,7,8,11]
+  — it never emits the separation houses [6,12]. A `house_roles` divorce map is therefore
+  inert (no domain) or wrong (under `marriage` it reweights 2/7/11, never 6/12). The real
+  lever is the PLANNER emitting 6,12 for separation — which S187's Locked Decision EXPLICITLY
+  EXCLUDED from this vetted-ranker track ("planner target-house-selection quality… a real
+  input issue, not classical-source doctrine"). Options for Sulabh: (A) teach the planner
+  separation→[6,12] (+ a role map) — reopens the S187 exclusion; (B) add a "separation"
+  domain to the closed-16 — reopens S124 domain-lock + S187; (C) leave divorce on the base
+  ranker and move on (recommended: modest N=14 near-chance payoff doesn't justify reopening
+  two locks). Nothing wired pending this call.
 - **Untested but available via the general capability** (one map row + a measurement
-  each): D10-career, divorce/separation TIMING (houses 6,8,12,7; dates are datable for
-  some AA charts — Woods/Jordan/Gates), education D24. The base ranker already serves
-  these; only the optional enhancements are untested.
+  each): D10-career, education D24. The base ranker already serves these; only the
+  optional enhancements are untested.
 - **Marriage QUALITY / breakup-descriptive** questions are a DIFFERENT path (interpreter
   + fact block, which already carries D1 7th-house + 7th-cusp sublord + D9 placements +
   corpus). The timing work does NOT touch them, and they have NO validation oracle
