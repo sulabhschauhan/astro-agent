@@ -3427,5 +3427,327 @@
     "source": "https://en.wikipedia.org/wiki/Agatha_Christie"
    }
   ]
+ },
+ {
+  "name": "Dietrich, Marlene",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1901-12-27",
+  "tob": "21:15",
+  "time_source": "birth certificate per Astrotheme (Rodden AA)",
+  "place": "Berlin-Schoneberg, Berlin, Germany",
+  "lat": 52.4833,
+  "lon": 13.35,
+  "pos": {
+   "sun_sign": "Capricorn",
+   "asc_sign": "Virgo"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1992-05-06",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Marlene_Dietrich"
+   }
+  ]
+ },
+ {
+  "name": "Garbo, Greta",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1905-09-18",
+  "tob": "19:30",
+  "time_source": "birth certificate per Astrotheme (Rodden AA)",
+  "place": "Stockholm, Sweden",
+  "lat": 59.3294,
+  "lon": 18.0686,
+  "pos": {
+   "sun_sign": "Virgo",
+   "asc_sign": "Gemini"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1990-04-15",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Greta_Garbo"
+   }
+  ]
+ },
+ {
+  "name": "Garcia, Jerry",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1942-08-01",
+  "tob": "12:05",
+  "time_source": "birth certificate per Astrotheme (Rodden AA)",
+  "place": "San Francisco, California, United States",
+  "lat": 37.7749,
+  "lon": -122.4194,
+  "pos": {
+   "sun_sign": "Leo",
+   "asc_sign": "Libra"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1995-08-09",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Jerry_Garcia"
+   }
+  ]
+ },
+ {
+  "name": "Hepburn, Katharine",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1907-05-12",
+  "tob": "17:47",
+  "time_source": "birth certificate per Astrotheme (Rodden AA)",
+  "place": "Hartford, Connecticut, United States",
+  "lat": 41.7637,
+  "lon": -72.6851,
+  "pos": {
+   "sun_sign": "Taurus",
+   "asc_sign": "Scorpio"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "2003-06-29",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Katharine_Hepburn"
+   }
+  ]
+ },
+ {
+  "name": "Armstrong, Louis",
+  "rodden": "A",
+  "gender": "M",
+  "dob": "1901-08-04",
+  "tob": "22:00",
+  "time_source": "from memory/quoted per Astrotheme (Rodden A)",
+  "place": "New Orleans, Louisiana, United States",
+  "lat": 29.9511,
+  "lon": -90.0715,
+  "pos": {
+   "sun_sign": "Leo",
+   "asc_sign": "Aries"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1971-07-06",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Louis_Armstrong"
+   }
+  ]
+ },
+ {
+  "name": "Cash, Johnny",
+  "rodden": "A",
+  "gender": "M",
+  "dob": "1932-02-26",
+  "tob": "07:30",
+  "time_source": "from memory/quoted per Astrotheme (Rodden A)",
+  "place": "Kingsland, Arkansas, United States",
+  "lat": 33.8632,
+  "lon": -92.2932,
+  "pos": {
+   "sun_sign": "Pisces",
+   "asc_sign": "Pisces"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "2003-09-12",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Johnny_Cash"
+   }
+  ]
+ },
+ {
+  "name": "Belushi, John",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1949-01-25",
+  "tob": "05:12",
+  "time_source": "birth certificate per Astrotheme (Rodden AA)",
+  "place": "Chicago, Illinois, United States",
+  "lat": 41.8781,
+  "lon": -87.6298,
+  "pos": {
+   "sun_sign": "Aquarius",
+   "asc_sign": "Capricorn"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1982-03-05",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/John_Belushi"
+   }
+  ]
+ },
+ {
+  "name": "Stewart, James",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1908-05-20",
+  "tob": "07:15",
+  "time_source": "birth certificate per Astrotheme (Rodden AA)",
+  "place": "Indiana, Pennsylvania, United States",
+  "lat": 40.6215,
+  "lon": -79.1525,
+  "pos": {
+   "sun_sign": "Taurus",
+   "asc_sign": "Cancer"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1997-07-02",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/James_Stewart_(actor)"
+   }
+  ]
+ },
+ {
+  "name": "Bergman, Ingrid",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1915-08-29",
+  "tob": "03:30",
+  "time_source": "birth certificate per Astrotheme (Rodden AA)",
+  "place": "Stockholm, Sweden",
+  "lat": 59.3294,
+  "lon": 18.0686,
+  "pos": {
+   "sun_sign": "Virgo",
+   "asc_sign": "Leo"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1982-08-29",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Ingrid_Bergman"
+   }
+  ]
+ },
+ {
+  "name": "Peck, Gregory",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1916-04-05",
+  "tob": "08:00",
+  "time_source": "birth certificate per Astrotheme (Rodden AA)",
+  "place": "La Jolla, California, United States",
+  "lat": 32.8328,
+  "lon": -117.2713,
+  "pos": {
+   "sun_sign": "Aries",
+   "asc_sign": "Gemini"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "2003-06-12",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Gregory_Peck"
+   }
+  ]
+ },
+ {
+  "name": "Douglas, Kirk",
+  "rodden": "AA",
+  "gender": "M",
+  "dob": "1916-12-09",
+  "tob": "10:15",
+  "time_source": "birth certificate per Astrotheme (Rodden AA)",
+  "place": "Amsterdam, New York, United States",
+  "lat": 42.9389,
+  "lon": -74.1882,
+  "pos": {
+   "sun_sign": "Sagittarius",
+   "asc_sign": "Aquarius"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "2020-02-05",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Kirk_Douglas"
+   }
+  ]
+ },
+ {
+  "name": "Lombard, Carole",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1908-10-06",
+  "tob": "19:30",
+  "time_source": "birth certificate per Astrotheme (Rodden AA)",
+  "place": "Fort Wayne, Indiana, United States",
+  "lat": 41.0793,
+  "lon": -85.1394,
+  "pos": {
+   "sun_sign": "Libra",
+   "asc_sign": "Gemini"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1942-01-16",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Carole_Lombard"
+   }
+  ]
+ },
+ {
+  "name": "Ball, Lucille",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1911-08-06",
+  "tob": "17:00",
+  "time_source": "birth certificate per Astrotheme (Rodden AA)",
+  "place": "Jamestown, New York, United States",
+  "lat": 42.097,
+  "lon": -79.2353,
+  "pos": {
+   "sun_sign": "Leo",
+   "asc_sign": "Capricorn"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1989-04-26",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Lucille_Ball"
+   }
+  ]
+ },
+ {
+  "name": "Wood, Natalie",
+  "rodden": "AA",
+  "gender": "F",
+  "dob": "1938-07-20",
+  "tob": "11:16",
+  "time_source": "birth certificate per Astrotheme (Rodden AA)",
+  "place": "San Francisco, California, United States",
+  "lat": 37.7749,
+  "lon": -122.4194,
+  "pos": {
+   "sun_sign": "Cancer",
+   "asc_sign": "Libra"
+  },
+  "events": [
+   {
+    "kind": "death",
+    "date": "1981-11-29",
+    "desc": "Died",
+    "source": "https://en.wikipedia.org/wiki/Natalie_Wood"
+   }
+  ]
  }
 ]

@@ -178,12 +178,15 @@ Metric = in-horizon rank movement on the 39-chart AA sample unless noted.
 | career | Saturn karaka | aggregate better but paired 6/10 net-negative | ✗ rejected (S192) |
 | cuspal sub-lord | promise GATE | 24% false-negatives on real events; career saturated | ✗ not viable (S188 lock) |
 | ALL (significator engine) | Parāśari-adds-signal blend (occ+lord+aspect, where KP silent) | marriage N=109 + death N=58: null-to-NEGATIVE, paired net-worse in every cell, all bootstrap CIs span 0; worse as the add strengthens (breadth dilution, the S189 anti-signal). Researched first: no documented gain, KP/Parāśari use different house systems | ✗ rejected (S192) |
+| ALL (significator engine) | Four-Step strong-significator ELIMINATION (prune to tier≤K; Gondhalekar / Ruling Planets) | N=92 charts: event hit-rate & random base-rate fall in LOCKSTEP as K tightens → saturation lift never rises above the K=4 control (ALL −0.03→−0.05→−0.06→−0.02); false-silence EXPLODES 65→215; plausible-set ranking flat for marriage, WORSE for death. Dominates the per-house-conditional variant; Ruling Planets ≠ a natal dasha ranker. Saturation is STRUCTURAL — narrowing is not the lever | ✗ rejected (S193) |
 | divorce/separation | planner promoter houses [6,12] | S191: FIXED the reachability gap — planner now emits 6,12 (12th-/6th-from-7th) as promoters for a dissolution question; house_roles no longer zeroes them | ✅ REACHABLE (S191); base ranker. D9/Venus/{12>6} = optional Phase-2, measure-first (N=14) |
 
 Running marriage strict-#1: 25% (raw) → 27% (kāraka) → 32% (+D9). Death plausible
 mean-norm (N=58, l2): 0.524 (D1) → 0.488 (Saturn kāraka) → 0.477 (+house-priority {2>7>8});
-D30 tested here and dropped. NOTE: the old pre-l2 death mean-norm figures (0.731→0.632→0.571,
-N=14) are SUPERSEDED — they were under the additive SUM on a 4× smaller sample.
+D30 tested here and dropped. RE-CONFIRMED at N=72 (S193): 0.510 (D1) → 0.480 (live levers),
+priority paired ~2:1, 0 false-silence — same direction, CIs still span 0 (structural ceiling).
+NOTE: the old pre-l2 death mean-norm figures (0.731→0.632→0.571, N=14) are SUPERSEDED — they
+were under the additive SUM on a 4× smaller sample.
 
 **General rule learned:** piling MORE prime-timer PLANETS onto the kāraka set dilutes the
 true window's edge (every extra one regressed marriage). The two kinds of lever that CAN
@@ -194,28 +197,32 @@ where the base D1 ranker is weak for that domain (marriage/death yes; children n
 
 ## 8. Open items (for a new session)
 
-- **DE-SATURATION PROBE (S192 diagnostics → next experiment).** A cross-domain audit
-  (`significator_saturation_audit.py`, N=303) found the KP significator SATURATED: the
-  event-period AD-lord signifies the event domain 0.79 vs a random period's 0.81 (lift
-  −0.03). That is the mechanistic root of the near-chance ceiling — the base binary
-  signal is noise; discrimination lives only in the fine-weighting layer. Source-backed
-  fix to PROBE (measure-only first): the **Four-Step Theory (Gondhalekar) strong-
-  significator ELIMINATION** and/or **Ruling Planets** — narrow each planet's
-  significations to the strong tiers, re-run the audit (does event-rate pull ABOVE base?)
-  + marriage/death plausible-set, wire ONLY if discrimination rises with ZERO added
-  false-silence (narrowing's failure mode is false silence, P-030). First lever that
-  could move the STRUCTURAL ceiling, not the fine layer. No controlled evidence it works.
+- **DE-SATURATION PROBE — DONE (S193, `foursteps_desaturation_probe.py`): REJECTED.**
+  The S192 audit found the KP significator SATURATED (event AD-lord signifies the domain
+  0.79 vs random 0.81, lift −0.03). The source-backed fix (Four-Step Theory / Ruling
+  Planets strong-significator ELIMINATION) was MEASURED on 92 charts: pruning each
+  planet's significations to tier≤K drops event hit-rate and base-rate in LOCKSTEP, so the
+  lift NEVER rises above the no-prune control (it worsens); false-silence explodes 65→215
+  (K=4→K=1); plausible-set ranking stays flat (marriage) or gets worse (death). Saturation
+  is STRUCTURAL — narrowing the significator is NOT the lever. See the ledger row + SESSION_LOG
+  S193. Do NOT re-propose significator pruning (global cutoff, per-house conditional, or
+  Ruling-Planets) without a genuinely NEW mechanism class + a positive, zero-false-silence
+  measurement. The next real lever is NOT in the significator-breadth layer.
 - **LONGEVITY-BAND validation DONE (S192, `longevity_band_validate.py`): no signal.**
   Computed longevity-strength signals do not predict real age-at-death on the 58 AA
   charts (composite r=−0.107); empirically confirms the S166/S167 no-number lock. Do not
   re-propose a lifespan number/band. (Full three-pairs still deferred; it builds on the
   same signal-less ingredients.)
-- **Grow death N** (now 58 on the AA sample, up from 14) — keep growing it; the death
-  levers (Saturn kāraka, house-priority {2>7>8}) are re-validated at N=58 under l2, and
-  D30 was dropped there, but a larger N still firms it up. Add more AA deceased public
-  figures to `public_figures.json` (3-subagent pattern; Wikipedia death dates + Astrotheme AA).
+- **Grow death N — DONE to 72 (S193, was 58).** +14 AA/A deceased public figures added to
+  `public_figures.json` (research-subagent batch, all 14 cross-check-validated; 2 candidates
+  dropped on Ascendant mismatch). Re-measured: the death levers (Saturn kāraka, house-priority
+  {2>7>8}) STILL HOLD at N=72 (plausible mean-norm base 0.510 → live 0.480; priority paired
+  ~2:1; 0 false-silence) — the grown N FIRMS the read, the near-chance ceiling is intact.
+  Can grow further (retry the Astrotheme-IP-blocked batch: MLK, Mercury, George Michael,
+  Clift, Harlow, Flynn, Power, Princess Margaret) but it will not move the structural ceiling.
 - **Google-Form crowdsource** — a questionnaire is drafted (first-hand event data,
-  privacy/consent, local-only) for real users; see SESSION_LOG S188.
+  privacy/consent, local-only) for real users; see SESSION_LOG S188. NOT built — it collects
+  real-user PII, so deploying it is Sulabh's call (flagged S193), not a session's.
 - **DIVORCE/SEPARATION — FIXED ARCHITECTURALLY (S191), reachable now.** The gap was
   planner routing, not a ranker lever: a separation question routes to the `marriage`
   domain (no `divorce` domain in the closed-16; corpus is fine — KP separation doctrine

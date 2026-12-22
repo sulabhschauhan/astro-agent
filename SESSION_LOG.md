@@ -2,6 +2,35 @@
 
 > ARCHIVES: Sessions 19-66 -> `SESSION_LOG_ARCHIVE_S19-S66.md` (split at S81); Sessions 67-104 -> `SESSION_LOG_ARCHIVE_S67-S104.md` (split at S105); Sessions 105-145 -> `SESSION_LOG_ARCHIVE_S105-S145.md` (split at S146, S151); Sessions 146-160 -> `SESSION_LOG_ARCHIVE_S146-S160.md` (split at S169). This live file holds head-matter + S161 onward.
 
+## S193 (2026-12-22) -- THE SOURCE-BACKED DE-SATURATION PROBE (Four-Step strong-significator ELIMINATION): MEASURED + REJECTED. Then education D24 confirmed data-blocked, and death N grown 58->72 (shipped levers re-confirmed, no regression). The S192 "NEXT SESSION" timing-track items 1-3, measure-only. (No real birth data; AA/A charts are public figures.)
+
+### Item 1 -- Four-Step-Theory / Ruling-Planets strong-significator ELIMINATION: REJECTED (measured)
+S192 found the KP significator engine SATURATED (event-period AD-lord signifies the event-domain houses at ~the random base rate, lift -0.03) -- the mechanistic root of the near-chance timing ceiling. The vetted, source-named de-saturation candidate is to ELIMINATE WEAK significators and keep only strong ones (Four-Step Theory, Sunil Gondhalekar: "weak significators are not used even if linked to the houses"; Ruling Planets, Krishnamurti). We currently keep ALL significations and only tier-WEIGHT them (S161). Built `diagnostics/adb/foursteps_desaturation_probe.py` (measure-only, 92 cross-checked AA/A charts): prune each planet's significations to KP tier <= K (K=4 = no-prune control; K=1 = keep only tier-1 star-of-occupant), then measure the three things S192 demanded. It cleared NONE:
+- **(a) No de-saturation.** Event hit-rate and random base-rate fall in LOCKSTEP as K tightens, so the lift never opens: ALL-domain lift K=4 -0.03 (control) -> K=3 -0.05 -> K=2 -0.06 -> K=1 -0.02. Pruning removes weak significations symmetrically from the event period AND random periods -- the event period's lord simply is NOT more connected to the domain at any tier. Structural saturation, confirmed from the other direction.
+- **(b) False-silence EXPLODES** (the P-030 failure mode): true event-windows that lose ALL domain signification go 65 (K=4 floor) -> 111 -> 162 -> 215 (K=1); death alone 13 -> 42. Every cut destroys real signal.
+- **(c) No ranking gain** on the honest plausible set (base config, marriage N=109 / death N=58): everything stays AT chance (bootstrap CI spans 0); marriage flat, death WORSE when pruned (delta +0.016 -> +0.031). The lone marginal marriage dip at K=1 (-0.013, CI spans 0) also ADDS a false-silence -> fails the zero-false-silence bar.
+- **Verdict: NOT wired.** Robust to the obvious variants: a per-house CONDITIONAL prune is strictly less aggressive (dominated by these cutoffs, cannot manufacture a lift they didn't), and Ruling Planets is a horary/query-moment technique with no clean mapping onto a natal dasha-window ranker. Recorded as a measured per-lever rejection (like D30, children-karaka, the Parasari blend). The saturation is STRUCTURAL -- narrowing the significator is not the lever; future timing gains must come from a DIFFERENT mechanism class, not from pruning. (NOT a "cannot improve" verdict, S189 rule 6 -- a specific lever measured + rejected, with a direction note for where signal is not.)
+
+### Item 2 -- Education (D24): confirmed DATA-BLOCKED, not built
+The probe re-confirms education is still N=2 events in the AA sample (gate: "only if its event set is grown" -- not met). Wiring D24 now would encode an UNMEASURED weight, which the S189 method forbids. Nothing built; stays data-blocked (the posture career held until S192 quantified its confound).
+
+### Item 3 -- Grow death N (58->72) + re-confirm levers; Google-Form = Sulabh's call
+- A tightly-scoped research subagent compiled candidate AA/A-rated DECEASED public figures from Astrotheme/Astro-Databank (real Rodden ratings; Sun + Ascendant transcribed from the source chart for the cross-check). It returned 16 (skipped ~11 for weak/absent ratings -- Lennon DD, Chaplin XX, Reagan DD, Mandela DD, Marley B, Hawking C, etc.; a further batch was Astrotheme-IP-blocked). Model output, so the cross-check IS the guard.
+- **Validated every candidate through the production chart path** (`adb_chart.build_chart` + `cross_check`): 14/16 PASS; 2 DROPPED on Ascendant-sign mismatch (Judy Garland: our Gemini vs stated Cancer; Miles Davis: our Taurus vs stated Gemini -- the guard working, conservative quarantine). Appended the 14 to `diagnostics/adb/public_figures.json` (93->107 figures; **death events 58->72**).
+- **Re-measured death at N=72** (`eval_plausible.py death`, `death_house_priority_ab.py`): the shipped levers (Saturn ayu-karaka + house-priority {2:1.0,7:0.75,8:0.5}) STILL HOLD, same direction as S190's N=58, ZERO false-silence, NO regression:
+  - honest plausible set: base mean-norm 0.510 -> live 0.480 (delta vs chance -0.027); house-priority paired 34 better/16 worse (base), 30/17 (live) -- ~2:1, matching S190.
+  - near-chance ceiling intact (all CIs span 0) -- consistent with item-1's structural-saturation finding; the grown N FIRMS the read, does not change it.
+- **Google-Form crowdsource (first-hand real-user event data): flagged to Sulabh, NOT built.** It collects real users' birth + life-event PII (privacy/consent) -> a deploy decision that is his, not a session's.
+
+### Gates / files
+- New: `diagnostics/adb/foursteps_desaturation_probe.py` (measure-only). Data: `public_figures.json` +14 figures. Runs auto-archived under `diagnostics/runs/`. NO production code touched (no wiring) -> offline suite unaffected; `probe_factblock_diff` N/A (no ranker/fact-block change).
+
+### Carry-forward
+- Four-Step elimination is measured-and-rejected -- do NOT re-propose significator PRUNING/narrowing (global cutoff OR per-house conditional OR Ruling-Planets) without a genuinely new mechanism class + a positive measurement with zero false-silence. The ceiling is structural (saturation), so the next real lever is NOT in the significator-breadth layer.
+- Education D24 stays blocked until its AA event set grows (still 2).
+- Death N can grow further (the Astrotheme IP-block batch: MLK, Mercury, George Michael, Clift, Harlow, Flynn, Power, Princess Margaret -- retry after the 24h block); each new figure re-firms the death read but will not move the structural ceiling.
+- Timing track is at its measured fidelity ceiling across domains (fidelity, not truth). HIGHER user-priority next: the PILOT BUGS (ghost-cookie 402 false "out of credits"; credit policy for live marriage/friendship readings) + the time-boxed PALM-VISION migration (gpt-4o -> DeepSeek, hard deadline 14 Jan 2027).
+
 ## S192 (2026-12-22) -- APPLY THE S189 SKILL TO CAREER (D10). Confound quantified first, then measured on the clean ASCENSION subset: D10 Dasamsa WIRED, house-priority + karaka REJECTED on evidence. Each domain gets only what the data supports. Continuation of the queue (death S190 -> divorce S191 -> career). (No real birth data; AA charts are public figures.)
 
 ### Confound quantified (the honest step-0)
