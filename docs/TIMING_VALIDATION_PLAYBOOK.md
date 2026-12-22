@@ -92,7 +92,7 @@ in ANY divisional, whole-sign occupant/owner); `shadbala`, `transit_facts`.
 **Per-domain DATA (declarative maps in `agent/astro/house_roles.py`):**
 - `DOMAIN_ROLES` — per-domain house-priority weights: `{marriage: {7:1,2:.75,11:.5} (S189), longevity: {2:1,7:.75,8:.5} (S190)}`; unmapped domain → all-1.0 flat. S191: POSITIVE-ORDINAL-ONLY (no zeros). POLARITY (promoter vs obstacle) is the PLANNER's job — `plan.houses` = promoters (the ranker's only input), `plan.obstacle_houses` = examined-but-against (excluded → 0 by absence, never a zero-weight). This is why there is no per-domain negation table and why divorce needs no `SEPARATION_ROLES`.
 - `DOMAIN_KARAKA` — natural kāraka planet(s): `{marriage: Venus, longevity: Saturn}`.
-- `DOMAIN_VARGA` — the matter's divisional: `{marriage: D9}` (S190: longevity D30 removed).
+- `DOMAIN_VARGA` — the matter's divisional: `{marriage: D9, career: D10}` (S190: longevity D30 removed; S192: career D10 added).
 - `karaka_for(domains)` / `varga_for(domains)` return the union for the planned domains;
   None for unmapped domains → ranker byte-identical.
 
@@ -172,6 +172,10 @@ Metric = in-horizon rank movement on the 39-chart AA sample unless noted.
 | longevity/death | D30 Trimsāṃśa significators | S188 win (N=14, SUM) did NOT survive l2 on N=58: +Saturn→+Saturn+D30 paired 16/28, identical mean-norm | ✗ REMOVED (S190) |
 | longevity/death | 22nd-drekkana lord | paired 12/32; interpretive selection-of-weakest, not an additive timer (→corpus, S161) | ✗ rejected (S190) |
 | longevity/death | D3 Drekkana | helps but noisier (paired 4/3), weaker-sourced | ✗ not wired |
+| career | D10 Dasāṃśa varga | ASCENSION subset N=18: mean-norm 0.448→0.399, paired 7/6, 0 false-silence | ✅ WIRED (S192) |
+| career | house-priority {10>11>6>2} or {10>6>11>2} | both WORSE than flat (0.448→0.48/0.50); the 4 KP houses co-fire | ✗ rejected (S192) |
+| career | Sun karaka | paired 2/14 — harmful | ✗ rejected (S192) |
+| career | Saturn karaka | aggregate better but paired 6/10 net-negative | ✗ rejected (S192) |
 | cuspal sub-lord | promise GATE | 24% false-negatives on real events; career saturated | ✗ not viable (S188 lock) |
 | divorce/separation | planner promoter houses [6,12] | S191: FIXED the reachability gap — planner now emits 6,12 (12th-/6th-from-7th) as promoters for a dissolution question; house_roles no longer zeroes them | ✅ REACHABLE (S191); base ranker. D9/Venus/{12>6} = optional Phase-2, measure-first (N=14) |
 
@@ -209,9 +213,13 @@ where the base D1 ranker is weak for that domain (marriage/death yes; children n
   `{12>6}` priority and/or D9 for the dissolution intent — needs an intent signal to
   `house_roles` (the `obstacle_houses` field is the hook) + an honest plausible-set A/B;
   re-measure on [6,7,12] (the harness used [6,12]).
-- **Untested but available via the general capability** (one map row + a measurement
-  each): D10-career, education D24. The base ranker already serves these; only the
-  optional enhancements are untested.
+- **CAREER — DONE (S192).** D10 Dasāṃśa wired; house-priority + karaka measured-and-rejected
+  (see ledger). Measured only on the clean ASCENSION subset (N=18) because the AA "career"
+  events are confounded (ascension / lagging award / debut / resignation).
+- **EDUCATION (D24) — remaining, but check measurability FIRST.** The AA sample has only
+  ~2 education events, likely too few for an honest A/B; vet the source (D24 Chaturvimsamsa
+  is the education/learning divisional) but do not wire on a sub-threshold N — grow the
+  event set or defer.
 - **Marriage QUALITY / breakup-descriptive** questions are a DIFFERENT path (interpreter
   + fact block, which already carries D1 7th-house + 7th-cusp sublord + D9 placements +
   corpus). The timing work does NOT touch them, and they have NO validation oracle

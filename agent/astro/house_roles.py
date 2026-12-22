@@ -181,6 +181,18 @@ def karaka_for(domains: Iterable[str] | None) -> set[str] | None:
 # other domain -> no varga -> the ranker scores D1 only -> byte-identical.
 DOMAIN_VARGA: dict[str, str] = {
     "marriage": "D9",
+    # S192: career -> D10 Dasamsa (the universally-vetted career divisional, the D9-for-
+    # marriage analog). MEASURED on the clean ASCENSION subset (N=18 -- inaugurations /
+    # took-office / appointments; the confounded lagging-award, debut and resignation
+    # "career" events are EXCLUDED, the S188 confound quantified): +D10 flat improves
+    # plausible-set mean-norm 0.448->0.399, paired 7 better/6 worse (delta -0.049), MRR
+    # ~flat, ZERO false-silence. House-priority was TESTED + REJECTED for career (both
+    # sourced orders {10>11>6>2} and {10>6>11>2} scored WORSE than flat -- the four KP
+    # career houses 2,6,10,11 genuinely co-fire for a rise-to-office, so flat is right;
+    # hence NO CAREER_ROLES map). Career KARAKA also REJECTED (Sun paired 2/14 harmful;
+    # Saturn aggregate-better but paired 6/10 net-negative -- fails the clean-signal bar).
+    # So D10 is the ONLY career lever. Harness: diagnostics/adb/career_house_priority_ab.py.
+    "career": "D10",
     # longevity/death -> NO varga. D30 Trimsamsa was wired S188 on an N=14 scorecard
     # under the OLD additive-SUM aggregation (death mean-norm-IH 0.632->0.571). S190
     # RE-VALIDATED it under the S189 l2 aggregation on the grown AA sample (death N=58):

@@ -2,6 +2,38 @@
 
 > ARCHIVES: Sessions 19-66 -> `SESSION_LOG_ARCHIVE_S19-S66.md` (split at S81); Sessions 67-104 -> `SESSION_LOG_ARCHIVE_S67-S104.md` (split at S105); Sessions 105-145 -> `SESSION_LOG_ARCHIVE_S105-S145.md` (split at S146, S151); Sessions 146-160 -> `SESSION_LOG_ARCHIVE_S146-S160.md` (split at S169). This live file holds head-matter + S161 onward.
 
+## S192 (2026-12-22) -- APPLY THE S189 SKILL TO CAREER (D10). Confound quantified first, then measured on the clean ASCENSION subset: D10 Dasamsa WIRED, house-priority + karaka REJECTED on evidence. Each domain gets only what the data supports. Continuation of the queue (death S190 -> divorce S191 -> career). (No real birth data; AA charts are public figures.)
+
+### Confound quantified (the honest step-0)
+The 61 public-figure "career" events are a MIX: ~21 ASCENSION (inaugurated / became PM/President/King / appointed = clean 10th-house fruition), 15 lagging AWARDS (Oscar/Nobel, years after the peak), 12 DEBUT/first-break, 2 FALL (resignation = opposite sign), 11 other. A single career-timing ranker cannot be validated on that mix (the S188 "career confounded" finding, now quantified). So the A/B scored ONLY the ascension subset (N=18 after chart-build/cross-check).
+
+### Source (reasoned + vetted; book:line)
+KP career/promotion group = {2,6,10,11} (KP-Simple-Rules l.167/888; Jyotish-KP-Horary l.14281 "For promotion houses 2,6,10,11 are considered"). 10th = PRINCIPAL ("10th house denotes appointment, profession" Astro-secrets P5 l.14389). 11th "a must along with 10th" for a prosperous profession (P1 l.9650). 6th = "subordinate position ... both [6,10] related with job" (Horary l.14281). 2nd = income/consequence. The internal order of 2/6/11 is NOT cleanly settled by source, so -- per the skill -- BOTH defensible orders were measured, not assumed.
+
+### Measured (`diagnostics/adb/career_house_priority_ab.py`, N=18 ascension, plausible-set under l2)
+| config | mean-norm | MRR | paired vs flat |
+|---|---|---|---|
+| base-flat [2,6,10,11] | 0.448 | 0.136 | -- |
+| orderA {10>11>6>2} | 0.482 | 0.081 | 9/6 but +0.034 (WORSE) |
+| orderB {10>6>11>2} | 0.498 | 0.083 | 7/6, +0.050 (WORSE) |
+| **+D10 Dasamsa (flat)** | **0.399** | 0.132 | **7/6, -0.049 (BETTER)** |
+| +Sun karaka (flat) | 0.469 | 0.090 | 2/14 (HARMFUL) |
+| +Saturn karaka (flat) | 0.404 | 0.172 | 6/10 (paired net-NEGATIVE) |
+
+### Decisions (evidence-led; different from marriage/death -- the skill working)
+- **House-priority REJECTED for career.** Both sourced orders scored WORSE than flat -- the four KP career houses co-fire for a rise-to-office, so flat is right. NO `CAREER_ROLES` map. (Contrast marriage/death, where a priority helped.)
+- **D10 Dasamsa WIRED** (`DOMAIN_VARGA["career"]="D10"`) -- the universally-vetted career divisional (the D9-for-marriage analog): mean-norm 0.448->0.399, paired 7/6 better, MRR ~flat, ZERO false-silence. The only positive career lever.
+- **Karaka REJECTED**: Sun paired 2/14 (harmful); Saturn aggregate-better but paired 6/10 net-negative (fails the clean-signal bar, same discipline that dropped Jupiter for children).
+
+### Shipped + gates
+- `house_roles.DOMAIN_VARGA` += `"career":"D10"` (the whole wiring -- the S188 general varga capability auto-merges via pipeline `varga_for`). No new weight, no house map, no karaka. `probe_factblock_diff` KIND_VARGA mirrors it.
+- Guard: regenerated baseline. The diff is CAREER-ONLY (date-normalized pair-cancel: 0 residual lines carry a house-7/8 signification -> marriage/death sections byte-identical; only career significations gained house 2 via D10, scores shifted). 
+- Targeted 107 pass (varga_for test updated: career->{D10}, asserts no CAREER_ROLES / no career karaka). Full offline **5485 pass**, 3 fail = known `nature_reading` baseline, 0 new.
+- No planner change (career already emits [1,2,6,10,11]; D10 is a fact-block significator merge), so no live planner call needed.
+
+### Carry-forward
+Queue: death S190 -> divorce S191 -> career S192 -> **education (D24)** remains (same reasoned+vetted+measured pass; education events on the AA sample are sparse -- only ~2 -- so measurability must be checked first, like career's confound). Honest ceiling holds (career D10 is modest, ~chance; fidelity not truth). Career house-priority + karaka are measured-and-rejected -- do not re-propose without a genuinely new mechanism + positive measurement.
+
 ## S191 (2026-12-22) -- DIVORCE/SEPARATION TIMING via a FUNDAMENTAL fix, not patchwork: move house POLARITY (promoter vs obstacle) to the PLANNER (which alone knows intent), delete every per-domain ZERO from house_roles, and let the vetted maps hold only positive priority. Rigorously tested (unit + guard + full suite + live planner incl. failure-mode edges) and SHIPPED. Sulabh-driven architecture session (he rejected the flag patchwork and pushed for the simpler, intent-aware design). (No real birth data; AA charts are public figures.)
 
 ### What triggered it

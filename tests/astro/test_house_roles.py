@@ -142,16 +142,19 @@ def test_karaka_for_is_none_for_unmapped_domains():
     assert hr.karaka_for(["career", "marriage"]) == {"Venus"}
 
 
-def test_varga_for_only_marriage_d9():
-    # marriage -> D9 (measured-positive); every other domain -> None (byte-identical).
+def test_varga_for_marriage_d9_and_career_d10():
+    # marriage -> D9 (S188) and career -> D10 (S192), both measured-positive; every
+    # other domain -> None (byte-identical).
     assert hr.varga_for(["marriage"]) == {"D9"}
+    assert hr.varga_for(["career"]) == {"D10"}            # S192: Dasamsa, measured
+    assert "career" not in hr.DOMAIN_ROLES                 # S192: no house-priority (flat)
+    assert "career" not in hr.DOMAIN_KARAKA                # S192: no karaka (Sun/Saturn rejected)
     # S190: D30 REMOVED from longevity. It was wired S188 on N=14 under the old SUM
     # aggregation; re-validated under the S189 l2 aggregation on the grown AA sample
     # (death N=58) it no longer helps (+Saturn->+Saturn+D30 paired 16 better/28 worse,
     # identical mean-norm). So longevity -> no varga (D1-only), byte-identical to
     # pre-S188. (SESSION_LOG S190; docs/TIMING_VALIDATION_PLAYBOOK.md.)
     assert hr.varga_for(["longevity"]) is None
-    assert hr.varga_for(["career"]) is None
     assert hr.varga_for(["children"]) is None   # D7 was tested + rejected (marginal)
     assert hr.varga_for([]) is None and hr.varga_for(None) is None
     assert hr.varga_for(["wealth", "marriage"]) == {"D9"}

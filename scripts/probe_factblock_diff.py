@@ -50,7 +50,7 @@ KIND_HOUSES = {"marriage": [7, 2, 11], "career": [2, 10, 6, 11],
 KIND_KARAKA = {"marriage": ["Venus"], "death": ["Saturn"]}
 # S188: mirror the live DOMAIN_VARGA (marriage->D9) so the guard reflects the ranker's
 # divisional-significator merge. career/death have no live varga.
-KIND_VARGA = {"marriage": ["D9"]}  # S190: D30 removed from death (re-validation failed)
+KIND_VARGA = {"marriage": ["D9"], "career": ["D10"]}  # S190: D30 removed from death; S192: career D10 wired
 _BASELINE = os.path.join(_ROOT, "diagnostics", "factblock_baseline.txt")
 
 
