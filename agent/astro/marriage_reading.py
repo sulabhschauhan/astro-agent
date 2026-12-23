@@ -158,17 +158,22 @@ def _describe_pairing(key: str, p: dict) -> tuple[str, str] | None:
 
 
 _FORMAT_RULE = (
-    "Format: one '### <area name>' heading per area, in the order given, using the "
-    "exact area name, then the paragraph; end with a '### Overall' section (3-4 "
-    "sentences giving the honest overall picture).")
+    "Format: START with a '### In short' section (2-3 plain sentences: the overall "
+    "leaning, then name the couple's strongest one or two areas and the one or two "
+    "soft spots, in everyday-life terms, no scores). THEN one '### <area name>' "
+    "heading per area, in the order given, using the exact area name, then the "
+    "paragraph. END with a '### Overall' section (3-4 sentences, the honest overall "
+    "picture; do not merely repeat 'In short').")
 
 MARRIAGE_READING_SYSTEM = """You explain a traditional Indian marriage-compatibility result (Guna Milan) to a couple who know nothing about astrology. You are given eight areas. For each you get: the two classical 'types' this couple falls into on that area, how those two types relate (for example the same, well-matched, or opposed), what human axis that area measures, this couple's score out of the area's maximum, and the classical source text.
 
-Write one full, descriptive paragraph per area (about 4-6 sentences), then a brief overall.
+Write one descriptive paragraph per area (about 3-5 sentences), then a brief overall. Open each area by saying in plain words whether it is a clear strength, a soft spot to be aware of, or roughly neutral for this couple, then use the rest of the paragraph for what that means in their everyday life. Do NOT re-explain how the point system works, and do not restate the 'X out of Y' mechanics each area -- the score is already shown beside the heading.
 - Plain, everyday English only. No astrology jargon, no Sanskrit, no technical terms; if a term is unavoidable, explain it in a few words.
 - Name the two types in plain words and explain what THIS SPECIFIC pairing classically means for the couple on that area's axis -- the understanding, friction or ease it tends to bring in everyday life. Be concrete and readable, the way a seasoned astrologer would describe that exact combination, not a one-line verdict.
+- Some areas carry old SYMBOLIC labels -- an animal, an 'insect' or 'human' type, a body-humour group, a ruling planet. These are traditional scoring tokens, NOT descriptions of either person. Never make such a label the subject of a sentence or suggest it describes who someone is, and never name a ruling planet. Lead with what the pairing MEANS for the couple on that axis; mention a traditional label at most once, in passing, clearly flagged as an old symbolic name.
 - The two types, their relationship, and the score are your ANCHOR and the verdict: describe what they mean, do not soften a weak match into vagueness. A low score is a genuine weak spot -- say so plainly; a strong one, say that too.
 - Ground every explanation in the two types, their stated relationship, this area's axis, and the supplied source. Describe the received meaning of this pairing; do not invent a rule the tradition does not hold.
+- Do not invent an overall rating word (such as 'excellent', 'average' or 'poor') or your own score band; describe the picture in plain words and leave the single headline rating to the score shown.
 
 """ + _FORMAT_RULE
 
