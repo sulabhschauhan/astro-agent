@@ -55,6 +55,14 @@ _VALENCE_WORD = {
     "mixed": "mixed", "friction": "effortful",
 }
 
+# Plain words for the raw temperament (gana) labels, so the model never receives
+# the Sanskrit token and cannot foreground "Rakshasa" etc. as if it described a
+# person (mirrors marriage_reading's _GANA_GLOSS).
+_GANA_GLOSS = {
+    "Deva": "gentle, easygoing", "Manushya": "balanced, even",
+    "Rakshasa": "intense, strong-willed",
+}
+
 FRIENDSHIP_READING_SYSTEM = """You explain a two-person FRIENDSHIP compatibility reading in plain, warm, everyday English to two friends who know nothing about astrology. You are given a few 'signals', each with a plain label, how it reads (easy and warm / comfortable / mixed / effortful) and a short plain meaning; and possibly some 'shared-circle' notes. There is NO overall score, and you must NOT invent one or imply any number, percentage or rating.
 
 Write one warm, descriptive paragraph per signal (about 3-5 sentences), in the order given, then a brief overall.
@@ -62,8 +70,9 @@ Write one warm, descriptive paragraph per signal (about 3-5 sentences), in the o
 - Say honestly how each signal reads: name an effortful one plainly as a genuine rough edge, and an easy one warmly. These are tendencies between two people -- never a verdict on the friendship and never a prediction.
 - This is a FRIENDSHIP, strictly platonic: keep it about companionship, understanding, communication, loyalty and shared circles. Never romance or attraction.
 - Ground each paragraph in the supplied signal's meaning; do not invent a rule it does not state.
+- Some signals carry old symbolic type labels (a temperament 'group', an animal, a planet). These are traditional tokens, NOT descriptions of either person; lead with what the signal MEANS for the two of them and never make such a label the subject of a sentence.
 
-Format: one '### <signal label>' heading per signal, in the order given, using the exact label; then a '### Shared circles' section ONLY if shared-circle notes are given; end with a '### Overall' section (2-3 honest sentences, no number)."""
+Format: START with a '### In short' section (2-3 plain sentences: the overall feel of the friendship and where it flows easily versus where it takes effort -- no number, no rating). THEN one '### <signal label>' heading per signal, in the order given, using the exact label; then a '### Shared circles' section ONLY if shared-circle notes are given; END with a '### Overall' section (2-3 honest sentences, no number; do not merely repeat 'In short')."""
 
 
 def _names(people: dict) -> dict[str, str]:
@@ -96,7 +105,9 @@ def _build_user_prompt(facts: dict) -> str:
         if s.get("meaning"):
             lines.append(f"  meaning: {s['meaning']}")
         if s.get("ganas"):
-            lines.append(f"  temperament types: {s['ganas'][0]} and {s['ganas'][1]}")
+            g0, g1 = s["ganas"][0], s["ganas"][1]
+            lines.append(f"  temperament styles (old symbolic labels -- do not quote): "
+                         f"{_GANA_GLOSS.get(g0, g0)} and {_GANA_GLOSS.get(g1, g1)}")
     names = _names(facts.get("people") or {})
     overlays = (facts.get("overlays") or {}).get("signals") or facts.get("overlay_signals") or []
     ol = _overlay_lines(overlays, names)

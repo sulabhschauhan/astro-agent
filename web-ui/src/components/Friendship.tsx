@@ -244,21 +244,40 @@ export default function Friendship({ selfBirth }: { selfBirth: BirthDetails | nu
             <p className="muted-line">{result.headline}</p>
           </div>
 
-          <div className="card">
-            {[...result.core_signals, ...result.secondary_signals].map((s) => (
-              <SignalRow key={s.koota} s={s} />
-            ))}
-          </div>
-
-          {result.overlay_signals.length > 0 && (
-            <div className="card">
-              <p className="lbl">How you land in each other's world</p>
-              <ul className="overlays">
-                {result.overlay_signals.map((o, i) => (
-                  <li key={i}>✦ {overlayText(o, nameA, nameB)}</li>
-                ))}
-              </ul>
+          {/* S194: when the plain-English reading is on, show it and suppress the
+              deterministic signal/overlay cards (the reading already covers both,
+              incl. a "Shared circles" section) -- mirrors Marriage, never repeat.
+              Reuses the .marriage-reading CSS (per-tab accent auto-applies). */}
+          {result.reading && result.reading.sections.length > 0 ? (
+            <div className="card marriage-reading">
+              <p className="lbl">What this friendship looks like</p>
+              {result.reading.sections.map((s, i) => (
+                <div className="reading-section" key={i}>
+                  <h4><span>{s.title}</span></h4>
+                  <p>{s.body}</p>
+                </div>
+              ))}
+              <p className="hint">AI-written from your shared signals.</p>
             </div>
+          ) : (
+            <>
+              <div className="card">
+                {[...result.core_signals, ...result.secondary_signals].map((s) => (
+                  <SignalRow key={s.koota} s={s} />
+                ))}
+              </div>
+
+              {result.overlay_signals.length > 0 && (
+                <div className="card">
+                  <p className="lbl">How you land in each other's world</p>
+                  <ul className="overlays">
+                    {result.overlay_signals.map((o, i) => (
+                      <li key={i}>✦ {overlayText(o, nameA, nameB)}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </>
           )}
 
           {result.caveats.length > 0 && (

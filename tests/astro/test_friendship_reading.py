@@ -53,7 +53,9 @@ def test_prompt_translates_signals_and_overlays_no_number():
     # signals reach the prompt in plain words (valence translated, meaning kept)
     assert "Mental rapport" in u and "easy and warm" in u
     assert "A real temperament clash" in u
-    assert "Rakshasa and Deva" in u
+    # ganas are glossed to plain words -- the raw Sanskrit token never reaches the prompt
+    assert "intense, strong-willed" in u and "gentle, easygoing" in u
+    assert "Rakshasa" not in u and "Deva" not in u
     # overlay rendered with names + plain planet role, not jargon
     assert "Asha brings emotional support into Ravi's world" in u
     # no score/number leaks into system or user

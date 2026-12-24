@@ -158,6 +158,11 @@ export interface FriendCompatResponse {
   overlay_signals: OverlaySignal[];
   caveats: string[];
   people: { a?: Person; b?: Person };
+  // S194: warm, number-free plain-English reading of the signals; null when off.
+  reading: {
+    sections: { title: string; body: string; valence?: Valence }[];
+    model: string;
+  } | null;
   run_id: string;
 }
 
