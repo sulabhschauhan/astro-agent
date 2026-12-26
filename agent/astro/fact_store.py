@@ -205,7 +205,9 @@ def load_or_build(
 # Bump to regenerate every cached reading (e.g. after a prompt change).
 # 2 (S196): NATURE_SYSTEM gained the balance rule -> old all-positive cached
 # readings are now stale and recompute balanced on next view.
-READING_VERSION = 2
+# 3 (S196): temperament now fed as an honest two-sided gana gloss (so the
+# intensity/temper edge surfaces faithfully) -> invalidate v2 readings too.
+READING_VERSION = 3
 
 
 def _reading_path(key: str, cache_dir: str, gender: str | None = None) -> str:

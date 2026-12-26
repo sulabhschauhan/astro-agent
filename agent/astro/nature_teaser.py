@@ -80,6 +80,24 @@ _GANA_SHORT: dict[str, str] = {
     "Rakshasa": "a determined, strong-willed streak",
 }
 
+# HONEST two-sided temperament for the LLM translator (S196). The gana's real
+# classical character INCLUDING its sharper edge, in plain non-insulting words
+# (never the raw "rakshasa"/"demon" label). Standard Gana doctrine -- the same
+# grouping Guna-Milan uses. Fed to the model (in place of the bare Sanskrit token)
+# so the temperament is translated FAITHFULLY -- otherwise the model softens an
+# unexplained token and the intensity/temper edge never surfaces (the "no anger
+# aspect" gap). Framed as a tendency + its flip-side, so it stays non-alarmist.
+_GANA_HONEST: dict[str, str] = {
+    "Deva": ("a gentle, principled, peace-seeking temperament -- kind and generous; "
+             "the flip-side is you can over-accommodate and shy away from conflict"),
+    "Manushya": ("a balanced, practical, ambitious temperament -- sociable and capable; "
+                 "the flip-side is self-interest or inconsistency can creep in"),
+    "Rakshasa": ("a forceful, strong-willed, independent temperament -- courageous and "
+                 "intensely committed to what you believe; the flip-side is a sharp, "
+                 "quick temper when you feel crossed or controlled, a stubborn streak, "
+                 "and not letting a slight go easily"),
+}
+
 # Short plain descriptor per graha, for one-line glosses (e.g. what a nakshatra
 # tends toward, via its ruling planet). Standard significator adjectives, same
 # vocabulary class as _PLANET_NATURE -- a condensed form, not new doctrine.
@@ -328,7 +346,8 @@ def build_fact_bundle(chart: dict, gender: str | None = None) -> dict:
         "moon_nakshatra_pada": lg.get("nakshatra_pada"),
         "moon_nakshatra_lord": lg.get("nakshatra_lord"),
         "moon_sign": lg.get("rasi"),
-        "temperament_group": _gana_for(nak) if nak else None,
+        "temperament_group": (_GANA_HONEST.get(g := _gana_for(nak), g) if nak
+                              else None),
         "rising_sign": lg.get("ascendant"),
         "rising_lord": lg.get("ascendant_lord"),
         "planet_placements": {
