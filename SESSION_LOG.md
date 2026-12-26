@@ -27,7 +27,7 @@ Audited every addition for fail-to-WRONG hardcoding. Result: none. The gloss tab
 Offline nature/gender/qa/web 32 pass per change; interpreter/capability 105 pass; imports clean. All 9 commits pushed to `wip/interpretive-pilot` -> Railway auto-deploy; live container confirmed on the new code (READING_VERSION=5 mid-session, 6 at close). A/B + audit scripts are scratchpad-only (chart-derived, uncommitted). Memory: `project_s196_nature_reveal_honesty` + `project_temperament_curation` written; MEMORY.md index updated.
 
 ### Carry-forward / open
-- OPTIONAL: a CI test asserting the four gloss tables stay complete against the engine enums (cheap regression insurance; offered, not built).
+- DONE (`9777a66`): CI test `tests/astro/test_nature_table_completeness.py` asserts the four gloss tables stay complete against the engine enums (5 checks; fires loudly on a silent signal-drop if the engine adds/renames a gana / yoni animal / Mahapurusha yoga / chara-karaka planet).
 - OPTIONAL: relationship/advice Asks sometimes omit date windows on a "how will it be" (quality) question -- normal concision/run-variance, verdict+windows stable across runs; add a "always surface supportive/strained windows" nudge only if testers want it.
 - Deeper reveal layers deliberately LEFT to the gated reading, NOT the free teaser: full D9/Navamsa inner-self (needs the navamsa composer), nakshatra deity/motivation (no clean source table -> fabrication risk). Revisit only if testers still find the reveal thin.
 - RE-TEST with the CUG users (the real oracle for "specific enough to convert"); logging is on, so the reveals are now recoverable from prod `qa_content WHERE question="[nature_teaser]"`.
