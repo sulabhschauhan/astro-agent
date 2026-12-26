@@ -209,7 +209,9 @@ def load_or_build(
 # intensity/temper edge surfaces faithfully) -> invalidate v2 readings too.
 # 4 (S196): core character set now fed (dignity, aspects on Lagna/Moon,
 # planets-in-1st, Shadbala strongest/weakest) -> invalidate v3 readings too.
-READING_VERSION = 4
+# 5 (S196): three-lever anti-generic rebuild (concrete scenes + yoni/Mahapurusha/
+# Atmakaraka signals + a Strengths section) -> invalidate v4 readings too.
+READING_VERSION = 5
 
 
 def _reading_path(key: str, cache_dir: str, gender: str | None = None) -> str:

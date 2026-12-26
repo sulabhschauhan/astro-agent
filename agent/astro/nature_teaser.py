@@ -98,6 +98,82 @@ _GANA_HONEST: dict[str, str] = {
                  "and not letting a slight go easily"),
 }
 
+# ---- Distinctive, chart-UNIQUE hooks (S196 three-lever reveal) --------------
+# These are what make a read feel "mine, not generic". Each is standard classical
+# doctrine (the 5 Pancha-Mahapurusha archetypes; the Jaimini Atmakaraka drive; the
+# Guna-Milan yoni animal), glossed in plain non-insulting words.
+_YONI_EN: dict[str, str] = {
+    "Ashwa": "horse", "Gaja": "elephant", "Mesha": "ram", "Sarpa": "serpent",
+    "Shwana": "dog", "Marjara": "cat", "Mushaka": "rat", "Gow": "cow",
+    "Mahisha": "buffalo", "Vyaghra": "tiger", "Mriga": "deer", "Vanara": "monkey",
+    "Nakula": "mongoose", "Simha": "lion",
+}
+# Pancha-Mahapurusha: a planet in own/exalted sign in a kendra -> a pronounced,
+# defining personality archetype. Keyed by the detector's yoga_name.
+_MAHAPURUSHA_GLOSS: dict[str, str] = {
+    "Ruchaka": "a bold, commanding, warrior-like drive -- action-first and strong-willed",
+    "Bhadra": "a sharp, articulate, quick-learning mind -- clever and persuasive",
+    "Hamsa": "a wise, principled, teacherly nature -- optimistic and widely respected",
+    "Malavya": "a refined, charming, grace-loving nature -- drawn to beauty and comfort",
+    "Shasha": "a disciplined, enduring nature that earns authority through perseverance -- serious and self-controlled",
+}
+# Jaimini Atmakaraka: the planet highest in its sign = the soul's deepest drive.
+_AK_DRIVE: dict[str, str] = {
+    "Sun": "to be recognised and to lead with integrity",
+    "Moon": "to nurture, belong, and feel deeply connected",
+    "Mars": "to act with courage and master every challenge",
+    "Mercury": "to learn, communicate, and make sense of things",
+    "Jupiter": "to find meaning, wisdom, and room to grow",
+    "Venus": "to love, create harmony, and surround yourself with beauty",
+    "Saturn": "to serve, endure, and master hard responsibility",
+    "Rahu": "to break convention and reach beyond the ordinary",
+}
+
+
+def _deep_signals(chart: dict) -> dict:
+    """Distinctive chart-UNIQUE hooks: the instinctive yoni, any Pancha-Mahapurusha
+    archetype present, and the Jaimini Atmakaraka (soul's core drive). Computed from
+    the chart; EACH signal is fail-open so one bad lookup never blocks the others or
+    the reveal. Returns only the keys that resolved."""
+    pp = chart.get("planetary_positions") or {}
+    lg = chart.get("lagna_chart") or {}
+    out: dict = {}
+    try:  # yoni (instinctive/gut style), via the Moon's nakshatra
+        from agent.calculations.compatibility._ashtakoot_tables import YONI_BY_NAKSHATRA
+        nak = lg.get("nakshatra")
+        if nak and nak in NAKSHATRA_NAMES:
+            out["instinctive_style_animal"] = _YONI_EN.get(
+                YONI_BY_NAKSHATRA.get(NAKSHATRA_NAMES.index(nak)))
+    except Exception:  # noqa: BLE001
+        logger.warning("deep_signals yoni failed", exc_info=True)
+    try:  # Pancha-Mahapurusha archetype(s) present (0-5)
+        from agent.calculations.yogas.catalog.pancha_mahapurusha import (
+            PlanetPlacement, detect_pancha_mahapurusha)
+        pls = [PlanetPlacement(planet=p, sign=pp[p]["sign"],
+                               degree_in_sign=pp[p]["longitude"] % 30,
+                               house_from_lagna=pp[p]["house"])
+               for p in ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn")
+               if isinstance(pp.get(p), dict) and pp[p].get("longitude") is not None]
+        arche = [_MAHAPURUSHA_GLOSS[m.yoga_name]
+                 for m in detect_pancha_mahapurusha(pls)
+                 if m.yoga_name in _MAHAPURUSHA_GLOSS]
+        if arche:
+            out["standout_archetype"] = arche
+    except Exception:  # noqa: BLE001
+        logger.warning("deep_signals mahapurusha failed", exc_info=True)
+    try:  # Atmakaraka (soul's core drive)
+        from agent.calculations.jaimini.karakas import compute_chara_karakas
+        lons = {p: pp[p]["longitude"] for p in
+                ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu")
+                if isinstance(pp.get(p), dict) and pp[p].get("longitude") is not None}
+        if len(lons) == 8:
+            ak = dict(compute_chara_karakas(lons).karakas).get("AK")
+            if ak in _AK_DRIVE:
+                out["soul_core_drive"] = _AK_DRIVE[ak]
+    except Exception:  # noqa: BLE001
+        logger.warning("deep_signals atmakaraka failed", exc_info=True)
+    return out
+
 # Short plain descriptor per graha, for one-line glosses (e.g. what a nakshatra
 # tends toward, via its ruling planet). Standard significator adjectives, same
 # vocabulary class as _PLANET_NATURE -- a condensed form, not new doctrine.
@@ -287,6 +363,24 @@ def build_nature_teaser(chart: dict) -> dict:
     if temperament_gloss:
         anchors.append({"term": "Temperament", "meaning": temperament_gloss})
 
+    # Receipts: distinctive, chart-specific chips so the read visibly comes from
+    # THIS chart, not a generic template (S196 lever 3). Each renders in the existing
+    # anchors list -- no frontend change. All fail-open.
+    deep = _deep_signals(chart)
+    if deep.get("standout_archetype"):
+        anchors.append({"term": "A defining strength",
+                        "meaning": deep["standout_archetype"][0]})
+    if deep.get("soul_core_drive"):
+        anchors.append({"term": "Deep drive", "meaning": deep["soul_core_drive"]})
+    try:
+        from agent.astro.shadbala_facts import build_shadbala_facts
+        strongest = (build_shadbala_facts(chart) or {}).get("strongest")
+        if strongest and strongest in _PLANET_SHORT:
+            anchors.append({"term": "Strongest force",
+                            "meaning": _PLANET_SHORT[strongest]})
+    except Exception:  # noqa: BLE001 -- a bonus chip, never a blocker
+        logger.warning("nature anchors strength failed", exc_info=True)
+
     # One plain sentence a layman gets at a glance: inner feel + outward manner
     # + temperament. Pieces drop out cleanly if a part can't be resolved.
     moon_feel = _SIGN_NATURE.get(moon_sign) if moon_sign else None
@@ -326,14 +420,14 @@ NATURE_MODEL = "gpt-6-luna"
 NATURE_SYSTEM = """You write a short, vivid, HONEST personality reading in plain everyday English for someone with NO knowledge of astrology. Write like a perceptive friend who sees them clearly and tells them the truth kindly — warm and specific, but even-handed, never flattering or clinical.
 HARD RULES:
 1. NEVER use astrology jargon. No planets, houses, signs, star names, phases, Sanskrit, or chart mechanics — the reader must never meet a word they'd have to look up.
-2. Translate each supplied trait into its plain human meaning AND concrete everyday texture (how it actually shows up day to day), and WEAVE related traits together into flowing prose — never list.
+2. Translate each supplied trait into its plain human meaning AND show it in a CONCRETE everyday moment — a brief scene of how it actually looks (at work, with friends, under stress, in a disagreement), not just a label. WEAVE related traits into flowing prose — never list.
 3. Second person, warm and direct. These are tendencies, not fixed fate, and you make NO event predictions — but write with gentle conviction. Do NOT hedge every sentence; use 'may/tend to' sparingly (once or twice total).
-4. Ground every sentence in the supplied traits; invent nothing. If two traits agree, say it once, with conviction.
+4. Ground every sentence in the supplied traits; invent nothing. ANTI-GENERIC (critical — a generic read is the main failure): every sentence must FAIL the "this could be said of almost anyone" test. If a line would fit half of people, cut it or make it specific to this chart's actual placements and their real behavioural consequence. Prefer a few precise, almost-uncanny, specific observations over many safe, flattering generalities.
 5. Culturally neutral and universal — any background or faith.
 6. BALANCED, NOT FLATTERING (this is the point of the reading): show the WHOLE person — real strengths AND real growth-edges/blind spots, in roughly even measure, woven naturally through the sections (bring at least one honest soft spot into Character and one into Love & relationships, and let others surface where the traits warrant). A soft spot must be a GENUINE flip-side of a supplied trait (e.g. independence can read as distance; strong drive can tip into impatience; a need for harmony can mean your own needs go unsaid), named in plain, kind, matter-of-fact words. Never flattery-only; never alarmist, shaming, fatalistic, or a prediction of misfortune. Honesty here reads as being truly seen, not as criticism.
-7. Sections: Character; How you come across; Your mind & work; Love & relationships; Where you are right now. ~240-320 words. Open Character with ONE vivid, true sentence that captures them.
+7. Sections: Character; How you come across; Your mind & work; Love & relationships; Strengths & what to watch; Where you are right now. ~340-430 words. LEAD the Character section with this chart's most DISTINCTIVE feature (a standout archetype, the soul's core drive, an exalted or debilitated planet, or a planet on/aspecting the rising sign) in ONE vivid, specific sentence — open with what's unusual about THIS person, never a safe generality. In "Strengths & what to watch", give two or three real strengths and one or two honest growth-edges, plainly and kindly (no numbers, no fate). Do NOT repeat the same trait or growth-edge across sections — each section covers new ground (if one edge, e.g. a quick temper, belongs to several areas, make its fullest point ONCE and let the others stand on different material).
 
-HOW TO READ THE SUPPLIED FACTS (translate their human meaning; never name these mechanics): the rising sign + its ruler = how you show up to others; the Moon (sign, star, temperament) = your emotional mind and instincts; the Sun = your core self, pride and vitality. A planet's DIGNITY says how freely that part of you works — 'exalted'/'own sign' = a natural strength; 'debilitated'/'inimical' = strained, a genuine growth-edge (name it honestly, kindly, never as a flaw to hide). A planet ON the rising sign, or ASPECTING the rising sign or the Moon, strongly shapes character: gentle ones (Jupiter, Venus, Moon, Mercury) add ease, warmth or thought; harsh ones (Mars, Saturn, Rahu, Ketu) add intensity, friction, drive or a quicker temper — say so plainly. The strongest planet's themes come through most strongly; the weakest's are where effort and growth lie."""
+HOW TO READ THE SUPPLIED FACTS (translate their human meaning; never name these mechanics): the rising sign + its ruler = how you show up to others; the Moon (sign, star, temperament) = your emotional mind and instincts; the Sun = your core self, pride and vitality. A planet's DIGNITY says how freely that part of you works — 'exalted'/'own sign' = a natural strength; 'debilitated'/'inimical' = strained, a genuine growth-edge (name it honestly, kindly, never as a flaw to hide). A planet ON the rising sign, or ASPECTING the rising sign or the Moon, strongly shapes character: gentle ones (Jupiter, Venus, Moon, Mercury) add ease, warmth or thought; harsh ones (Mars, Saturn, Rahu, Ketu) add intensity, friction, drive or a quicker temper — say so plainly. The strongest planet's themes come through most strongly; the weakest's are where effort and growth lie. A STANDOUT ARCHETYPE is a pronounced, defining strength — give it real weight and let it anchor the read. The SOUL'S CORE DRIVE is the deepest motivation under everything — the quiet 'why' behind the choices. The INSTINCTIVE STYLE (an animal) is the gut, reflexive way of reacting — translate its felt quality (e.g. a cat-like independence, a deer-like alertness), lightly, not as a label."""
 
 
 def build_fact_bundle(chart: dict, gender: str | None = None) -> dict:
@@ -392,6 +486,10 @@ def build_fact_bundle(chart: dict, gender: str | None = None) -> dict:
                                   "weakest_planet": weakest}
     except Exception:  # noqa: BLE001 -- strength is a bonus, never a blocker
         logger.warning("nature bundle shadbala failed", exc_info=True)
+
+    # Distinctive chart-unique hooks (yoni / Mahapurusha archetype / soul drive):
+    # the signals that make the read feel specific, not generic (S196 lever 2).
+    bundle.update(_deep_signals(chart))
 
     md = da.get("current_mahadasha") or {}
     ad = da.get("current_antardasha") or {}
