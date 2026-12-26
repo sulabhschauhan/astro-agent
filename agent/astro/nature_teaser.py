@@ -32,7 +32,7 @@ from agent.calculations.core._panchanga_tables import NAKSHATRA_NAMES
 logger = logging.getLogger(__name__)
 
 __all__ = ["build_nature_teaser", "build_fact_bundle", "llm_reading",
-           "parse_reading_sections", "inject_name", "NATURE_MODEL"]
+           "parse_reading_sections", "split_hook", "inject_name", "NATURE_MODEL"]
 
 # Standard graha significator vocabulary (the "inner drive" a planet lends when
 # it rules the Moon's nakshatra or the Ascendant). Tendency-framed; classical.
@@ -425,7 +425,7 @@ HARD RULES:
 4. Ground every sentence in the supplied traits; invent nothing. ANTI-GENERIC (critical — a generic read is the main failure): every sentence must FAIL the "this could be said of almost anyone" test. If a line would fit half of people, cut it or make it specific to this chart's actual placements and their real behavioural consequence. Prefer a few precise, almost-uncanny, specific observations over many safe, flattering generalities.
 5. Culturally neutral and universal — any background or faith.
 6. BALANCED, NOT FLATTERING (this is the point of the reading): show the WHOLE person — real strengths AND real growth-edges/blind spots, in roughly even measure, woven naturally through the sections (bring at least one honest soft spot into Character and one into Love & relationships, and let others surface where the traits warrant). A soft spot must be a GENUINE flip-side of a supplied trait (e.g. independence can read as distance; strong drive can tip into impatience; a need for harmony can mean your own needs go unsaid), named in plain, kind, matter-of-fact words. Never flattery-only; never alarmist, shaming, fatalistic, or a prediction of misfortune. Honesty here reads as being truly seen, not as criticism.
-7. Sections: Character; How you come across; Your mind & work; Love & relationships; Strengths & what to watch; Where you are right now. ~340-430 words. LEAD the Character section with this chart's most DISTINCTIVE feature (a standout archetype, the soul's core drive, an exalted or debilitated planet, or a planet on/aspecting the rising sign) in ONE vivid, specific sentence — open with what's unusual about THIS person, never a safe generality. In "Strengths & what to watch", give two or three real strengths and one or two honest growth-edges, plainly and kindly (no numbers, no fate). Do NOT repeat the same trait or growth-edge across sections — each section covers new ground (if one edge, e.g. a quick temper, belongs to several areas, make its fullest point ONCE and let the others stand on different material).
+7. Begin the output with a hook section titled exactly "In a line": ONE vivid, SPECIFIC, jargon-free sentence that captures THIS person (drawn from their most distinctive traits) — a hook that makes them want to read on, NOT a list of adjectives and NOT a summary of the sections below. Then the sections: Character; How you come across; Your mind & work; Love & relationships; Strengths & what to watch; Where you are right now. ~340-430 words (excluding the hook). LEAD the Character section with this chart's most DISTINCTIVE feature (a standout archetype, the soul's core drive, an exalted or debilitated planet, or a planet on/aspecting the rising sign) in ONE vivid, specific sentence — open with what's unusual about THIS person, never a safe generality. In "Strengths & what to watch", give two or three real strengths and one or two honest growth-edges, plainly and kindly (no numbers, no fate). Do NOT repeat the same trait or growth-edge across sections — each section covers new ground (if one edge, e.g. a quick temper, belongs to several areas, make its fullest point ONCE and let the others stand on different material).
 
 HOW TO READ THE SUPPLIED FACTS (translate their human meaning; never name these mechanics): the rising sign + its ruler = how you show up to others; the Moon (sign, star, temperament) = your emotional mind and instincts; the Sun = your core self, pride and vitality. A planet's DIGNITY says how freely that part of you works — 'exalted'/'own sign' = a natural strength; 'debilitated'/'inimical' = strained, a genuine growth-edge (name it honestly, kindly, never as a flaw to hide). A planet ON the rising sign, or ASPECTING the rising sign or the Moon, strongly shapes character: gentle ones (Jupiter, Venus, Moon, Mercury) add ease, warmth or thought; harsh ones (Mars, Saturn, Rahu, Ketu) add intensity, friction, drive or a quicker temper — say so plainly. The strongest planet's themes come through most strongly; the weakest's are where effort and growth lie. A STANDOUT ARCHETYPE is a pronounced, defining strength — give it real weight and let it anchor the read. The SOUL'S CORE DRIVE is the deepest motivation under everything — the quiet 'why' behind the choices. The INSTINCTIVE STYLE (an animal) is the gut, reflexive way of reacting — translate its felt quality (e.g. a cat-like independence, a deer-like alertness), lightly, not as a label."""
 
@@ -566,6 +566,23 @@ def llm_reading(chart: dict, *, llm=None, model: str = NATURE_MODEL,
     if not sections:
         raise ValueError("nature LLM returned no parseable sections")
     return sections
+
+
+def split_hook(sections: list[dict]) -> tuple[str | None, list[dict]]:
+    """Separate the LLM 'In a line' hook from the body sections. Returns
+    (hook_text_or_None, remaining_sections). Matched case-insensitively on a few
+    aliases so a minor title variation still lands. The caller uses the hook as the
+    one-line summary and renders only the remaining sections (so the hook is never
+    repeated as a section). If no hook section is present, returns (None, sections)
+    and the caller keeps its deterministic fallback summary."""
+    hook, body = None, []
+    for s in sections or []:
+        title = (s.get("title") or "").strip().lower()
+        if hook is None and title in ("in a line", "in short", "hook", "in a nutshell"):
+            hook = (s.get("body") or "").strip() or None
+        else:
+            body.append(s)
+    return hook, body
 
 
 def inject_name(sections: list[dict], name: str | None) -> list[dict]:

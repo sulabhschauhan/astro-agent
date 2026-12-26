@@ -20,7 +20,7 @@ from agent.astro.marriage_facts import (build_marriage_compatibility,
 from agent.astro.friend_compatibility import (build_friend_compatibility,
                                               render_friend_compatibility)
 from agent.astro.nature_teaser import (NATURE_MODEL, build_nature_teaser,
-                                       inject_name, llm_reading)
+                                       inject_name, llm_reading, split_hook)
 from agent.astro.pipeline import answer_question
 from agent.astro.today_facts import build_today_view
 from agent.astro.static_facts import build_static_facts
@@ -111,8 +111,13 @@ def nature_teaser(birth, user_id=None) -> dict:
     view = build_nature_teaser(chart)  # deterministic: fallback + signature/dasha/disclaimer
     reading = _nature_reading(chart, chart_id, getattr(birth, "gender", None))
     if reading:
-        # LLM reading replaces the template sections; name injected at render time.
-        view["sections"] = inject_name(reading, birth.name)
+        # LLM reading replaces the template sections; the LLM 'In a line' hook
+        # replaces the deterministic template summary (which stays only as the
+        # fail-open fallback when no LLM reading / no hook). Name injected at render.
+        hook, body = split_hook(reading)
+        view["sections"] = inject_name(body, birth.name)
+        if hook:
+            view["summary"] = hook
     view["chart_id"] = chart_id or None
     view["kundali"] = format_kundali_context(chart)
     if user_id:

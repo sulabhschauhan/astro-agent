@@ -211,7 +211,9 @@ def load_or_build(
 # planets-in-1st, Shadbala strongest/weakest) -> invalidate v3 readings too.
 # 5 (S196): three-lever anti-generic rebuild (concrete scenes + yoni/Mahapurusha/
 # Atmakaraka signals + a Strengths section) -> invalidate v4 readings too.
-READING_VERSION = 5
+# 6 (S196): LLM 'In a line' hook added (deterministic summary demoted to fallback)
+# -> cached readings need the hook section; invalidate v5 too.
+READING_VERSION = 6
 
 
 def _reading_path(key: str, cache_dir: str, gender: str | None = None) -> str:
