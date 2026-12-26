@@ -203,7 +203,9 @@ def load_or_build(
 
 # ---- cached LLM nature reading (S180) -------------------------------------
 # Bump to regenerate every cached reading (e.g. after a prompt change).
-READING_VERSION = 1
+# 2 (S196): NATURE_SYSTEM gained the balance rule -> old all-positive cached
+# readings are now stale and recompute balanced on next view.
+READING_VERSION = 2
 
 
 def _reading_path(key: str, cache_dir: str, gender: str | None = None) -> str:
