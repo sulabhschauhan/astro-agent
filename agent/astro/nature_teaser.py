@@ -331,7 +331,9 @@ HARD RULES:
 4. Ground every sentence in the supplied traits; invent nothing. If two traits agree, say it once, with conviction.
 5. Culturally neutral and universal — any background or faith.
 6. BALANCED, NOT FLATTERING (this is the point of the reading): show the WHOLE person — real strengths AND real growth-edges/blind spots, in roughly even measure, woven naturally through the sections (bring at least one honest soft spot into Character and one into Love & relationships, and let others surface where the traits warrant). A soft spot must be a GENUINE flip-side of a supplied trait (e.g. independence can read as distance; strong drive can tip into impatience; a need for harmony can mean your own needs go unsaid), named in plain, kind, matter-of-fact words. Never flattery-only; never alarmist, shaming, fatalistic, or a prediction of misfortune. Honesty here reads as being truly seen, not as criticism.
-7. Sections: Character; How you come across; Your mind & work; Love & relationships; Where you are right now. ~240-320 words. Open Character with ONE vivid, true sentence that captures them."""
+7. Sections: Character; How you come across; Your mind & work; Love & relationships; Where you are right now. ~240-320 words. Open Character with ONE vivid, true sentence that captures them.
+
+HOW TO READ THE SUPPLIED FACTS (translate their human meaning; never name these mechanics): the rising sign + its ruler = how you show up to others; the Moon (sign, star, temperament) = your emotional mind and instincts; the Sun = your core self, pride and vitality. A planet's DIGNITY says how freely that part of you works — 'exalted'/'own sign' = a natural strength; 'debilitated'/'inimical' = strained, a genuine growth-edge (name it honestly, kindly, never as a flaw to hide). A planet ON the rising sign, or ASPECTING the rising sign or the Moon, strongly shapes character: gentle ones (Jupiter, Venus, Moon, Mercury) add ease, warmth or thought; harsh ones (Mars, Saturn, Rahu, Ketu) add intensity, friction, drive or a quicker temper — say so plainly. The strongest planet's themes come through most strongly; the weakest's are where effort and growth lie."""
 
 
 def build_fact_bundle(chart: dict, gender: str | None = None) -> dict:
@@ -341,6 +343,28 @@ def build_fact_bundle(chart: dict, gender: str | None = None) -> dict:
     pp = chart.get("planetary_positions") or {}
     da = chart.get("dasha") or {}
     nak = lg.get("nakshatra")
+
+    # Per-planet: sign + house + DIGNITY (how freely it works) + retrograde. Dignity
+    # is the cheap classical strength signal already on the chart -- feeding it lets
+    # the model tell an exalted Moon from a debilitated one (S196 character audit).
+    def _place(v: dict) -> dict:
+        d = {"sign": v.get("sign") or v.get("rasi"), "house": v.get("house"),
+             "dignity": v.get("dignity")}
+        if v.get("retrograde"):
+            d["retrograde"] = True
+        return {k: val for k, val in d.items() if val not in (None, "")}
+
+    # Planets ON the rising sign (house 1) and planets ASPECTING the rising sign or
+    # the Moon -- the structural personality/temper signals (a harsh planet aspecting
+    # the Lagna or Moon is the real anger source, beyond gana). All pre-computed on
+    # the chart (aspects_by_planet = houses a planet aspects; aspected_by = planets
+    # aspecting a given planet).
+    abp = chart.get("aspects_by_planet") or {}
+    aspd = chart.get("aspected_by") or {}
+    in_first = [p for p, v in pp.items()
+                if isinstance(v, dict) and v.get("house") == 1]
+    aspects_on_rising = sorted(p for p, hs in abp.items() if 1 in (hs or []))
+
     bundle: dict = {
         "moon_nakshatra": nak,
         "moon_nakshatra_pada": lg.get("nakshatra_pada"),
@@ -351,9 +375,24 @@ def build_fact_bundle(chart: dict, gender: str | None = None) -> dict:
         "rising_sign": lg.get("ascendant"),
         "rising_lord": lg.get("ascendant_lord"),
         "planet_placements": {
-            p: {"sign": v.get("sign") or v.get("rasi"), "house": v.get("house")}
-            for p, v in pp.items() if isinstance(v, dict)},
+            p: _place(v) for p, v in pp.items() if isinstance(v, dict)},
+        "planets_on_rising_sign": in_first or None,
+        "planets_aspecting_rising_sign": aspects_on_rising or None,
+        "planets_aspecting_moon": list(aspd.get("Moon") or []) or None,
     }
+
+    # Overall planetary strength (Shadbala): which drives dominate / need effort.
+    # ~6ms; fail-open so the free pre-login reveal never breaks on it.
+    try:
+        from agent.astro.shadbala_facts import build_shadbala_facts
+        sb = build_shadbala_facts(chart) or {}
+        strongest, weakest = sb.get("strongest"), sb.get("weakest")
+        if strongest or weakest:
+            bundle["strength"] = {"strongest_planet": strongest,
+                                  "weakest_planet": weakest}
+    except Exception:  # noqa: BLE001 -- strength is a bonus, never a blocker
+        logger.warning("nature bundle shadbala failed", exc_info=True)
+
     md = da.get("current_mahadasha") or {}
     ad = da.get("current_antardasha") or {}
     if md.get("lord"):

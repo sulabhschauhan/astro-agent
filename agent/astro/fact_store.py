@@ -207,7 +207,9 @@ def load_or_build(
 # readings are now stale and recompute balanced on next view.
 # 3 (S196): temperament now fed as an honest two-sided gana gloss (so the
 # intensity/temper edge surfaces faithfully) -> invalidate v2 readings too.
-READING_VERSION = 3
+# 4 (S196): core character set now fed (dignity, aspects on Lagna/Moon,
+# planets-in-1st, Shadbala strongest/weakest) -> invalidate v3 readings too.
+READING_VERSION = 4
 
 
 def _reading_path(key: str, cache_dir: str, gender: str | None = None) -> str:
