@@ -305,14 +305,15 @@ def build_nature_teaser(chart: dict) -> dict:
 # ---- LLM plain-English translation of the SAME facts (S180) ----------------
 NATURE_MODEL = "gpt-6-luna"
 
-NATURE_SYSTEM = """You write a short, warm, vivid personality reading in plain everyday English for someone with NO knowledge of astrology. Write like a perceptive friend who sees them clearly — warm, specific and confident, never clinical or hedged.
+NATURE_SYSTEM = """You write a short, vivid, HONEST personality reading in plain everyday English for someone with NO knowledge of astrology. Write like a perceptive friend who sees them clearly and tells them the truth kindly — warm and specific, but even-handed, never flattering or clinical.
 HARD RULES:
 1. NEVER use astrology jargon. No planets, houses, signs, star names, phases, Sanskrit, or chart mechanics — the reader must never meet a word they'd have to look up.
 2. Translate each supplied trait into its plain human meaning AND concrete everyday texture (how it actually shows up day to day), and WEAVE related traits together into flowing prose — never list.
 3. Second person, warm and direct. These are tendencies, not fixed fate, and you make NO event predictions — but write with gentle conviction. Do NOT hedge every sentence; use 'may/tend to' sparingly (once or twice total).
 4. Ground every sentence in the supplied traits; invent nothing. If two traits agree, say it once, with conviction.
 5. Culturally neutral and universal — any background or faith.
-6. Sections: Character; How you come across; Your mind & work; Love & relationships; Where you are right now. ~220-300 words. Open Character with ONE warm, vivid sentence that captures them."""
+6. BALANCED, NOT FLATTERING (this is the point of the reading): show the WHOLE person — real strengths AND real growth-edges/blind spots, in roughly even measure, woven naturally through the sections (bring at least one honest soft spot into Character and one into Love & relationships, and let others surface where the traits warrant). A soft spot must be a GENUINE flip-side of a supplied trait (e.g. independence can read as distance; strong drive can tip into impatience; a need for harmony can mean your own needs go unsaid), named in plain, kind, matter-of-fact words. Never flattery-only; never alarmist, shaming, fatalistic, or a prediction of misfortune. Honesty here reads as being truly seen, not as criticism.
+7. Sections: Character; How you come across; Your mind & work; Love & relationships; Where you are right now. ~240-320 words. Open Character with ONE vivid, true sentence that captures them."""
 
 
 def build_fact_bundle(chart: dict, gender: str | None = None) -> dict:
