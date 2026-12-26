@@ -19,8 +19,8 @@ from agent.astro.marriage_facts import (build_marriage_compatibility,
                                         render_marriage_compatibility)
 from agent.astro.friend_compatibility import (build_friend_compatibility,
                                               render_friend_compatibility)
-from agent.astro.nature_teaser import (build_nature_teaser, inject_name,
-                                       llm_reading)
+from agent.astro.nature_teaser import (NATURE_MODEL, build_nature_teaser,
+                                       inject_name, llm_reading)
 from agent.astro.pipeline import answer_question
 from agent.astro.today_facts import build_today_view
 from agent.astro.static_facts import build_static_facts
@@ -53,6 +53,31 @@ def compute_chart(birth, user_id=None):
         except Exception:  # noqa: BLE001 - profile save is best-effort
             log.warning("save_profile failed", exc_info=True)
     return chart, chart_id, format_kundali_context(chart)
+
+
+def _birth_dict(birth) -> dict:
+    """The birth inputs as a plain dict for T2 content capture (PII; gitignored
+    volume). Mirrors the fields calculate_chart / save_profile take."""
+    return {"name": getattr(birth, "name", None),
+            "dob": getattr(birth, "dob", None),
+            "tob": getattr(birth, "tob", None),
+            "place": getattr(birth, "place", None),
+            "gender": getattr(birth, "gender", None),
+            "birth_time_confident": getattr(birth, "birth_time_confident", None)}
+
+
+def _nature_answer_text(view: dict) -> str:
+    """Flatten the served nature-reveal view into the text the user actually saw
+    (headline + one-line summary + each titled section), for T2 answer_text."""
+    parts: list[str] = []
+    if view.get("headline"):
+        parts.append(str(view["headline"]))
+    if view.get("summary"):
+        parts.append(str(view["summary"]))
+    for s in (view.get("sections") or []):
+        title, body = s.get("title") or "", s.get("body") or ""
+        parts.append(f"## {title}\n{body}".strip())
+    return "\n\n".join(p for p in parts if p)
 
 
 def _nature_reading(chart, chart_id, gender=None):
@@ -105,6 +130,21 @@ def nature_teaser(birth, user_id=None) -> dict:
             versions={"schema_version": fact_store.SCHEMA_VERSION})
     except Exception:  # noqa: BLE001 - telemetry is fail-open
         log.warning("teaser log_trace failed", exc_info=True)
+    # T2 full-content capture for the nature reveal (requested after S195): unlike
+    # today/marriage/friendship, every reveal run keeps its INPUT (birth) + served
+    # reading text + which model produced it, joined to the T1 event by run_id. The
+    # reveal is the pre-login free hook, so this is the one place a NOT-logged-in
+    # visitor's birth input is persisted -- deliberate, scoped to the gitignored
+    # accounts/telemetry volume, under the same ASTRO_QA_CONTENT_CAPTURE kill-switch
+    # that log_qa_content already honours. Fail-open: never breaks the reveal.
+    try:
+        trace_log.log_qa_content(
+            run_id, question="[nature_teaser]",
+            answer_text=_nature_answer_text(view),
+            result={"model": NATURE_MODEL if reading else "deterministic_template"},
+            birth=_birth_dict(birth), chart_id=chart_id or None, user_id=user_id)
+    except Exception:  # noqa: BLE001 - capture is fail-open
+        log.warning("teaser log_qa_content failed", exc_info=True)
     return view
 
 

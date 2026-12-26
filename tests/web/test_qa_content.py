@@ -49,6 +49,27 @@ def test_capture_writes_row_joined_to_t1(wired):
     assert rows[0][2] == r["answer"] and "Delhi" in rows[0][3]
 
 
+def test_nature_reveal_captures_full_content(wired, monkeypatch):
+    """Every nature-reveal run keeps its birth input + served text + model, joined
+    to its T1 event by run_id (scoped to the reveal; today/marriage/friend stay T1)."""
+    monkeypatch.setenv("ASTRO_NATURE_LLM", "0")  # deterministic path, no live LLM
+    monkeypatch.setattr(service, "format_kundali_context", lambda c: {})
+    monkeypatch.setattr(service, "build_nature_teaser", lambda c: {
+        "headline": "Rohini Moon", "summary": "Steady by instinct.",
+        "sections": [{"title": "Character", "body": "You are grounded."}]})
+    gbirth = SimpleNamespace(name="Surbhi", dob="1992-05-03", tob="08:30",
+                             place="Pune", birth_time_confident=True, gender="female")
+    service.nature_teaser(gbirth)
+    rows = _rows(wired, "select q.run_id, q.question, q.answer_text, q.model, "
+                        "q.payload_json from qa_content q "
+                        "join events e on e.run_id=q.run_id")
+    assert len(rows) == 1  # exactly one row, and it joins to its T1 event
+    assert rows[0][1] == "[nature_teaser]"
+    assert "Character" in rows[0][2] and "grounded" in rows[0][2]
+    assert rows[0][3] == "deterministic_template"
+    assert "Surbhi" in rows[0][4] and "Pune" in rows[0][4]
+
+
 def test_capture_failure_is_fail_open(wired, monkeypatch):
     def boom(*a, **k):
         raise RuntimeError("disk full")
