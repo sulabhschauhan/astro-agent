@@ -327,25 +327,36 @@ def test_peak_windows_first_equals_peak_window_singular():
     assert tr._peak_windows([]) == []
 
 
-def test_render_flags_five_year_tie_and_names_all():
-    ads = [
-        {"lord": "A", "start": "1 Jan 2028", "end": "1 Jan 2029"},
-        {"lord": "B", "start": "1 Jan 2029", "end": "1 Jan 2030"},
-    ]
-    r = tr.build_timing_ranking(_syn_facts(ads=ads), {7}, as_of=_dt_t.date(2027, 1, 1))
-    txt = tr.render_ranking(r)
-    assert "2 windows TIE at the top score" in txt
-    assert "EQUALLY ranked" in txt
-    # both tied windows named in the lead block as bullet items
-    assert txt.count("      * ") >= 2
+# --- S197: timing is presented as the top-N ranked, co-possible windows --------
 
 
-def test_render_single_window_keeps_single_lead():
-    # Default synthetic: only B is in horizon -> one window, no tie language.
+def test_render_presents_ranked_windows_co_possible_not_single_lead():
+    # S197 (supersedes the single five-year LEAD): timing is shown as the strongest
+    # plausible windows in rank order, co-possible -- a high rank is a likelihood,
+    # not a certainty. The pre-S197 single-lead / exact-tie wording is retired.
     r = tr.build_timing_ranking(_syn_facts(), {7}, as_of=_dt_t.date(2027, 1, 1))
     txt = tr.render_ranking(r)
-    assert "LEAD with the NEXT-FIVE-YEARS window" in txt
-    assert "windows TIE at the top score" not in txt
+    assert "HOW TO PRESENT THE TIMING" in txt
+    assert "most likely in one of them" in txt
+    assert "RANK ORDER" in txt
+    assert "Ranked windows (strongest first" in txt
+    # old single-lead / tie language gone
+    assert "LEAD with the NEXT-FIVE-YEARS window" not in txt
+    assert "TIE at the top score" not in txt
+
+
+def test_render_ranked_list_is_strongest_first_and_honours_limit():
+    import re
+    r = tr.build_timing_ranking(_syn_facts(), {7}, as_of=_dt_t.date(2027, 1, 1))
+    full = tr.render_ranking(r, limit=12)
+    capped = tr.render_ranking(r, limit=1)
+    n_full = len([l for l in full.splitlines() if re.match(r"\s+\d+\. ", l)])
+    n_capped = len([l for l in capped.splitlines() if re.match(r"\s+\d+\. ", l)])
+    assert n_capped == 1 and n_full >= 2
+    # the #1 line carries the top score among all windows (strongest-first).
+    top_score = max(w["score"] for w in r["windows"])
+    line1 = [l for l in full.splitlines() if re.match(r"\s+1\. ", l)][0]
+    assert f"score {top_score}" in line1
 
 
 # --- S161: KP-hierarchy significator weighting ---------------------------------

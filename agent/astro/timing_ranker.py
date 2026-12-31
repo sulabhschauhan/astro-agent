@@ -629,9 +629,10 @@ def build_timing_ranking(
         _horizon_end = _plus_years(_as_of, FIVE_YEAR_HORIZON_YEARS)
         in_horizon = [w for w in windows
                       if _overlaps_horizon(w, _as_of, _horizon_end)]
-        # T1: surface EVERY top-scoring window, not one. The singular keys are kept
-        # (= the chronologically-earliest of each tie) so back-compat callers and the
-        # pre-change tests are byte-identical; the plural keys carry the full tie.
+        # T1: surface EVERY top-scoring window, not one. These structured keys feed
+        # the diagnostic capture; the interpreter-facing render (S197) now presents
+        # the TOP-N RANKED windows as co-possible candidates rather than leading off
+        # a single five-year/lifetime pick, so render no longer reads these keys.
         five_year_windows = _peak_windows(in_horizon)
         lifetime_peaks = _peak_windows(windows)
         return {
@@ -650,26 +651,23 @@ def build_timing_ranking(
         return {}
 
 
-def _wid(w) -> tuple:
-    """Identity of a window for same-window comparison."""
-    return (w.get("md_lord"), w.get("ad_lord"), w.get("start"))
-
-
-def render_ranking(ranking: dict, limit: int = 6) -> str:
+def render_ranking(ranking: dict, limit: int = 12) -> str:
     """Render the ranking as a fact-block section. Empty string if no ranking.
 
-    S158: the answer LEADS with the next-five-years window; the lifetime peak is
-    one line. The full ranking is still listed for context. The ranker SELECTS
-    (Sulabh's ruling: the fix is in the ranker, not the prompt); the interpreter
-    only EXPLAINS.
+    S197 (supersedes the S158 single five-year LEAD): timing is PROBABILISTIC --
+    a higher score is "more likely", never "the only time". A real event can fall
+    in any strongly-supported window (measured against lived outcomes: a marriage
+    landed in a top window that was NOT the single highest). So the interpreter is
+    told to present the strongest PLAUSIBLE windows -- up to about five -- in rank
+    order, as co-possible candidates, rather than leading off one. The ranker
+    still SELECTS and ORDERS deterministically (it hands over the ranked list);
+    the interpreter EXPLAINS and applies age/life-stage plausibility (S185), which
+    the ranker cannot (it has no world-knowledge of what age suits the matter).
     """
     windows = (ranking or {}).get("windows") or []
     if not windows:
         return ""
     targets = ranking.get("target_houses") or []
-    five_list = ranking.get("five_year_windows") or []
-    peak_list = ranking.get("lifetime_peaks") or []
-    horizon_end = ranking.get("horizon_end")
 
     def _one(w) -> str:
         ph = f" [{w['phase']}]" if w.get("phase") else ""
@@ -680,65 +678,33 @@ def render_ranking(ranking: dict, limit: int = 6) -> str:
         "",
         f"COMPUTED TIMING RANKING (deterministic convergence for houses "
         f"{','.join(map(str, targets))} -- KP significators of the acting lords "
-        f"plus Saturn/Jupiter-transit corroboration; higher = stronger multi-system "
-        f"agreement). Treat this as a computed FACT: EXPLAIN the windows in plain "
-        f"terms; do NOT re-order them from your own priors.",
+        f"plus Saturn/Jupiter-transit corroboration; higher score = stronger "
+        f"support). Treat this as a computed FACT: do NOT re-order the windows "
+        f"from your own priors.",
         "",
-        "HOW TO LEAD THE ANSWER:",
-    ]
-    if five_list:
-        if len(five_list) == 1:
-            lines.append(
-                f"  - LEAD with the NEXT-FIVE-YEARS window (the strongest converging "
-                f"period through {horizon_end}): {_one(five_list[0])}")
-        else:
-            # T1: equal-score ties are presented as co-equal, never collapsed to one.
-            lines.append(
-                f"  - {len(five_list)} windows TIE at the top score "
-                f"{five_list[0]['score']} within the next five years (through "
-                f"{horizon_end}). They are EQUALLY ranked: name ALL of them and let "
-                f"the user weigh them -- do NOT single out one as 'the' answer:")
-            for w in five_list:
-                lines.append(f"      * {_one(w)}")
-        # Lifetime peak(s): show only the ones not already in the five-year set.
-        five_ids = {_wid(w) for w in five_list}
-        later = [p for p in peak_list if _wid(p) not in five_ids]
-        if not later:
-            lines.append(
-                "  - The five-year window(s) include the lifetime peak -- no "
-                "separate later-window line is needed.")
-        elif len(later) == 1:
-            lines.append(
-                f"  - Then give the LIFETIME PEAK as ONE line: {_one(later[0])}. If "
-                f"the five-year window(s) score CLEARLY below this peak, say so "
-                f"plainly and name the peak as the stronger-but-later window.")
-        else:
-            lines.append(
-                f"  - {len(later)} windows TIE as the LIFETIME PEAK (score "
-                f"{later[0]['score']}). If they score CLEARLY above the five-year "
-                f"window(s), name them ALL as the stronger-but-later options:")
-            for w in later:
-                lines.append(f"      * {_one(w)}")
-    else:
-        if len(peak_list) <= 1:
-            p = peak_list[0] if peak_list else None
-            lines.append(
-                f"  - No converging window falls within the next five years (through "
-                f"{horizon_end}). Say that plainly, then give the strongest upcoming "
-                f"window: {_one(p) if p else '(none scored)'}.")
-        else:
-            lines.append(
-                f"  - No converging window falls within the next five years (through "
-                f"{horizon_end}). Say that plainly, then give the {len(peak_list)} "
-                f"strongest windows, which TIE at score {peak_list[0]['score']} -- "
-                f"name them ALL:")
-            for w in peak_list:
-                lines.append(f"      * {_one(w)}")
-    lines.append(
+        "HOW TO PRESENT THE TIMING:",
+        "  - A higher score means MORE likely, NOT certain. The event can fall in "
+        "ANY strongly-supported window, not only the top one -- do NOT pin it to a "
+        "single window.",
+        "  - Present the strongest PLAUSIBLE windows for this person and matter -- "
+        "up to about FIVE -- in RANK ORDER (strongest first), each as a "
+        "month/quarter range. Say plainly these are the strongest periods and the "
+        "event is most likely in one of them.",
+        "  - Judge plausibility by the native's age and the matter (per the "
+        "age-awareness rule in the instructions): SKIP any window implausible by "
+        "age -- childhood, old age, beyond a realistic lifespan -- and keep going "
+        "DOWN the ranked list until you have the strongest ~5 that make human "
+        "sense. Do NOT stop at the top few if they are implausible, and do NOT "
+        "surface an implausible window just because it scores high.",
+        "  - If several windows are close in score, say the chart does not "
+        "meaningfully separate them; if one is clearly ahead, say so. For a "
+        "forward-looking 'when' question, also point out which window is the "
+        "NEAREST/upcoming, so the person knows what to watch.",
         "  - If the user named a SPECIFIC period ('next two years', 'in my 40s'), "
-        "lead with the window matching THAT period instead of the five-year one(s).")
-    lines.append("")
-    lines.append("Full ranking (context; do NOT re-order):")
+        "keep to windows within THAT period.",
+        "",
+        "Ranked windows (strongest first -- select the top ~5 PLAUSIBLE from these):",
+    ]
     for i, w in enumerate(windows[:limit], 1):
         lines.append(f"  {i}. {_one(w)}")
     return "\n".join(lines)
