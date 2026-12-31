@@ -1,0 +1,223 @@
+
+=================================== ERRORS ====================================
+_____ ERROR collecting tests/calculations/compatibility/test_ashtakoot.py _____
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\geopy\geocoders\base.py:368: in _call_geocoder
+    result = self.adapter.get_json(url, timeout=timeout, headers=req_headers)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\geopy\adapters.py:472: in get_json
+    resp = self._request(url, timeout=timeout, headers=headers)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\geopy\adapters.py:500: in _request
+    raise AdapterHTTPError(
+E   geopy.adapters.AdapterHTTPError: Non-successful status code 629
+
+The above exception was the direct cause of the following exception:
+tests\calculations\compatibility\test_ashtakoot.py:187: in <module>
+    (_sulabh(), _surbhi()),
+                ^^^^^^^^^
+tests\calculations\compatibility\test_ashtakoot.py:87: in _surbhi
+    return _natal_info("Surbhi", "11 Sep 1992", "10:30", "Patna, India")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\calculations\compatibility\test_ashtakoot.py:70: in _natal_info
+    chart = calculate_chart(name, dob, tob, place)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+agent\chart_calculator.py:736: in calculate_chart
+    lat, lon_geo = geocode_place(place)
+                   ^^^^^^^^^^^^^^^^^^^^
+agent\chart_calculator.py:207: in geocode_place
+    loc = geo.geocode(place, timeout=10)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\geopy\geocoders\nominatim.py:297: in geocode
+    return self._call_geocoder(url, callback, timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\geopy\geocoders\base.py:388: in _call_geocoder
+    res = self._adapter_error_handler(error)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\geopy\geocoders\base.py:411: in _adapter_error_handler
+    raise exc_cls(str(error)) from error
+E   geopy.exc.GeocoderServiceError: Non-successful status code 629
+__________ ERROR collecting tests/interpretive/test_palm_reading.py ___________
+ImportError while importing test module 'C:\Users\sulab\Documents\Python Scripts\astro-agent\tests\interpretive\test_palm_reading.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\importlib\__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\interpretive\test_palm_reading.py:53: in <module>
+    from ingestion.query_engine import multi_source_search
+ingestion\query_engine.py:9: in <module>
+    import chromadb
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\chromadb\__init__.py:11: in <module>
+    from chromadb.auth.token_authn import TokenTransportHeader
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\chromadb\auth\token_authn\__init__.py:24: in <module>
+    from chromadb.telemetry.opentelemetry import (
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\chromadb\telemetry\opentelemetry\__init__.py:9: in <module>
+    from opentelemetry.sdk.trace import TracerProvider
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\opentelemetry\sdk\trace\__init__.py:58: in <module>
+    from opentelemetry.sdk.util._configurator import RuleBasedConfigurator
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\opentelemetry\sdk\util\_configurator.py:6: in <module>
+    from opentelemetry.sdk.util.instrumentation import (
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\opentelemetry\sdk\util\instrumentation.py:10: in <module>
+    from opentelemetry.util.types import (  # TODO: see if we can remove F401 when using new sphinx version # noqa: F401 # pylint: disable=unused-import
+E   ImportError: cannot import name '_ExtendedAttributes' from 'opentelemetry.util.types' (C:\Users\sulab\AppData\Local\Programs\Python\Python311\Lib\site-packages\opentelemetry\util\types.py)
+____ ERROR collecting tests/interpretive/test_palm_reading_llm_fallback.py ____
+ImportError while importing test module 'C:\Users\sulab\Documents\Python Scripts\astro-agent\tests\interpretive\test_palm_reading_llm_fallback.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\importlib\__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\interpretive\test_palm_reading_llm_fallback.py:34: in <module>
+    from tests.interpretive.test_palm_reading import _FakeClient, _FakeSearch, _chunk
+tests\interpretive\test_palm_reading.py:53: in <module>
+    from ingestion.query_engine import multi_source_search
+ingestion\query_engine.py:9: in <module>
+    import chromadb
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\chromadb\__init__.py:11: in <module>
+    from chromadb.auth.token_authn import TokenTransportHeader
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\chromadb\auth\token_authn\__init__.py:24: in <module>
+    from chromadb.telemetry.opentelemetry import (
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\chromadb\telemetry\opentelemetry\__init__.py:9: in <module>
+    from opentelemetry.sdk.trace import TracerProvider
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\opentelemetry\sdk\trace\__init__.py:58: in <module>
+    from opentelemetry.sdk.util._configurator import RuleBasedConfigurator
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\opentelemetry\sdk\util\_configurator.py:6: in <module>
+    from opentelemetry.sdk.util.instrumentation import (
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\opentelemetry\sdk\util\instrumentation.py:10: in <module>
+    from opentelemetry.util.types import (  # TODO: see if we can remove F401 when using new sphinx version # noqa: F401 # pylint: disable=unused-import
+E   ImportError: cannot import name '_ExtendedAttributes' from 'opentelemetry.util.types' (C:\Users\sulab\AppData\Local\Programs\Python\Python311\Lib\site-packages\opentelemetry\util\types.py)
+____ ERROR collecting tests/interpretive/test_palm_reading_rules_engine.py ____
+ImportError while importing test module 'C:\Users\sulab\Documents\Python Scripts\astro-agent\tests\interpretive\test_palm_reading_rules_engine.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\importlib\__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\interpretive\test_palm_reading_rules_engine.py:46: in <module>
+    from tests.interpretive.test_palm_reading import (
+tests\interpretive\test_palm_reading.py:53: in <module>
+    from ingestion.query_engine import multi_source_search
+ingestion\query_engine.py:9: in <module>
+    import chromadb
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\chromadb\__init__.py:11: in <module>
+    from chromadb.auth.token_authn import TokenTransportHeader
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\chromadb\auth\token_authn\__init__.py:24: in <module>
+    from chromadb.telemetry.opentelemetry import (
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\chromadb\telemetry\opentelemetry\__init__.py:9: in <module>
+    from opentelemetry.sdk.trace import TracerProvider
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\opentelemetry\sdk\trace\__init__.py:58: in <module>
+    from opentelemetry.sdk.util._configurator import RuleBasedConfigurator
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\opentelemetry\sdk\util\_configurator.py:6: in <module>
+    from opentelemetry.sdk.util.instrumentation import (
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\opentelemetry\sdk\util\instrumentation.py:10: in <module>
+    from opentelemetry.util.types import (  # TODO: see if we can remove F401 when using new sphinx version # noqa: F401 # pylint: disable=unused-import
+E   ImportError: cannot import name '_ExtendedAttributes' from 'opentelemetry.util.types' (C:\Users\sulab\AppData\Local\Programs\Python\Python311\Lib\site-packages\opentelemetry\util\types.py)
+___________________ ERROR collecting tests/test_embedder.py ___________________
+ImportError while importing test module 'C:\Users\sulab\Documents\Python Scripts\astro-agent\tests\test_embedder.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\importlib\__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_embedder.py:18: in <module>
+    from ingestion.embedder import _to_metadata, run_pipeline, get_collection
+ingestion\embedder.py:15: in <module>
+    import chromadb
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\chromadb\__init__.py:11: in <module>
+    from chromadb.auth.token_authn import TokenTransportHeader
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\chromadb\auth\token_authn\__init__.py:24: in <module>
+    from chromadb.telemetry.opentelemetry import (
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\chromadb\telemetry\opentelemetry\__init__.py:9: in <module>
+    from opentelemetry.sdk.trace import TracerProvider
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\opentelemetry\sdk\trace\__init__.py:58: in <module>
+    from opentelemetry.sdk.util._configurator import RuleBasedConfigurator
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\opentelemetry\sdk\util\_configurator.py:6: in <module>
+    from opentelemetry.sdk.util.instrumentation import (
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\opentelemetry\sdk\util\instrumentation.py:10: in <module>
+    from opentelemetry.util.types import (  # TODO: see if we can remove F401 when using new sphinx version # noqa: F401 # pylint: disable=unused-import
+E   ImportError: cannot import name '_ExtendedAttributes' from 'opentelemetry.util.types' (C:\Users\sulab\AppData\Local\Programs\Python\Python311\Lib\site-packages\opentelemetry\util\types.py)
+_________________ ERROR collecting tests/test_palm_quality.py _________________
+ImportError while importing test module 'C:\Users\sulab\Documents\Python Scripts\astro-agent\tests\test_palm_quality.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\importlib\__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_palm_quality.py:16: in <module>
+    from agent.astrologer import ask
+agent\astrologer.py:14: in <module>
+    from ingestion.query_engine import search, multi_source_search
+ingestion\query_engine.py:9: in <module>
+    import chromadb
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\chromadb\__init__.py:11: in <module>
+    from chromadb.auth.token_authn import TokenTransportHeader
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\chromadb\auth\token_authn\__init__.py:24: in <module>
+    from chromadb.telemetry.opentelemetry import (
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\chromadb\telemetry\opentelemetry\__init__.py:9: in <module>
+    from opentelemetry.sdk.trace import TracerProvider
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\opentelemetry\sdk\trace\__init__.py:58: in <module>
+    from opentelemetry.sdk.util._configurator import RuleBasedConfigurator
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\opentelemetry\sdk\util\_configurator.py:6: in <module>
+    from opentelemetry.sdk.util.instrumentation import (
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\opentelemetry\sdk\util\instrumentation.py:10: in <module>
+    from opentelemetry.util.types import (  # TODO: see if we can remove F401 when using new sphinx version # noqa: F401 # pylint: disable=unused-import
+E   ImportError: cannot import name '_ExtendedAttributes' from 'opentelemetry.util.types' (C:\Users\sulab\AppData\Local\Programs\Python\Python311\Lib\site-packages\opentelemetry\util\types.py)
+_________________ ERROR collecting tests/test_query_engine.py _________________
+ImportError while importing test module 'C:\Users\sulab\Documents\Python Scripts\astro-agent\tests\test_query_engine.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\importlib\__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_query_engine.py:10: in <module>
+    from ingestion.query_engine import _build_where
+ingestion\query_engine.py:9: in <module>
+    import chromadb
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\chromadb\__init__.py:11: in <module>
+    from chromadb.auth.token_authn import TokenTransportHeader
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\chromadb\auth\token_authn\__init__.py:24: in <module>
+    from chromadb.telemetry.opentelemetry import (
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\chromadb\telemetry\opentelemetry\__init__.py:9: in <module>
+    from opentelemetry.sdk.trace import TracerProvider
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\opentelemetry\sdk\trace\__init__.py:58: in <module>
+    from opentelemetry.sdk.util._configurator import RuleBasedConfigurator
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\opentelemetry\sdk\util\_configurator.py:6: in <module>
+    from opentelemetry.sdk.util.instrumentation import (
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\opentelemetry\sdk\util\instrumentation.py:10: in <module>
+    from opentelemetry.util.types import (  # TODO: see if we can remove F401 when using new sphinx version # noqa: F401 # pylint: disable=unused-import
+E   ImportError: cannot import name '_ExtendedAttributes' from 'opentelemetry.util.types' (C:\Users\sulab\AppData\Local\Programs\Python\Python311\Lib\site-packages\opentelemetry\util\types.py)
+============================== warnings summary ===============================
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\sulab\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+web\main.py:68
+  C:\Users\sulab\Documents\Python Scripts\astro-agent\web\main.py:68: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\applications.py:5039
+  C:\Users\sulab\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\applications.py:5039: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+[_patch_stage2_openai] stub invocation count: 0
+=========================== short test summary info ===========================
+ERROR tests/calculations/compatibility/test_ashtakoot.py - geopy.exc.Geocoder...
+ERROR tests/interpretive/test_palm_reading.py
+ERROR tests/interpretive/test_palm_reading_llm_fallback.py
+ERROR tests/interpretive/test_palm_reading_rules_engine.py
+ERROR tests/test_embedder.py
+ERROR tests/test_palm_quality.py
+ERROR tests/test_query_engine.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 7 errors during collection !!!!!!!!!!!!!!!!!!!
+1 deselected, 3 warnings, 7 errors in 8.08s

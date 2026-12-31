@@ -1,0 +1,178 @@
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+........................................................................ [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 36%]
+........................................................................ [ 38%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+.......................x.....................x.......................... [ 43%]
+........................................................................ [ 44%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 48%]
+........................................................................ [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 58%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 62%]
+...............................................ss..........s.....ss..... [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+........................................................................ [ 67%]
+........................................................................ [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+........................................................................ [ 72%]
+........................................................................ [ 73%]
+........................................................................ [ 75%]
+........................................................................ [ 76%]
+........................................................................ [ 77%]
+........................................................................ [ 79%]
+........................................................................ [ 80%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 84%]
+........................................................................ [ 85%]
+........................................................................ [ 87%]
+........................................................................ [ 88%]
+........................................................................ [ 89%]
+........................................................................ [ 91%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 96%]
+........................................................................ [ 97%]
+................FF...F.................................................. [ 98%]
+.........................................................                [100%]
+================================== FAILURES ===================================
+_______________________ test_user_message_is_name_free ________________________
+
+env = []
+
+    def test_user_message_is_name_free(env):
+        service.nature_teaser(Birth())
+>       assert "Ravi" not in env[0][1]
+                             ^^^^^^
+E       IndexError: list index out of range
+
+tests\test_nature_reading.py:55: IndexError
+------------------------------ Captured log call ------------------------------
+WARNING  web.service:service.py:73 nature LLM reading failed; using deterministic
+Traceback (most recent call last):
+  File "C:\Users\sulab\Documents\Python Scripts\astro-agent\web\service.py", line 69, in _nature_reading
+    sections = llm_reading(chart, gender=gender)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: env.<locals>.<lambda>() got an unexpected keyword argument 'gender'
+___________ test_cached_name_free_and_name_injected_and_single_call ___________
+
+env = []
+
+    def test_cached_name_free_and_name_injected_and_single_call(env):
+        v1 = service.nature_teaser(Birth())
+        v2 = service.nature_teaser(Birth())
+>       assert len(env) == 1  # second call hit the cache
+        ^^^^^^^^^^^^^^^^^^^^
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests\test_nature_reading.py:61: AssertionError
+------------------------------ Captured log call ------------------------------
+WARNING  web.service:service.py:73 nature LLM reading failed; using deterministic
+Traceback (most recent call last):
+  File "C:\Users\sulab\Documents\Python Scripts\astro-agent\web\service.py", line 69, in _nature_reading
+    sections = llm_reading(chart, gender=gender)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: env.<locals>.<lambda>() got an unexpected keyword argument 'gender'
+WARNING  web.service:service.py:73 nature LLM reading failed; using deterministic
+Traceback (most recent call last):
+  File "C:\Users\sulab\Documents\Python Scripts\astro-agent\web\service.py", line 69, in _nature_reading
+    sections = llm_reading(chart, gender=gender)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: env.<locals>.<lambda>() got an unexpected keyword argument 'gender'
+________________________ test_version_bump_invalidates ________________________
+
+env = []
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026702B00410>
+
+    def test_version_bump_invalidates(env, monkeypatch):
+        service.nature_teaser(Birth())
+        monkeypatch.setattr(fact_store, "READING_VERSION", fact_store.READING_VERSION + 1)
+        service.nature_teaser(Birth())
+>       assert len(env) == 2
+E       assert 0 == 2
+E        +  where 0 = len([])
+
+tests\test_nature_reading.py:94: AssertionError
+------------------------------ Captured log call ------------------------------
+WARNING  web.service:service.py:73 nature LLM reading failed; using deterministic
+Traceback (most recent call last):
+  File "C:\Users\sulab\Documents\Python Scripts\astro-agent\web\service.py", line 69, in _nature_reading
+    sections = llm_reading(chart, gender=gender)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: env.<locals>.<lambda>() got an unexpected keyword argument 'gender'
+WARNING  web.service:service.py:73 nature LLM reading failed; using deterministic
+Traceback (most recent call last):
+  File "C:\Users\sulab\Documents\Python Scripts\astro-agent\web\service.py", line 69, in _nature_reading
+    sections = llm_reading(chart, gender=gender)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: env.<locals>.<lambda>() got an unexpected keyword argument 'gender'
+============================== warnings summary ===============================
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\sulab\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+web\main.py:68
+  C:\Users\sulab\Documents\Python Scripts\astro-agent\web\main.py:68: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\applications.py:5039
+  C:\Users\sulab\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\applications.py:5039: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+[_patch_stage2_openai] stub invocation count: 7
+=========================== short test summary info ===========================
+FAILED tests/test_nature_reading.py::test_user_message_is_name_free - IndexEr...
+FAILED tests/test_nature_reading.py::test_cached_name_free_and_name_injected_and_single_call
+FAILED tests/test_nature_reading.py::test_version_bump_invalidates - assert 0...
+3 failed, 5447 passed, 5 skipped, 1 deselected, 2 xfailed, 3 warnings in 137.34s (0:02:17)
