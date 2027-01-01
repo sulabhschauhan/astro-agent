@@ -88,6 +88,29 @@ class TodayResponse(BaseModel):
     disclaimer: str = ""
 
 
+class YearAheadRequest(BirthDetails):
+    as_of: Optional[str] = None  # client's LOCAL date 'YYYY-MM-DD'; default server today
+
+
+class YearAheadResponse(BaseModel):
+    """Varshaphal 'Year Ahead': a plain, jargon-free annual view (the governing
+    theme, the life area in focus, and the timeline through the year) plus an
+    optional plain-English reading. No score by design (see
+    agent.astro.year_ahead_facts.build_year_ahead_view)."""
+    chart_id: Optional[str] = None
+    year: Optional[int] = None
+    window: dict[str, Any] = Field(default_factory=dict)       # {start, end}
+    theme: dict[str, Any] = Field(default_factory=dict)        # {lord, gloss}
+    focus_area: dict[str, Any] = Field(default_factory=dict)   # {house, sign, gloss}
+    periods: list[dict[str, Any]] = Field(default_factory=list)  # [{lord,start,end,phase,gloss}]
+    disclaimer: str = ""
+    # reading: the plain-English translation of the view, ON for the pilot via the
+    # single readings switch (features.llm_readings_enabled); else null and the
+    # deterministic view stands alone. Shape: {sections:[{title,body}], model}.
+    reading: Optional[dict] = None
+    run_id: str
+
+
 class FeedbackRequest(BaseModel):
     run_id: str
     rating: str       # "up" | "down"

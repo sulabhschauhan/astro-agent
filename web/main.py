@@ -27,7 +27,7 @@ from web.models import (AskRequest, AskResponse, ChartRequest, ChartResponse,
                         FriendCompatResponse, MarriageCompatRequest,
                         MarriageCompatResponse, MeResponse, PlaceCandidate,
                         TeaserRequest, TeaserResponse, TodayRequest,
-                        TodayResponse)
+                        TodayResponse, YearAheadRequest, YearAheadResponse)
 
 log = logging.getLogger(__name__)
 
@@ -147,6 +147,24 @@ def today(req: TodayRequest, request: Request, user_id: str = Depends(require_us
         return service.today(req, as_of=req.as_of, user_id=user_id)
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=400, detail=f"today failed: {exc}")
+
+
+@app.post("/api/year-ahead", response_model=YearAheadResponse)
+def year_ahead(req: YearAheadRequest, request: Request,
+               user_id: str = Depends(require_user)):
+    """Varshaphal 'Year Ahead': the annual (solar-return) overview -- governing
+    theme, the life area in focus, and the timeline through the year, plus a
+    plain-English reading. LOGIN-gated (S182) like today/marriage/friendship but
+    NOT credit-charged: the deep, corpus-grounded version is Ask. Rate-limited
+    like the reveal (the LLM reading is bounded to the readings switch)."""
+    ip = (request.client.host if request.client else "") or "anon"
+    if not _teaser_rate_ok(ip):
+        raise HTTPException(status_code=429,
+                            detail="Too many requests just now -- please wait a moment.")
+    try:
+        return service.year_ahead(req, as_of=req.as_of, user_id=user_id)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=400, detail=f"year ahead failed: {exc}")
 
 
 @app.post("/api/ask", response_model=AskResponse)

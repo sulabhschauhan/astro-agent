@@ -23,6 +23,8 @@ from agent.astro.nature_teaser import (NATURE_MODEL, build_nature_teaser,
                                        inject_name, llm_reading, split_hook)
 from agent.astro.pipeline import answer_question
 from agent.astro.today_facts import build_today_view
+from agent.astro.year_ahead_facts import build_year_ahead_view
+from agent.astro import year_ahead_reading
 from agent.astro.static_facts import build_static_facts
 from agent.chart_calculator import (calculate_chart, format_kundali_context,
                                     geocode_place_candidates)
@@ -185,6 +187,78 @@ def today(birth, as_of: str | None = None, user_id=None) -> dict:
             versions={"schema_version": fact_store.SCHEMA_VERSION})
     except Exception:  # noqa: BLE001 - telemetry is fail-open
         log.warning("today log_trace failed", exc_info=True)
+    return view
+
+
+def year_ahead(birth, as_of: str | None = None, user_id=None) -> dict:
+    """Varshaphal 'Year Ahead': the deterministic annual view + an optional
+    plain-English LLM reading (gated by the single readings switch). LOGIN-gated
+    but NOT credit-charged -- a free hook like today/marriage/friendship (S182);
+    the deep, corpus-grounded version is what Ask already provides.
+
+    `as_of` is the client's LOCAL date so the solar year picked is theirs.
+    Saves the profile if logged in (fail-open). Raises if the annual chart can't
+    be built so the HTTP layer can 400 it. Telemetry + reading are fail-open.
+    """
+    run_id = uuid.uuid4().hex[:16]
+    view: dict = {}
+    reading_meta: dict = {}
+    chart_id = None
+    try:
+        chart, chart_id = _chart_and_id(birth)
+        d = None
+        if as_of:
+            try:
+                d = date.fromisoformat(as_of)
+            except ValueError:
+                d = None
+        view = build_year_ahead_view(chart, as_of=d)
+        if not view:
+            raise ValueError("year-ahead view unavailable for this chart")
+        view["chart_id"] = chart_id or None
+        if user_id:
+            try:
+                accounts.save_profile(
+                    user_id, birth.name, birth.dob, birth.tob, birth.place,
+                    birth.birth_time_confident, getattr(birth, "gender", None))
+            except Exception:  # noqa: BLE001 - best-effort
+                log.warning("year_ahead save_profile failed", exc_info=True)
+        # ADD a plain-English reading beside the deterministic view (which always
+        # stands). ON for the pilot via the single readings switch
+        # (features.llm_readings_enabled; adds real LLM cost). Translate-the-signals,
+        # NO corpus. FAIL-OPEN: any failure leaves reading=None and the view intact.
+        view["reading"] = None
+        if features.llm_readings_enabled():
+            t0 = time.perf_counter()
+            try:
+                reading = year_ahead_reading.llm_year_ahead_reading(view)
+                view["reading"] = reading
+                elapsed = round(time.perf_counter() - t0, 2)
+                reading_meta = {"ok": True, "elapsed_s": elapsed,
+                                "sections": len(reading["sections"]),
+                                "model": reading.get("model")}
+                log.info("year_ahead reading OK: run_id=%s elapsed=%.2fs sections=%d "
+                         "model=%s", run_id, elapsed, len(reading["sections"]),
+                         reading.get("model"))
+            except Exception:  # noqa: BLE001 -- additive; never break the response
+                elapsed = round(time.perf_counter() - t0, 2)
+                reading_meta = {"ok": False, "elapsed_s": elapsed}
+                log.warning("year_ahead reading failed after %.2fs; serving "
+                            "deterministic view (run_id=%s)", elapsed, run_id,
+                            exc_info=True)
+    finally:
+        try:
+            trace_log.log_trace(
+                run_id, "[year_ahead]",
+                {"year_ahead": {"year": view.get("year"),
+                                "theme": (view.get("theme") or {}).get("lord"),
+                                "reading": reading_meta or None}},
+                None, chart_id=chart_id or None, user_id=user_id,
+                versions={"schema_version": fact_store.SCHEMA_VERSION})
+        except Exception:  # noqa: BLE001 - telemetry is fail-open
+            log.warning("year_ahead log_trace failed", exc_info=True)
+    view.pop("_varshaphal", None)  # internal reading input; never sent to the client
+    view["run_id"] = run_id
     return view
 
 
