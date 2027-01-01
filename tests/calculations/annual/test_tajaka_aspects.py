@@ -183,3 +183,64 @@ def test_speeds_override_the_retrograde_flag():
     # sign carries it) and no pair is marked provisional.
     r = compute_tajaka_aspects(PTS_2027, speeds=_DIRECT, retrograde=RETRO_2027)
     assert r.retro_provisional == ()
+
+
+# --------------------------------------------------------------------------- #
+# (C) RADDA -- Raman Varshaphal Ch.VII §63 (Raddhayoga)                          #
+# "A planet in retrogression or combustion and within the fold of Ravi's        #
+#  Deepthamsa, when causing an Iddasalayoga, will be utterly powerless ...       #
+#  so that instead of Iddasalayoga Raddhayoga is produced."                      #
+# Combustion orb = the Sun's own deeptamsa (15 deg), per the book's wording.     #
+# --------------------------------------------------------------------------- #
+
+def _sep_deg(a, b):
+    d = abs(a - b) % 360.0
+    return min(d, 360.0 - d)
+
+
+def test_combust_saturn_makes_venus_saturn_radda(res):
+    # Su Pi 22.52, Sa Pi 23.32 -> Saturn is 0.8 deg from the Sun, inside the
+    # Sun's 15-deg deeptamsa -> combust. Ve-Sa is an Ithasala (proven above), so
+    # Raman §63 spoils it into Radda, naming Saturn. The pair STAYS in ithasala
+    # (the deal is hard-won, not absent).
+    assert _sep_deg(PTS_2027["Sa"], PTS_2027["Su"]) <= 15.0   # Saturn combust
+    assert _pair(res.ithasala, "Ve", "Sa") is not None
+    hit = [r for r in res.radda if {r[0], r[1]} == {"Ve", "Sa"}]
+    assert hit, "Ve-Sa Ithasala should be Radda (Saturn combust)"
+    assert "Sa" in hit[0][2] and "combust" in hit[0][2]
+
+
+def test_radda_entries_are_all_ithasala_pairs(res):
+    ith = {frozenset((p.a, p.b)) for p in res.ithasala}
+    for a, b, _why in res.radda:
+        assert frozenset((a, b)) in ith
+
+
+def test_every_radda_names_a_retrograde_or_combust_planet(res):
+    sun = PTS_2027["Su"]
+    for a, b, _why in res.radda:
+        spoiled = any(
+            (nm in RETRO_2027) or (nm != "Su" and _sep_deg(PTS_2027[nm], sun) <= 15.0)
+            for nm in (a, b)
+        )
+        assert spoiled, f"{a}-{b} flagged Radda with no retrograde/combust planet"
+
+
+def test_radda_from_real_retrograde_speed():
+    # Su-Ma is applying with all-direct speeds (test_sun_mars_is_ithasala...).
+    # Make Mars retrograde: Mars is the MORE-advanced planet, so a negative speed
+    # keeps the gap closing -> the pair stays Ithasala, but is now powerless ->
+    # Radda, named by Mars's retrograde motion (the signed-speed path, not the
+    # fallback `retrograde` arg).
+    base = compute_tajaka_aspects(PTS_2027, speeds=_DIRECT)
+    assert _pair(base.ithasala, "Su", "Ma") is not None
+    retro = dict(_DIRECT, Ma=-0.52)
+    r = compute_tajaka_aspects(PTS_2027, speeds=retro)
+    assert _pair(r.ithasala, "Su", "Ma") is not None
+    hit = [x for x in r.radda if {x[0], x[1]} == {"Su", "Ma"}]
+    assert hit and "Ma retrograde" in hit[0][2]
+
+
+def test_radda_removed_from_deferred(res):
+    # Radda is now COMPUTED, not deferred.
+    assert "radda" not in res.deferred

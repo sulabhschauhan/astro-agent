@@ -808,6 +808,13 @@ def _fact_block(chart_facts: dict, display_zone: str = tz_display.UT,
                 _v = _taj.get(_k) or []
                 if _v:
                     lines.append(f"    {_lbl}: {', '.join(_v)}.")
+            _radda = _taj.get("radda") or []
+            if _radda:
+                lines.append(
+                    f"    Radda (SPOILED Ithasala -- the applying planet is "
+                    f"retrograde or combust; the matter is NOT denied but comes "
+                    f"only after trouble and delay -- final success after trials): "
+                    f"{', '.join(_radda)}.")
             if _taj.get("direction_provisional"):
                 lines.append(
                     f"    Direction provisional (signed speeds unavailable): "

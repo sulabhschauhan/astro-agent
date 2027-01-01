@@ -48,16 +48,23 @@ RETROGRADE (ruled S169 -- best practice from the Tajika/horary literature):
     direction is unverified until speeds are plumbed. Rahu/Ketu are excluded
     from Ithasala by doctrine (no deeptamsa).
 
-    NOTE: a retrograde/combust planet ALSO spoils an otherwise-valid Ithasala
-    into *Radda* (a weakened yoga) -- that is a separate QUALITY layer, listed
-    in `deferred` (it needs combustion + dignity), not this direction layer.
+RADDA (Raman Varshaphal Ch.VII §63, Raddhayoga -- COMPUTED, a separate QUALITY
+    layer from the applying/separating direction): a planet CAUSING an Ithasala
+    that is RETROGRADE, or COMBUST (within the Sun's own 15-deg deeptamsa --
+    the book's literal "within the fold of Ravi's Deepthamsa"), is powerless to
+    deliver, so the Ithasala is spoiled into Radda. The matter is NOT denied --
+    "final success after much trouble and trials". Surfaced as `radda` (the pair
+    stays in `ithasala`; radda annotates WHICH applying deals are hard-won).
+    The book fixes the combustion orb at the Sun's deeptamsa (15 deg), so the
+    general per-planet combustion orbs (core/combustion.py) are deliberately
+    NOT used here -- the source defines the rule for this yoga.
 
 NOT in scope here (recorded, not silently dropped):
-    * radda, duhphali-kutta  -- need dignity + combustion + pancha-vargeeya
-      bala; those engines exist in the project but wiring them is a separate
-      step.
+    * duhphali-kutta  -- needs dignity + pancha-vargeeya bala; those engines
+      exist in the project but wiring them is a separate step.
     * gairi-kamboola, khallasara -- unimplemented upstream in PyJHora itself
-      (they `return None`); not ported rather than invented.
+      (they `return None`); khallasara additionally needs the lagna lord. Not
+      ported rather than invented.
 """
 from __future__ import annotations
 
@@ -73,6 +80,9 @@ _NODES = frozenset((7, 8))
 
 # deeptamsa orb (degrees) per classical planet id -- PyJHora const.deeptaamsa_of_planets
 _DEEPTAMSA = {0: 15.0, 1: 12.0, 2: 8.0, 3: 7.0, 4: 9.0, 5: 7.0, 6: 9.0}
+# Ravi's (Sun's) deeptamsa -- the combustion orb Raman Varshaphal §63 fixes for
+# Radda ("within the fold of Ravi's Deepthamsa"), NOT the per-planet combustion orbs.
+_SUN_DEEPTAMSA = _DEEPTAMSA[0]
 
 # speed order slowest->fastest; a higher index == faster -- PyJHora const.order_of_planets_by_speed
 _SPEED_ORDER = [6, 7, 8, 4, 2, 0, 5, 3, 1]
@@ -111,9 +121,9 @@ class TajakaAspects:
     kamboola_pairs: tuple[tuple[str, str], ...] = ()  # Moon-involved ithasala pairs
     ishkavala: bool = False
     induvara: bool = False
+    radda: tuple[tuple[str, str, str], ...] = ()  # (a, b, reason) -- spoiled ithasala
     retro_provisional: tuple[tuple[str, str], ...] = ()
-    deferred: tuple[str, ...] = ("radda", "duhphali_kutta",
-                                 "gairi_kamboola", "khallasara")
+    deferred: tuple[str, ...] = ("duhphali_kutta", "gairi_kamboola", "khallasara")
 
 
 # --------------------------------------------------------------------------- #
@@ -251,6 +261,7 @@ def compute_tajaka_aspects(pts: dict, speeds: dict | None = None,
                              for x, y in ith_ids if 1 in (x, y)),
         ishkavala=_house_occupation(rasi, _sign(pts["La"]), {0, 1, 3, 4, 6, 7, 9, 10}),
         induvara=_house_occupation(rasi, _sign(pts["La"]), {2, 5, 8, 11}),
+        radda=_radda(pts, ith_t, spd, retro_ids),
         retro_provisional=tuple(retro_prov),
     )
 
@@ -295,6 +306,46 @@ def _manahoo(inr: dict, rasi: dict, ith_ids):
             if fs < inr[ms] < fe:
                 out.append((_ID_TO_NAME[x], _ID_TO_NAME[y], _ID_TO_NAME[ms]))
     return tuple(dict.fromkeys(out))
+
+
+def _sep(a: float, b: float) -> float:
+    """Smallest angular separation (deg, 0-180) between two ecliptic longitudes."""
+    d = abs(a - b) % 360.0
+    return min(d, 360.0 - d)
+
+
+def _radda(pts: dict, ithasala, spd: dict | None, retro_ids: set) -> tuple:
+    """Raman Varshaphal Ch.VII §63 (Raddhayoga): an Ithasala-causing planet that
+    is RETROGRADE, or COMBUST (within the Sun's 15-deg deeptamsa -- the book's
+    "within the fold of Ravi's Deepthamsa"), cannot deliver, so the Ithasala is
+    spoiled into Radda (the matter still resolves, but only after trouble/delay).
+
+    Returns (a, b, reason) per spoiled Ithasala pair. Retrograde is read from the
+    signed speeds when supplied (spd: id->deg/day, <0 = retrograde), else from the
+    fallback `retro_ids`. Combustion uses the Sun's own deeptamsa (15 deg) by the
+    source's wording -- NOT the general per-planet combustion orbs. The Sun can
+    never be combust and is never flagged on that branch.
+    """
+    sun = pts.get("Su")
+    out = []
+    for ap in ithasala:
+        flags = []
+        for nm in (ap.a, ap.b):
+            pid = _NAME_TO_ID.get(nm)
+            if pid is None:
+                continue
+            retro = (spd.get(pid, 0.0) < 0.0) if spd is not None else (pid in retro_ids)
+            combust = (nm != "Su" and sun is not None and nm in pts
+                       and _sep(pts[nm], sun) <= _SUN_DEEPTAMSA)
+            if retro and combust:
+                flags.append(f"{nm} retrograde+combust")
+            elif retro:
+                flags.append(f"{nm} retrograde")
+            elif combust:
+                flags.append(f"{nm} combust")
+        if flags:
+            out.append((ap.a, ap.b, ", ".join(flags)))
+    return tuple(out)
 
 
 def _house_occupation(rasi: dict, asc_sign: int, allowed_offsets: set) -> bool:

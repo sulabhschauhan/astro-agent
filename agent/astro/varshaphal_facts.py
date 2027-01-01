@@ -226,6 +226,8 @@ def build_varshaphal_facts(chart: dict, target_year: int | None = None,
                           for m, a, b in ta.nakta],
                 "yamaya": [f"{_full.get(m, m)} links {_full.get(a, a)}+{_full.get(b, b)}"
                            for m, a, b in ta.yamaya],
+                "radda": [f"{_full.get(a, a)}-{_full.get(b, b)} ({why})"
+                          for a, b, why in ta.radda],
             }
             if ta.retro_provisional:  # only populated when speeds were unavailable
                 tajaka_out["direction_provisional"] = [
@@ -282,8 +284,11 @@ def build_varshaphal_facts(chart: dict, target_year: int | None = None,
                 "Ishrafa = separating (the matter has just passed). Direction is "
                 "computed from real signed motion, so retrograde is accounted for "
                 "(a retrograde planet that looks applying is read as separating -- "
-                "Khalasara). A retrograde/combust planet ALSO weakens an Ithasala "
-                "into Radda -- that quality layer is not yet computed."
+                "Khalasara). Radda (Raman Varshaphal §63): an applying deal whose "
+                "planet is retrograde or combust (within the Sun's deeptamsa) is "
+                "spoiled -- it is NOT denied, but comes only after trouble and "
+                "delay (final success after trials); such pairs are listed under "
+                "'radda' and stay in 'ithasala' (they are hard-won, not absent)."
             ),
             "dashas": dashas,
         }
