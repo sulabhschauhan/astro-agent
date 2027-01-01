@@ -41,6 +41,7 @@ const NAV = [
   { to: "/", label: "Your nature", short: "Nature", end: true },
   { to: "/ask", label: "Ask", short: "Ask", end: false },
   { to: "/today", label: "Today", short: "Today", end: false },
+  { to: "/year", label: "Year ahead", short: "Year", end: false },
   { to: "/friends", label: "Friendship", short: "Friends", end: false },
   { to: "/match", label: "Marriage", short: "Match", end: false },
 ] as const;
@@ -222,11 +223,13 @@ export default function App() {
   // Today = coral, Friendship = rose, Marriage = crimson.
   const tabSlug = pathname.startsWith("/today")
     ? "today"
-    : pathname.startsWith("/friends")
-      ? "friend"
-      : pathname.startsWith("/match")
-        ? "marriage"
-        : "nature";
+    : pathname.startsWith("/year")
+      ? "year"
+      : pathname.startsWith("/friends")
+        ? "friend"
+        : pathname.startsWith("/match")
+          ? "marriage"
+          : "nature";
 
   const ctx: AppCtx = {
     me,

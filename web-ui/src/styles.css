@@ -20,6 +20,7 @@
   --coral:#E07A5A; --coral-rgb:224 122 90; --coral-deep:#C25A3C;
   --rose:#CE6F88; --rose-rgb:206 111 136; --rose-deep:#AE4F6A;
   --crimson:#B5476A; --crimson-rgb:181 71 106; --crimson-deep:#8F2F4F;  /* Marriage */
+  --amber:#C89A3C; --amber-rgb:200 154 60; --amber-deep:#A07B24;  /* Year ahead */
 
   /* Default accent (teal) so the shell/header has one; [data-tab] overrides per tab */
   --accent:var(--teal); --accent-rgb:var(--teal-rgb); --accent-deep:var(--teal-deep);
@@ -60,6 +61,7 @@
 [data-tab="today"] {--accent:var(--coral);--accent-rgb:var(--coral-rgb);--accent-deep:var(--coral-deep)}
 [data-tab="friend"]{--accent:var(--rose);--accent-rgb:var(--rose-rgb);--accent-deep:var(--rose-deep)}
 [data-tab="marriage"]{--accent:var(--crimson);--accent-rgb:var(--crimson-rgb);--accent-deep:var(--crimson-deep)}
+[data-tab="year"]{--accent:var(--amber);--accent-rgb:var(--amber-rgb);--accent-deep:var(--amber-deep)}
 [data-tab]{--accent-wash:rgb(var(--accent-rgb)/.12);--accent-edge:rgb(var(--accent-rgb)/.30);--accent-glow:rgb(var(--accent-rgb)/.18)}
 * { box-sizing: border-box; }
 body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.6 var(--font-ui); }
@@ -406,3 +408,14 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
 /* a larger, more inviting input for the main feature */
 .chat .ask input { padding:12px 14px; font-size:1rem; }
 .chat .ask button { padding:12px 20px; }
+
+/* ---- Year Ahead tab (amber via [data-tab=year]) ---- */
+.ya-section + .ya-section { margin-top:14px; }
+.ya-timeline { list-style:none; margin:6px 0 0; padding:0; }
+.ya-period { display:flex; flex-direction:column; gap:2px; padding:10px 0 10px 14px;
+  border-left:2px solid var(--line); position:relative; }
+.ya-period + .ya-period { border-top:1px solid var(--line); }
+.ya-period.is-current { border-left-color:var(--accent); background:var(--accent-wash); }
+.ya-when { font-size:.82rem; color:var(--muted); font-family:var(--font-mono); }
+.ya-now { color:var(--accent-deep); font-weight:600; }
+.ya-theme { color:var(--ink); }

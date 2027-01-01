@@ -13,6 +13,7 @@ import Friendship from "./components/Friendship";
 import Marriage from "./components/Marriage";
 import RevealPanel from "./components/RevealPanel";
 import Today from "./components/Today";
+import YearAhead from "./components/YearAhead";
 
 const useApp = () => useOutletContext<AppCtx>();
 
@@ -182,6 +183,15 @@ export function TodayPage() {
   const b = c.birth ?? c.me?.profile ?? null;
   const birth = b && b.gender ? b : null;
   return <Today birth={birth} onNeedBirth={c.goReveal} />;
+}
+
+// "/year" — the Varshaphal "Year Ahead" (login-gated, S182; no credit charge).
+export function YearAheadPage() {
+  const c = useApp();
+  if (!c.me?.authenticated) return <LoginRequired c={c} what="your year ahead" />;
+  const b = c.birth ?? c.me?.profile ?? null;
+  const birth = b && b.gender ? b : null;
+  return <YearAhead birth={birth} onNeedBirth={c.goReveal} />;
 }
 
 // "/friends" — platonic compatibility (login-gated, S182; auto-fills "You" from the chart).

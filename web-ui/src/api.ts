@@ -275,6 +275,30 @@ export interface TodayResponse {
 export const today = (b: BirthDetails, as_of?: string) =>
   request<TodayResponse>("/api/today", { ...b, as_of });
 export const ask = (r: AskRequest) => request<AskResponse>("/api/ask", r);
+
+// Year Ahead (Varshaphal / annual solar-return). Login-gated, not credit-charged.
+export interface YearAheadPeriod {
+  lord: string;
+  start: string;
+  end: string;
+  phase: "current" | "future";
+  gloss?: string | null;
+}
+export interface YearAheadResponse {
+  chart_id: string | null;
+  year: number | null;
+  window: { start?: string; end?: string };
+  theme: { lord?: string; gloss?: string | null };
+  focus_area: { house?: number; sign?: string; gloss?: string | null };
+  periods: YearAheadPeriod[];
+  disclaimer: string;
+  // Plain-English reading of the view; null when the readings switch is off or
+  // the call fails (the deterministic view above still stands).
+  reading: { sections: { title: string; body: string }[]; model: string } | null;
+  run_id: string;
+}
+export const yearAhead = (b: BirthDetails, as_of?: string) =>
+  request<YearAheadResponse>("/api/year-ahead", { ...b, as_of });
 export const sendFeedback = (r: FeedbackRequest) =>
   request<{ ok: boolean }>("/api/feedback", r);
 export const searchPlaces = (q: string) =>
