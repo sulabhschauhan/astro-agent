@@ -32,6 +32,7 @@ from agent.astro.transit_facts import build_transit_facts
 from agent.astro.kp_facts import build_kp_facts
 from agent.astro.kp_significator_facts import build_kp_significator_facts
 from agent.astro.shadbala_facts import build_shadbala_facts
+from agent.astro.bhava_bala_facts import build_bhava_bala_facts
 from agent.astro.maraka_facts import build_maraka_strength_facts
 from agent.astro.protective_facts import build_protective_facts
 from agent.astro.ashtakavarga_facts import build_ashtakavarga_facts
@@ -109,6 +110,12 @@ def build_static_facts(chart: dict) -> dict:
     except Exception as exc:  # noqa: BLE001 -- longevity enrichment costs only itself
         logger.warning("maraka strength/protective unavailable: %s: %s",
                        type(exc).__name__, exc)
+    # BHAVA BALA (A1): six-fold HOUSE strength, restated from
+    # calculations/strength/bhava_bala (validated 48/48 houses vs AstroSage).
+    # Computes its own inputs (shadbala totals + Porphyry cusps + planet lons),
+    # so it is independent of compose order; fail-soft costs only this key.
+    # GROWTH CONTRACT: "bhava_bala" is in capability_gate.FACT_BLOCK_PROVIDES.
+    _compose(facts, "bhava_bala", lambda: build_bhava_bala_facts(_chart))
     _compose(facts, "ashtakavarga", lambda: build_ashtakavarga_facts(_chart))
     _compose(facts, "jaimini", lambda: build_jaimini_facts(_chart))
     _compose(facts, "divisional", lambda: build_divisional_facts(_chart))

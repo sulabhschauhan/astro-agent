@@ -65,6 +65,7 @@ _MUST = (
     "dasha_periods",       # Vimshottari MD + AD tree
     "transits",            # per-antardasha Saturn gochara + Sade Sati phase
     "shadbala",            # six-fold strength
+    "bhava_bala",          # six-fold HOUSE strength (A1)
     "ashtakavarga",        # SAV / BAV
     "jaimini",             # chara karakas + Arudha/Upapada
     "divisional",          # domain vargas (D10/D7/...)

@@ -688,8 +688,8 @@ def vocabulary_prompt(facts: dict | None = None) -> str:
         "it out.",
         "",
         "`unfittable` is ONLY for a concept with no predicate type at all: Karakamsa, "
-        "Arudha, combustion, planetary war, shadbala, avasthas, special lagnas, "
-        "degrees or orbs. Give the note: {\"type\": \"unfittable\", \"note\": \"<the "
+        "Arudha, combustion, planetary war, shadbala, bhava bala, avasthas, special "
+        "lagnas, degrees or orbs. Give the note: {\"type\": \"unfittable\", \"note\": \"<the "
         "concept that has no type>\"} and still make the claim. That is honest and it "
         "is counted; inventing a near-miss predicate is not.",
         "",

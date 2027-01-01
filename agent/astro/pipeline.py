@@ -316,6 +316,27 @@ def _fact_block(chart_facts: dict, display_zone: str = tz_display.UT,
         if _cav:
             lines.append(_cav)
 
+    # BHAVA BALA (A1). Six-fold HOUSE strength -- which life-areas (houses) are
+    # fortified vs weak -- aggregated and validated in agent/calculations/
+    # strength/bhava_bala (bhava_drishti 48/48 houses vs AstroSage), composed
+    # onto chart_facts by the caller like shadbala. Declared `unfittable`: no
+    # verification predicate, no gate Requirement -- additive house-strength
+    # context. GROWTH CONTRACT: "bhava_bala" is in FACT_BLOCK_PROVIDES.
+    bb = chart_facts.get("bhava_bala") or {}
+    bb_houses = bb.get("houses") or {}
+    if bb_houses:
+        lines.append("")
+        lines.append("House strength (Bhava Bala), in Rupas, ranked 1 (strongest) "
+                     "to 12 (weakest) -- which life-areas are best/least fortified:")
+        for _h, _row in sorted(bb_houses.items(), key=lambda kv: kv[1]["rank"]):
+            lines.append(f"  House {_h}: {_row['rupa']} Rupas, rank {_row['rank']}/12")
+        _bstrong = bb.get("strongest"); _bweak = bb.get("weakest")
+        if _bstrong and _bweak:
+            lines.append(f"Strongest house: {_bstrong}. Weakest house: {_bweak}.")
+        _bcav = bb.get("caveat")
+        if _bcav:
+            lines.append(_bcav)
+
     # ASHTAKAVARGA (point 1 wiring). Sarvashtakavarga (SAV) bindus per house +
     # each planet's own Bhinnashtakavarga (BAV), aggregated and oracle-validated
     # in agent/calculations/ashtakavarga (48/48 houses vs AstroSage, S54),

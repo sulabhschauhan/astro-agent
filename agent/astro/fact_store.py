@@ -66,7 +66,11 @@ __all__ = ["SCHEMA_VERSION", "DEFAULT_CACHE_DIR", "chart_cache_key",
 #       the quality tag would silently never appear; bump forces a rebuild so the
 #       tag is present. (The ranking's capacity weighting uses `ratio`, already in
 #       v8, so that half works on a stale file; only the quality tag needs this.)
-SCHEMA_VERSION = 9
+#   v9 -> v10 (A1): ADDED the "bhava_bala" fact class (six-fold HOUSE strength,
+#       composed by agent.astro.bhava_bala_facts). A v9 file lacks the key, so
+#       the House-strength section would silently never render; bump forces a
+#       rebuild so the new block is present.
+SCHEMA_VERSION = 10
 
 # MUST be listed in .gitignore -- real birth data is never committed.
 DEFAULT_CACHE_DIR = os.path.join("data", "fact_cache")

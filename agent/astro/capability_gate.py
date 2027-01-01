@@ -103,6 +103,12 @@ FACT_BLOCK_PROVIDES: frozenset[str] = frozenset({
                            # composed by agent.astro.shadbala_facts. Additive
                            # context; a declared `unfittable` concept
                            # (predicates.py) -- no predicate, no Requirement.
+    "bhava_bala",         # six-fold HOUSE strength (Bhava Bala totals: which
+                           # life-areas are fortified/weak), composed by
+                           # agent.astro.bhava_bala_facts (A1, restate of
+                           # calculations/strength/bhava_bala). Additive context;
+                           # a declared `unfittable` concept -- no predicate, no
+                           # Requirement, same posture as shadbala/ashtakavarga.
     "ashtakavarga",       # SAV bindus per house + per-planet BAV, composed by
                            # agent.astro.ashtakavarga_facts. Additive house-strength
                            # context; no predicate (unfittable), no Requirement.
