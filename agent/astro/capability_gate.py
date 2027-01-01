@@ -99,6 +99,13 @@ FACT_BLOCK_PROVIDES: frozenset[str] = frozenset({
                            # posture as "yogas" -- no REQUIREMENT references it; it
                            # exists to corroborate WHICH dasha window a dated event
                            # falls in, not to gate any question on its own.
+    "current_transits",    # present-sky CONTEXT (A3): where the slow planets
+                           # (Saturn/Jupiter/Rahu/Ketu) are NOW relative to the
+                           # natal chart, composed at ANSWER time by
+                           # agent.astro.current_transit_facts. Additive context;
+                           # no predicate, no Requirement. NEVER a timing ranker
+                           # (S187) and distinct from "transits" (the per-AD
+                           # gochara the ranker reads).
     "shadbala",           # six-fold planetary strength (Shadbala totals),
                            # composed by agent.astro.shadbala_facts. Additive
                            # context; a declared `unfittable` concept

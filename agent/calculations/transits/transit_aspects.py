@@ -21,6 +21,7 @@ LOCKED DECISIONS (Session 20):
 
 from dataclasses import dataclass
 
+from agent.calculations.core.aspects import signs_aspected_by
 from agent.calculations.transits.gochara import TransitSnapshot
 
 # Exists ONLY to bridge TransitPlacement's integer-sign convention (1-12) to
@@ -45,19 +46,39 @@ class TransitAspect:
 def compute_transit_aspects(
     snapshot: TransitSnapshot, natal_placements: tuple
 ) -> tuple[TransitAspect, ...]:
-    """Compute aspects cast by transit planets in `snapshot` onto natal
-    placements. Returns tuple of all aspect events found.
+    """Compute the graha drishti cast by each transit planet in `snapshot`
+    onto each natal placement.
 
-    Type of natal_placements left intentionally loose for now -- will be
-    tightened at P2.2.3 prompt time once we know whether natal placements
-    come from chart_calculator's dict-based output or a future dataclass
-    equivalent.
+    natal_placements: a tuple of ``(target_type, target_label, sign_name)``
+      triples, where target_type is ``"natal_planet"`` or ``"natal_house"``,
+      target_label is the planet name or the house number (as str), and
+      sign_name is the canonical rasi ("Aries".."Pisces") the target occupies.
+      The CALLER (the composer) owns building this from the natal chart; this
+      module only runs the drishti math and the int->sign-name bridge.
 
-    Raises:
-        NotImplementedError: pending P2.2.3 implementation.
+    Returns a tuple of TransitAspect in (transit-planet x natal-placement)
+    order. Occupancy/conjunction is NOT a drishti (a planet does not aspect
+    its own sign, so a transit planet sitting ON a natal point never appears
+    here) -- the caller surfaces same-sign occupancy separately (the S197-era
+    recon's conjunction trap).
+
+    Faithful to the Session-20 lock: all 9 grahas in `snapshot` cast (nodes
+    included, Rahu/Ketu via the 5/7/9 rule baked into signs_aspected_by); the
+    math is reused from core.aspects, never reimplemented here.
     """
-    # TODO(P2.2.3): wire to agent.calculations.core.aspects
-    # (signs_aspected_by / does_planet_aspect_sign / aspects_between) for
-    # the actual drishti math; this module stays wiring-only per the locked
-    # design above.
-    raise NotImplementedError("P2.2.3 — pending implementation; design locked Session 20")
+    out: list[TransitAspect] = []
+    for tp in snapshot.placements:
+        tp_sign_name = SIGN_NAMES[tp.sign - 1]
+        aspected = set(signs_aspected_by(tp.planet_name, tp_sign_name))
+        tp_idx = tp.sign - 1
+        for target_type, target_label, sign_name in natal_placements:
+            if sign_name in aspected:
+                t_idx = SIGN_NAMES.index(sign_name)
+                out.append(TransitAspect(
+                    aspecting_planet=tp.planet_name,
+                    aspecting_sign=tp.sign,
+                    target_type=target_type,
+                    target_label=target_label,
+                    aspect_house_number=((t_idx - tp_idx) % 12) + 1,
+                ))
+    return tuple(out)

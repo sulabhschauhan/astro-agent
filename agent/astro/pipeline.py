@@ -1239,6 +1239,38 @@ def _fact_block(chart_facts: dict, display_zone: str = tz_display.UT,
             + _kp_parts + "."
         )
 
+    # CURRENT TRANSITS (A3) -- present-sky CONTEXT, guarded on presence. This is
+    # an ANSWER-TIME fact (absent from the static/cached block), so a legacy/
+    # cached facts dict that lacks it renders byte-identically. Slow planets
+    # only; it describes the present climate and is NEVER a timing signal (S187).
+    # GROWTH CONTRACT: "current_transits" is in FACT_BLOCK_PROVIDES.
+    ct = chart_facts.get("current_transits") or {}
+    ct_list = ct.get("transits") or []
+    if ct_list:
+        lines.append("")
+        lines.append(
+            f"CURRENT TRANSITS (where the slow planets are NOW, as of "
+            f"{ct.get('as_of')}) -- present conditions ONLY, the climate of this "
+            "period; NOT a schedule, and NOT to be used to time or rank when "
+            "events happen:")
+        for t in ct_list:
+            retro = " (retrograde)" if t.get("retrograde") else ""
+            parts = [f"  {t['planet']}{retro} is transiting {t['sign']} -- house "
+                     f"{t['house_from_lagna']} from your Ascendant, house "
+                     f"{t['house_from_moon']} from your Moon"]
+            if t.get("conjunct_natal"):
+                parts.append("sitting with your natal "
+                             + ", ".join(t["conjunct_natal"]))
+            if t.get("aspects_natal_planets"):
+                parts.append("aspecting your natal "
+                             + ", ".join(t["aspects_natal_planets"]))
+            if t.get("aspects_natal_houses"):
+                parts.append("casting its aspect on houses "
+                             + ", ".join(str(h) for h in t["aspects_natal_houses"]))
+            lines.append("; ".join(parts) + ".")
+        if ct.get("note"):
+            lines.append(ct["note"])
+
     return "\n".join(lines)
 
 
@@ -1428,6 +1460,22 @@ def answer_question(
             if _vp:
                 chart_facts = {**chart_facts, "varshaphal": _vp}
         except Exception:  # noqa: BLE001 -- varshaphal is additive; never fatal
+            pass
+
+    # CURRENT TRANSITS (A3). Present-sky CONTEXT: where the slow planets (Saturn/
+    # Jupiter/Rahu/Ketu) are right now relative to the natal chart. DATED, so
+    # composed HERE at answer time like varshaphal -- NEVER in build_static_facts
+    # (the fact_store cache would serve a STALE "current" sky, the S157 lesson).
+    # CONTEXT ONLY: S187 proved transit is not a timing ranker, so this is NEVER
+    # written into chart_facts["transits"] and NEVER passed to timing_ranker.
+    # Fail-soft; lazy import keeps the non-dated tests importable without swisseph.
+    if chart is not None:
+        try:
+            from agent.astro.current_transit_facts import build_current_transit_facts
+            _ct = build_current_transit_facts(chart, chart_facts)
+            if _ct:
+                chart_facts = {**chart_facts, "current_transits": _ct}
+        except Exception:  # noqa: BLE001 -- current transits are additive; never fatal
             pass
     _lap("muhurta")
 

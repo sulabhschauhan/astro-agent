@@ -50,7 +50,7 @@ def test_fact_block_provides_matches_what_pipeline_actually_renders():
         "dasha section must be guarded on presence")
     assert CG.FACT_BLOCK_PROVIDES == frozenset(
         {"ascendant_sign", "lord_house_map", "planet_positions", "house_lords",
-         "aspects", "dignity", "navamsa", "yogas", "dasha_periods", "transits", "shadbala", "bhava_bala", "ashtakavarga", "jaimini", "divisional",
+         "aspects", "dignity", "navamsa", "yogas", "dasha_periods", "transits", "current_transits", "shadbala", "bhava_bala", "ashtakavarga", "jaimini", "divisional",
          "muhurta", "lucky_unlucky",
          "ingress", "combustion", "masa", "friendship", "yogini", "narayana",
          "ashtottari", "varshaphal", "life_context", "maraka",
