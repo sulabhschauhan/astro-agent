@@ -192,6 +192,7 @@ export interface MarriageCompatResponse {
   mindful_areas: { label: string; line: string }[];
   mangal: { who: string; status: string; line: string }[];
   mangal_note: string | null;
+  mangal_explainer: string | null;
   caveats: string[];
   people: { a?: Person; b?: Person };
   // S182 #4: grounded, non-fatalistic per-koota LLM reading; null when not enabled.

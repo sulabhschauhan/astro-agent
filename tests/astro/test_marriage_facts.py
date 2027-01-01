@@ -71,6 +71,40 @@ def test_uncertain_time_caveat(charts):
     assert any("birth time is uncertain" in c for c in v["caveats"])
 
 
+def _mangal_facts(a_status, b_status, mutual):
+    """Minimal facts dict for render-only tests of the Mangal framing."""
+    def mv(st):
+        return {"status": st, "line": "L", "has_dosha": st != "clear",
+                "is_cancelled": st == "softened"}
+    return {
+        "total_score": 18, "max_score": 36, "band": "Marginal match",
+        "kootas": [], "doshas": [],
+        "mangal": {"a": mv(a_status), "b": mv(b_status), "mutual": mutual},
+        "people": {"a": {"name": "A", "time_confident": True},
+                   "b": {"name": "B", "time_confident": True}},
+    }
+
+
+def test_mangal_explainer_present_when_relevant_absent_otherwise():
+    # explainer (the plain-language "what Manglik means") shows iff >=1 partner has it
+    v_has = render_marriage_compatibility(_mangal_facts("present", "clear", False))
+    assert v_has["mangal_explainer"] and "Manglik" in v_has["mangal_explainer"]
+    assert "never a barrier" in v_has["mangal_explainer"].lower()
+    v_none = render_marriage_compatibility(_mangal_facts("clear", "clear", False))
+    assert v_none["mangal_explainer"] is None
+
+
+def test_mutual_manglik_reframed_no_contradiction():
+    # both Manglik, neither individually cancelled -> mutual offset. The per-person
+    # lines must NOT still say "mindful"/"barrier" while the note says it's resolved.
+    v = render_marriage_compatibility(_mangal_facts("present", "present", True))
+    assert v["mangal_note"] and "offsetting" in v["mangal_note"]
+    assert all(m["status"] == "offset" for m in v["mangal"])
+    assert all("so does your partner" in m["line"] for m in v["mangal"])
+    text = " ".join(m["line"] for m in v["mangal"]).lower()
+    assert "mindful" not in text and "barrier" not in text
+
+
 def test_each_koota_surfaces_its_specific_pairing(charts):
     """The per-pairing categories the engine computes (e.g. Vashya Keeta x
     Manava) must reach the fact block -- the data the interpreter needs to

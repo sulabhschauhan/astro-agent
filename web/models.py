@@ -128,6 +128,9 @@ class MarriageCompatResponse(BaseModel):
     mindful_areas: list[Any] = Field(default_factory=list)
     mangal: list[Any] = Field(default_factory=list)
     mangal_note: Optional[str] = None
+    # Plain-language "what Mangal means" explainer for lay/non-Indian readers;
+    # null when neither partner has the pattern (marriage_facts.MANGAL_EXPLAINER).
+    mangal_explainer: Optional[str] = None
     caveats: list[str] = Field(default_factory=list)
     people: dict[str, Any] = Field(default_factory=dict)
     # reading (S182 #4): the grounded per-koota LLM reading, ON for the pilot via

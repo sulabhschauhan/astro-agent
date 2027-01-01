@@ -35,6 +35,21 @@ DISCLAIMER = (
     "and choices far beyond any chart score."
 )
 
+# Plain-language, country-neutral explanation of what "Mangal" (Manglik / Mars
+# dosha) actually IS -- for a lay reader, especially outside India, who has never
+# heard the term. Honest about its high base rate (research-verified: most charts
+# carry it under the classical rules) so it never reads as a scary verdict.
+# Shown only when the topic is relevant (at least one partner has the pattern).
+MANGAL_EXPLAINER = (
+    "About \u201cMangal\u201d: also called \u201cManglik\u201d or \u201cMars "
+    "dosha\u201d, this is a traditional Indian marriage-matching idea \u2014 when "
+    "Mars falls in certain positions in a birth chart, classical texts say it can "
+    "add intensity or friction to married life. It is very common (most charts "
+    "carry it under the classical rules), and the same texts list many conditions "
+    "that soften or cancel it. Read it as one gentle point for reflection, never "
+    "a barrier to marriage."
+)
+
 # Display order = classical order. (label with in-line gloss, what it covers).
 _KOOTA_META = {
     "Varna": ("Varna (temperament & life outlook)",
@@ -126,15 +141,15 @@ def _mangal_view(chart: dict) -> dict:
     """Restate compute_mangal_dosha for one native, framed softly."""
     m = compute_mangal_dosha(chart)
     if not m.has_dosha:
-        status, line = "clear", "No Mars-placement (Mangal) pattern noted."
+        status, line = "clear", "No Mangal (Mars) pattern in their chart."
     elif m.is_cancelled:
         status, line = "softened", (
-            "A Mars-placement (Mangal) pattern is present but classically "
-            "softened by balancing factors.")
+            "Has a Mangal (Mars) pattern, but classical factors in their own "
+            "chart soften it.")
     else:
         status, line = "present", (
-            "A Mars-placement (Mangal) pattern is present -- an area to be "
-            "mindful of, worth a conversation.")
+            "Has a Mangal (Mars) pattern -- a gentle area for reflection, not "
+            "a barrier.")
     return {
         "status": status, "line": line, "has_dosha": m.has_dosha,
         "is_cancelled": m.is_cancelled, "triggers": list(m.dosha_triggers),
@@ -222,8 +237,20 @@ def render_marriage_compatibility(facts: dict) -> dict:
                      "line": mg[s]["line"]} for s in ("a", "b")]
     mangal_note = None
     if mg["mutual"]:
-        mangal_note = ("Both charts carry the same Mars-placement pattern, which "
-                       "classical texts say balances out between the two of you.")
+        # BPHS Ch.80 v48-49: when BOTH partners carry the pattern it "ceases to
+        # have any effect". Override the per-person "gentle area" tail so the
+        # lines don't contradict the mutual-offset note below.
+        mangal_note = ("Both of you carry this same Mangal (Mars) pattern. "
+                       "Classical texts treat that as mutually offsetting -- when "
+                       "both partners have it, the concern is considered resolved.")
+        mangal_lines = [{"who": names[s], "status": "offset",
+                         "line": "Has a Mangal (Mars) pattern -- and so does your "
+                                 "partner."} for s in ("a", "b")]
+    # Plain-language explainer of WHAT Mangal means, for lay/non-Indian readers;
+    # shown only when the topic is actually relevant (>=1 partner has it).
+    mangal_explainer = (MANGAL_EXPLAINER
+                        if any(mg[s]["status"] != "clear" for s in ("a", "b"))
+                        else None)
     caveats = [DISCLAIMER]
     for s in ("a", "b"):
         if not facts["people"][s].get("time_confident"):
@@ -238,5 +265,6 @@ def render_marriage_compatibility(facts: dict) -> dict:
         "total_score": total, "max_score": mx, "band": band,
         "kootas": kootas, "mindful_areas": mindful_areas,
         "mangal": mangal_lines, "mangal_note": mangal_note,
+        "mangal_explainer": mangal_explainer,
         "caveats": caveats, "people": facts["people"],
     }

@@ -164,6 +164,9 @@ export default function Marriage({ selfBirth }: { selfBirth: BirthDetails | null
                 <strong>{m.label}</strong> — {m.line}
               </p>
             ))}
+            {result.mangal_explainer && (
+              <p className="mangal-line mangal-explainer">{result.mangal_explainer}</p>
+            )}
             {result.mangal.map((m, i) => (
               <p className="mangal-line" key={`m${i}`}>
                 <strong>{m.who}</strong> — {m.line}
