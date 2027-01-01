@@ -1239,6 +1239,21 @@ def _fact_block(chart_facts: dict, display_zone: str = tz_display.UT,
             + _kp_parts + "."
         )
 
+    # SPECIAL WEALTH LAGNAS (A4a) -- Sree + Indu points, natal + fixed, guarded
+    # on presence. GROWTH CONTRACT: "special_lagnas" is in FACT_BLOCK_PROVIDES.
+    sl = chart_facts.get("special_lagnas") or {}
+    if sl.get("sree_lagna") and sl.get("indu_lagna"):
+        _sr = sl["sree_lagna"]
+        _in = sl["indu_lagna"]
+        lines.append("")
+        lines.append(
+            "Wealth points (special lagnas), each read like a lagna for "
+            f"prosperity: Sree Lagna in {_sr['sign']} ({_sr['degree_in_sign']:g} "
+            f"deg), Indu (Dhana) Lagna in {_in['sign']} "
+            f"({_in['degree_in_sign']:g} deg).")
+        if sl.get("note"):
+            lines.append(sl["note"])
+
     # CURRENT TRANSITS (A3) -- present-sky CONTEXT, guarded on presence. This is
     # an ANSWER-TIME fact (absent from the static/cached block), so a legacy/
     # cached facts dict that lacks it renders byte-identically. Slow planets

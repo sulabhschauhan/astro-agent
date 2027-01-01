@@ -116,6 +116,11 @@ FACT_BLOCK_PROVIDES: frozenset[str] = frozenset({
                            # calculations/strength/bhava_bala). Additive context;
                            # a declared `unfittable` concept -- no predicate, no
                            # Requirement, same posture as shadbala/ashtakavarga.
+    "special_lagnas",     # Sree Lagna + Indu (Dhana) Lagna -- classical WEALTH
+                           # points, composed by agent.astro.special_lagna_facts
+                           # (A4a, restate of calculations/jaimini/wealth_lagnas,
+                           # oracle-validated). Additive context; a declared
+                           # `unfittable` concept -- no predicate, no Requirement.
     "ashtakavarga",       # SAV bindus per house + per-planet BAV, composed by
                            # agent.astro.ashtakavarga_facts. Additive house-strength
                            # context; no predicate (unfittable), no Requirement.

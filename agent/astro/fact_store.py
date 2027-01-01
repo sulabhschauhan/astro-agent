@@ -70,7 +70,10 @@ __all__ = ["SCHEMA_VERSION", "DEFAULT_CACHE_DIR", "chart_cache_key",
 #       composed by agent.astro.bhava_bala_facts). A v9 file lacks the key, so
 #       the House-strength section would silently never render; bump forces a
 #       rebuild so the new block is present.
-SCHEMA_VERSION = 10
+#   v10 -> v11 (A4a): ADDED the "special_lagnas" fact class (Sree + Indu wealth
+#       points, composed by agent.astro.special_lagna_facts). A v10 file lacks
+#       the key; bump forces a rebuild so the wealth-points section is present.
+SCHEMA_VERSION = 11
 
 # MUST be listed in .gitignore -- real birth data is never committed.
 DEFAULT_CACHE_DIR = os.path.join("data", "fact_cache")

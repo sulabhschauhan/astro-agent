@@ -33,6 +33,7 @@ from agent.astro.kp_facts import build_kp_facts
 from agent.astro.kp_significator_facts import build_kp_significator_facts
 from agent.astro.shadbala_facts import build_shadbala_facts
 from agent.astro.bhava_bala_facts import build_bhava_bala_facts
+from agent.astro.special_lagna_facts import build_special_lagna_facts
 from agent.astro.maraka_facts import build_maraka_strength_facts
 from agent.astro.protective_facts import build_protective_facts
 from agent.astro.ashtakavarga_facts import build_ashtakavarga_facts
@@ -116,6 +117,8 @@ def build_static_facts(chart: dict) -> dict:
     # so it is independent of compose order; fail-soft costs only this key.
     # GROWTH CONTRACT: "bhava_bala" is in capability_gate.FACT_BLOCK_PROVIDES.
     _compose(facts, "bhava_bala", lambda: build_bhava_bala_facts(_chart))
+    # SPECIAL WEALTH LAGNAS (A4a): Sree + Indu points, natal + fixed -> static.
+    _compose(facts, "special_lagnas", lambda: build_special_lagna_facts(_chart))
     _compose(facts, "ashtakavarga", lambda: build_ashtakavarga_facts(_chart))
     _compose(facts, "jaimini", lambda: build_jaimini_facts(_chart))
     _compose(facts, "divisional", lambda: build_divisional_facts(_chart))
