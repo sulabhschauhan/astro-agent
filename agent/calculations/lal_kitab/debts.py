@@ -22,14 +22,17 @@ from typing import Mapping
 # Goswami Ch.6 main debt table. Each entry: the debt-planet's trigger houses,
 # the "enemy" planet(s) that must be conjunct, the debt name, and the source
 # page. `father=True` marks the row whose verdict is deferred to Stage 1.
-# NOTE: ONE enemy-set is flagged `_ocr_check` -- the Sun (Personal Debt) row,
-# where the 1952 print OCR'd ambiguously ("Venus or Sun Rahu-Ketu"), read here
-# as {Venus, Rahu, Ketu}. It is the transcription case to human-verify vs p.132.
+# NOTE: the Sun (Personal Debt) enemy-set was the one `_ocr_check` case -- the
+# main-table cell prints garbled ("Venus or Sun Rahu-Ketu", p.134; the stray
+# "Sun" is a print artifact, the Sun cannot be its own conjunct-enemy). RESOLVED
+# S201 by reading the book directly: it is {Venus, Rahu, Ketu} in H5, corroborated
+# by the clean parallel Second-Degree Father table (p.136: "Venus, Rahu, Ketu in
+# No.5"). Flag cleared; value unchanged (it was already correct).
 _DEBT_RULES: dict[str, dict] = {
     "Jupiter": {"houses": {2, 5, 9, 12}, "enemies": {"Venus", "Mercury"},
                 "debt": "Debt to Father", "page": 132, "father": True},
     "Sun":     {"houses": {5}, "enemies": {"Venus", "Rahu", "Ketu"},
-                "debt": "Personal Debt", "page": 132, "_ocr_check": True},
+                "debt": "Personal Debt", "page": 132},
     "Moon":    {"houses": {4}, "enemies": {"Ketu"},
                 "debt": "Debt to Mother", "page": 133},
     "Venus":   {"houses": {2, 7}, "enemies": {"Sun", "Rahu", "Moon"},

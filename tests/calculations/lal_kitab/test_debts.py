@@ -58,11 +58,15 @@ def test_father_debt_is_deferred_to_an_indicator_never_a_verdict():
     assert all("Father" not in d["debt"] for d in out["debts"])
 
 
-def test_sun_row_is_flagged_for_ocr_transcription_review():
+def test_sun_personal_debt_fires_with_verified_enemy_set():
+    # Book-check RESOLVED S201: the Sun/Personal-Debt enemy set {Venus, Rahu,
+    # Ketu} in H5 was verified against the book (corroborated by the p.136
+    # Second-Degree Father table), so the `_ocr_check` flag is cleared (False).
     chart = _base(); chart.update({"Sun": 5, "Venus": 5})
     personal = [d for d in detect_debts(chart)["debts"]
                 if d["debt"] == "Personal Debt"]
-    assert personal and personal[0]["ocr_check"] is True
+    assert personal and "Venus" in personal[0]["enemy_planets"]
+    assert personal[0]["ocr_check"] is False
 
 
 def test_fail_soft_on_missing_planets():
