@@ -536,8 +536,8 @@ def _fact_block(chart_facts: dict, display_zone: str = tz_display.UT,
                     "planets give results like the blind.")
             else:
                 lines.append(
-                    "  Blind-planet chart (def 27): not by the implemented test "
-                    "(enmity branch not yet checked -- not an authoritative 'no').")
+                    "  Blind-planet chart (def 27): no (H10 not vitiated by a "
+                    "debilitated planet or a mutual-enemy blind combination).")
 
     # FRIENDSHIP (S152). Five-fold compound planetary friendship (Pancha-dha
     # maitri, PVR), composed by agent.astro.friendship_facts.build_friendship_facts

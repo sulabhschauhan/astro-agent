@@ -73,7 +73,13 @@ __all__ = ["SCHEMA_VERSION", "DEFAULT_CACHE_DIR", "chart_cache_key",
 #   v10 -> v11 (A4a): ADDED the "special_lagnas" fact class (Sree + Indu wealth
 #       points, composed by agent.astro.special_lagna_facts). A v10 file lacks
 #       the key; bump forces a rebuild so the wealth-points section is present.
-SCHEMA_VERSION = 11
+#   v11 -> v12 (S201): BUILT the Lal Kitab blind-chart ENMITY branch (def 27) --
+#       states.is_blind now also fires on a mutual-enemy "blind combination" in
+#       H10 (book's p.208 list) and its blind dict gained enemy_pairs_in_h10 /
+#       enmity_branch_checked:True. A v11 file cached `blind` from the
+#       debilitated-only branch, so a chart blind by enmity would read stale
+#       False; bump forces a rebuild so the enmity branch is applied.
+SCHEMA_VERSION = 12
 
 # MUST be listed in .gitignore -- real birth data is never committed.
 DEFAULT_CACHE_DIR = os.path.join("data", "fact_cache")

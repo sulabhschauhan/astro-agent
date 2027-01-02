@@ -226,10 +226,10 @@ def test_lal_kitab_renders_explicit_none_father_debt():
 
 
 def test_lal_kitab_renders_state_negatives_on_a_complete_clean_chart():
-    """'Capture what is firing and what is not': on a complete chart the pious
-    negative is authoritative ('no'), but the blind negative is NOT (enmity
-    branch deferred) and is reported as such, never a bare 'not blind'. Also
-    the dignity line renders with 'none' fallbacks rather than vanishing."""
+    """'Capture what is firing and what is not': on a complete chart both the pious
+    and the blind negatives are authoritative 'no' (the blind enmity branch is now
+    built, S201). Also the dignity line renders with 'none' fallbacks rather than
+    vanishing."""
     from agent.astro import pipeline
     facts = {"lord_house_map": {h: 1 for h in range(1, 13)}, "ascendant_sign": "Leo"}
     out = pipeline._fact_block(dict(facts, lal_kitab={
@@ -237,7 +237,7 @@ def test_lal_kitab_renders_state_negatives_on_a_complete_clean_chart():
         "states": {"pious": {"pious": False}, "blind": {"blind": False}},
         "father_debt": {"verdict": "none"}, "errors": []}))
     assert "Pious chart (def 29): no." in out
-    assert "not by the implemented test" in out      # blind negative is qualified
+    assert "Blind-planet chart (def 27): no" in out    # blind negative now authoritative
     assert "exalted-by-house: none" in out            # dignity renders, not hidden
 
 

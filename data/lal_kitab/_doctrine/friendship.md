@@ -1,6 +1,8 @@
 # Lal Kitab — permanent friend / enemy / neutral scheme (capture for the H10 enmity branch)
 
-**STATUS: DRAFT — pending Sulabh sign-off.** Captured S201 by reading the PDF
+**STATUS: RATIFIED + BUILT (S201).** Both ambiguities ratified by Sulabh
+(Mercury clause; Saturn = Sun/Moon/Mars, Rahu dropped). The enmity arm is built in
+`states.is_blind` (`_BLIND_COMBINATIONS`), fact_store SCHEMA 11->12. Captured S201 by reading the PDF
 directly (not OCR — the OCR dropped row 4's planet name and truncated rows).
 Source: Goswami/Vashisth "Lal Kitab", chapter "Houses and Planets", printed
 **pp.70–72** (PDF pp.89–91). NOTE: the PDF/image→printed offset is NOT constant

@@ -30,6 +30,27 @@ def test_blind_fires_on_a_debilitated_planet_in_h10():
     assert res["blind"] is True and "Jupiter" in res["planets_in_h10"]
 
 
-def test_blind_enmity_branch_is_flagged_deferred():
+def test_blind_enmity_branch_is_now_checked():
     dg = chart_dignities(SULABH)["dignities"]
-    assert is_blind(SULABH, dg)["enmity_branch_checked"] is False
+    assert is_blind(SULABH, dg)["enmity_branch_checked"] is True
+
+
+def test_blind_fires_on_mutual_enemy_combination_in_h10():
+    # Canonical case: Sun + Saturn conjoined in H10 -> blind (p.208 footnote (a),
+    # corroborated by the Saturn-in-H10 reading p.574).
+    chart = {"Sun": 10, "Saturn": 10, "Moon": 1, "Mars": 2, "Mercury": 3,
+             "Jupiter": 4, "Venus": 5, "Rahu": 6, "Ketu": 12}
+    res = is_blind(chart, chart_dignities(chart)["dignities"])
+    assert res["blind"] is True
+    assert "Saturn+Sun" in res["enemy_pairs_in_h10"]
+
+
+def test_saturn_rahu_in_h10_do_not_fire_blind():
+    # Ratified S201: Saturn's blind co-planets are {Sun, Moon, Mars}, NOT Rahu --
+    # the book's own friendship table makes Saturn-Rahu friends. So Saturn+Rahu
+    # alone in H10 must NOT raise a blind combination (guards the Rahu->Mars fix).
+    chart = {"Saturn": 10, "Rahu": 10, "Sun": 1, "Moon": 2, "Mars": 3,
+             "Mercury": 4, "Jupiter": 5, "Venus": 6, "Ketu": 12}
+    res = is_blind(chart, chart_dignities(chart)["dignities"])
+    assert res["enemy_pairs_in_h10"] == []
+    assert res["blind"] is False
