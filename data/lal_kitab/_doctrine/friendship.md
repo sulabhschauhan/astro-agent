@@ -96,11 +96,12 @@ Source 2 — Saturn in H.No.10, "Malefic Effects", printed **p.574** (verbatim):
 
 ### The enumerated blind-combination pairs (both members conjoined in H10)
 Read by SUBJECT planet + the co-planets the book names:
-- **Venus** + {Jupiter, Sun, Moon, Rahu}        — clause 2, unambiguous
-- **Saturn** + {Sun, Moon, Rahu}                — clause 3; **+ Mars** per Source 2 (p.574)
-- **Rahu** + {Sun, Moon, Mars, Jupiter}         — clause 4, unambiguous
-- **Ketu** + {Sun, Moon, Mars}                  — clause 5, unambiguous
-- **Mercury** + {Jupiter, Moon, Mars}           — clause 1 (**AMBIGUOUS** — see flag)
+- **Venus** + {Jupiter, Sun, Moon, Rahu}        — clause 2, verbatim
+- **Saturn** + {Sun, Moon, Mars}                — clause 3; p.208 prints "Rahu" but that
+  is the outlier vs the book's own table + p.574 + external sources → Mars (see §D.2)
+- **Rahu** + {Sun, Moon, Mars, Jupiter}         — clause 4, verbatim
+- **Ketu** + {Sun, Moon, Mars}                  — clause 5, verbatim
+- **Mercury** + {Jupiter, Moon, Mars}           — clause 1, CONFIRMED (Sulabh, S201)
 
 Key consequences:
 - This is a DISTINCT enumeration, broader/other than §A's item-12 table (e.g. §A's
@@ -110,21 +111,30 @@ Key consequences:
   A symmetric-from-§A test would have MISSED it — the reason the self-invented
   approach was unsafe.
 
-### Two residual ambiguities for the sign-off gate (Sulabh has the physical book)
-1. **Clause 1** prints tersely as "With Jupiter Moon or Mars with Mercury". Best
-   structural parse (table-consistent): **Mercury + {Jupiter, Moon, Mars}**. Needs a
-   book-eye confirm of the intended grouping before it drives code.
-2. **Saturn co-planet — Mars vs Rahu**: footnote (a) says Saturn+{Sun,Moon,Rahu};
-   the p.574 Saturn chapter says Saturn+{Sun,Mars,Moon}. Safe union =
-   Saturn+{Sun, Moon, Mars, Rahu}. Confirm.
+### Residual ambiguities — status
+1. **Clause 1** "With Jupiter Moon or Mars with Mercury" → **RESOLVED (Sulabh
+   confirmed S201): Mercury + {Jupiter, Moon, Mars}.**
+2. **Saturn co-planet — Mars vs Rahu → RECOMMEND Mars (drop the p.208 "Rahu"),
+   pending Sulabh's final ratify.** p.208 verbatim genuinely prints "Saturn with
+   Sun, Moon or Rahu" (re-verified, not an OCR error), BUT four independent lines
+   say the third enemy is MARS, not Rahu:
+   - This book's OWN item-12 table (§A): Saturn's *Friends* include Rahu; Rahu's
+     *Friends* include Saturn → Saturn–Rahu are MUTUAL FRIENDS, so they cannot form
+     a "mutual-enemy" blind pair. Saturn's listed enemy is Moon (+ Sun via item-9).
+   - This book's OWN Saturn-in-H10 reading (p.574, the def-27 cross-ref target):
+     "If Sun, **Mars** or Moon are with Saturn, all planets will become blind."
+   - External consensus (astrosage/vaastuinternational/astrobix LK): Saturn —
+     Enemies = Sun, Moon, **Mars**; Friends = Mercury, Venus, Rahu.
+   So the single p.208 "Rahu" is the outlier → read as a misprint for "Mars".
+   Charter-safe (fail-to-zero): a friendly Saturn–Rahu pair should not raise a
+   false "blind chart". **Chosen value: Saturn + {Sun, Moon, Mars}.**
 
 ---
 
 ## E. Build plan AFTER sign-off (not yet built)
 1. Add `_BLIND_COMBINATIONS` (the §D enumerated pairs) as parameters-in-code in a
-   leaf module — NOT derived from §A. Start with the four UNAMBIGUOUS subjects
-   (Venus, Saturn incl. Mars∪Rahu, Rahu, Ketu); hold the Mercury clause until
-   ambiguity 1 is confirmed (fail-to-zero — omit rather than guess).
+   leaf module — NOT derived from §A. Mercury clause CONFIRMED; Saturn=Sun/Moon/Mars
+   pending Sulabh's final ratify (§D.2) — build all five subjects once Saturn is set.
 2. `states.is_blind`: add the enmity arm — if BOTH members of any listed pair are
    posited in H10 → blind=True; flip `enmity_branch_checked` to True. Keep the
    existing debilitated-planet arm.
