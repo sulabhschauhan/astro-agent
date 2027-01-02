@@ -226,6 +226,9 @@ def build_varshaphal_facts(chart: dict, target_year: int | None = None,
                           for m, a, b in ta.nakta],
                 "yamaya": [f"{_full.get(m, m)} links {_full.get(a, a)}+{_full.get(b, b)}"
                            for m, a, b in ta.yamaya],
+                "manahu": [f"{_full.get(a, a)}-{_full.get(b, b)} "
+                           f"(obstructed by {_full.get(ms, ms)})"
+                           for a, b, ms in ta.manahoo],
                 "radda": [f"{_full.get(a, a)}-{_full.get(b, b)} ({why})"
                           for a, b, why in ta.radda],
             }
@@ -288,7 +291,14 @@ def build_varshaphal_facts(chart: dict, target_year: int | None = None,
                 "planet is retrograde or combust (within the Sun's deeptamsa) is "
                 "spoiled -- it is NOT denied, but comes only after trouble and "
                 "delay (final success after trials); such pairs are listed under "
-                "'radda' and stay in 'ithasala' (they are hard-won, not absent)."
+                "'radda' and stay in 'ithasala' (they are hard-won, not absent). "
+                "Companion yogas qualify an Ithasala: Kamboola (the Moon is in the "
+                "applying pair) reinforces it; Nakta (a faster third planet links "
+                "two planets that do not directly connect) and Yamaya (a slower "
+                "third planet links them) bring the matter about through an "
+                "intermediary; Manahu (Mars or Saturn within the faster planet's "
+                "orb) obstructs it. Interpret each via the retrieved Tajika "
+                "companion-yoga doctrine."
             ),
             "dashas": dashas,
         }

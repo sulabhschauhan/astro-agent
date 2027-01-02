@@ -802,9 +802,17 @@ def _fact_block(chart_facts: dict, display_zone: str = tz_display.UT,
                 f"Ishrafa doctrine). Ithasala (APPLYING -- the matter forms or "
                 f"ripens this year): {_ith}. Ishrafa (SEPARATING -- the matter has "
                 f"just passed): {_ish}.")
-            for _k, _lbl in (("kamboola", "Kamboola (Moon strengthens the pair)"),
-                             ("nakta", "Nakta (mediated link)"),
-                             ("yamaya", "Yamaya (mediated link)")):
+            for _k, _lbl in (
+                ("kamboola", "Kamboola (the Moon is in the applying pair -- "
+                             "reinforces it, favourable)"),
+                ("nakta", "Nakta (a faster third planet links two that do not "
+                          "directly connect -- the matter comes via an "
+                          "intermediary, favourable)"),
+                ("yamaya", "Yamaya (a slower third planet links them -- via a "
+                           "senior/third party, favourable)"),
+                ("manahu", "Manahu (Mars or Saturn within the faster planet's "
+                           "orb -- OBSTRUCTS the forming matter: delay, conflict "
+                           "or loss despite the applying aspect)")):
                 _v = _taj.get(_k) or []
                 if _v:
                     lines.append(f"    {_lbl}: {', '.join(_v)}.")

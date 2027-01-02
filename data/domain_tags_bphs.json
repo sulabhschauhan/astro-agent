@@ -20,7 +20,7 @@
     "technique_method",
     "planetary_nature"
   ],
-  "segment_count": 5251,
+  "segment_count": 5255,
   "segments": [
     {
       "segment_id": "backmatter_s001",
@@ -62151,190 +62151,6 @@
       "tokens": 22
     },
     {
-      "segment_id": "taj_gen_framework",
-      "unit_id": "tajaka_yogas",
-      "ordinal": 1,
-      "domains": [
-        "career",
-        "children",
-        "education",
-        "enemies_conflict",
-        "health",
-        "longevity",
-        "marriage",
-        "parents",
-        "property",
-        "siblings",
-        "spirituality",
-        "travel",
-        "wealth"
-      ],
-      "confidence": "high",
-      "unfittable": false,
-      "tokens": 131
-    },
-    {
-      "segment_id": "taj_gen_deeptamsa",
-      "unit_id": "tajaka_yogas",
-      "ordinal": 2,
-      "domains": [
-        "career",
-        "children",
-        "education",
-        "enemies_conflict",
-        "health",
-        "longevity",
-        "marriage",
-        "parents",
-        "property",
-        "siblings",
-        "spirituality",
-        "travel",
-        "wealth"
-      ],
-      "confidence": "high",
-      "unfittable": false,
-      "tokens": 103
-    },
-    {
-      "segment_id": "taj_ithasala",
-      "unit_id": "tajaka_yogas",
-      "ordinal": 3,
-      "domains": [
-        "career",
-        "children",
-        "education",
-        "enemies_conflict",
-        "health",
-        "longevity",
-        "marriage",
-        "parents",
-        "property",
-        "siblings",
-        "spirituality",
-        "travel",
-        "wealth"
-      ],
-      "confidence": "high",
-      "unfittable": false,
-      "tokens": 231
-    },
-    {
-      "segment_id": "taj_ishrafa",
-      "unit_id": "tajaka_yogas",
-      "ordinal": 4,
-      "domains": [
-        "career",
-        "children",
-        "education",
-        "enemies_conflict",
-        "health",
-        "longevity",
-        "marriage",
-        "parents",
-        "property",
-        "siblings",
-        "spirituality",
-        "travel",
-        "wealth"
-      ],
-      "confidence": "high",
-      "unfittable": false,
-      "tokens": 130
-    },
-    {
-      "segment_id": "taj_ishkavala",
-      "unit_id": "tajaka_yogas",
-      "ordinal": 5,
-      "domains": [
-        "career",
-        "children",
-        "education",
-        "enemies_conflict",
-        "health",
-        "longevity",
-        "marriage",
-        "parents",
-        "property",
-        "siblings",
-        "spirituality",
-        "travel",
-        "wealth"
-      ],
-      "confidence": "high",
-      "unfittable": false,
-      "tokens": 69
-    },
-    {
-      "segment_id": "taj_induvara",
-      "unit_id": "tajaka_yogas",
-      "ordinal": 6,
-      "domains": [
-        "career",
-        "children",
-        "education",
-        "enemies_conflict",
-        "health",
-        "longevity",
-        "marriage",
-        "parents",
-        "property",
-        "siblings",
-        "spirituality",
-        "travel",
-        "wealth"
-      ],
-      "confidence": "high",
-      "unfittable": false,
-      "tokens": 65
-    },
-    {
-      "segment_id": "taj_khallasara",
-      "unit_id": "tajaka_yogas",
-      "ordinal": 7,
-      "domains": [
-        "career",
-        "children",
-        "education",
-        "enemies_conflict",
-        "health",
-        "longevity",
-        "marriage",
-        "parents",
-        "property",
-        "siblings",
-        "spirituality",
-        "travel",
-        "wealth"
-      ],
-      "confidence": "high",
-      "unfittable": false,
-      "tokens": 86
-    },
-    {
-      "segment_id": "taj_radda",
-      "unit_id": "tajaka_yogas",
-      "ordinal": 8,
-      "domains": [
-        "career",
-        "children",
-        "education",
-        "enemies_conflict",
-        "health",
-        "longevity",
-        "marriage",
-        "parents",
-        "property",
-        "siblings",
-        "spirituality",
-        "travel",
-        "wealth"
-      ],
-      "confidence": "high",
-      "unfittable": false,
-      "tokens": 125
-    },
-    {
       "segment_id": "lk_debt_father",
       "unit_id": "lal_kitab_debts",
       "ordinal": 1,
@@ -62567,6 +62383,282 @@
       "confidence": "high",
       "unfittable": false,
       "tokens": 84
+    },
+    {
+      "segment_id": "taj_gen_framework",
+      "unit_id": "tajaka_yogas",
+      "ordinal": 1,
+      "domains": [
+        "career",
+        "children",
+        "education",
+        "enemies_conflict",
+        "health",
+        "longevity",
+        "marriage",
+        "parents",
+        "property",
+        "siblings",
+        "spirituality",
+        "travel",
+        "wealth"
+      ],
+      "confidence": "high",
+      "unfittable": false,
+      "tokens": 131
+    },
+    {
+      "segment_id": "taj_gen_deeptamsa",
+      "unit_id": "tajaka_yogas",
+      "ordinal": 2,
+      "domains": [
+        "career",
+        "children",
+        "education",
+        "enemies_conflict",
+        "health",
+        "longevity",
+        "marriage",
+        "parents",
+        "property",
+        "siblings",
+        "spirituality",
+        "travel",
+        "wealth"
+      ],
+      "confidence": "high",
+      "unfittable": false,
+      "tokens": 103
+    },
+    {
+      "segment_id": "taj_ithasala",
+      "unit_id": "tajaka_yogas",
+      "ordinal": 3,
+      "domains": [
+        "career",
+        "children",
+        "education",
+        "enemies_conflict",
+        "health",
+        "longevity",
+        "marriage",
+        "parents",
+        "property",
+        "siblings",
+        "spirituality",
+        "travel",
+        "wealth"
+      ],
+      "confidence": "high",
+      "unfittable": false,
+      "tokens": 231
+    },
+    {
+      "segment_id": "taj_ishrafa",
+      "unit_id": "tajaka_yogas",
+      "ordinal": 4,
+      "domains": [
+        "career",
+        "children",
+        "education",
+        "enemies_conflict",
+        "health",
+        "longevity",
+        "marriage",
+        "parents",
+        "property",
+        "siblings",
+        "spirituality",
+        "travel",
+        "wealth"
+      ],
+      "confidence": "high",
+      "unfittable": false,
+      "tokens": 130
+    },
+    {
+      "segment_id": "taj_ishkavala",
+      "unit_id": "tajaka_yogas",
+      "ordinal": 5,
+      "domains": [
+        "career",
+        "children",
+        "education",
+        "enemies_conflict",
+        "health",
+        "longevity",
+        "marriage",
+        "parents",
+        "property",
+        "siblings",
+        "spirituality",
+        "travel",
+        "wealth"
+      ],
+      "confidence": "high",
+      "unfittable": false,
+      "tokens": 69
+    },
+    {
+      "segment_id": "taj_induvara",
+      "unit_id": "tajaka_yogas",
+      "ordinal": 6,
+      "domains": [
+        "career",
+        "children",
+        "education",
+        "enemies_conflict",
+        "health",
+        "longevity",
+        "marriage",
+        "parents",
+        "property",
+        "siblings",
+        "spirituality",
+        "travel",
+        "wealth"
+      ],
+      "confidence": "high",
+      "unfittable": false,
+      "tokens": 65
+    },
+    {
+      "segment_id": "taj_khallasara",
+      "unit_id": "tajaka_yogas",
+      "ordinal": 7,
+      "domains": [
+        "career",
+        "children",
+        "education",
+        "enemies_conflict",
+        "health",
+        "longevity",
+        "marriage",
+        "parents",
+        "property",
+        "siblings",
+        "spirituality",
+        "travel",
+        "wealth"
+      ],
+      "confidence": "high",
+      "unfittable": false,
+      "tokens": 86
+    },
+    {
+      "segment_id": "taj_radda",
+      "unit_id": "tajaka_yogas",
+      "ordinal": 8,
+      "domains": [
+        "career",
+        "children",
+        "education",
+        "enemies_conflict",
+        "health",
+        "longevity",
+        "marriage",
+        "parents",
+        "property",
+        "siblings",
+        "spirituality",
+        "travel",
+        "wealth"
+      ],
+      "confidence": "high",
+      "unfittable": false,
+      "tokens": 191
+    },
+    {
+      "segment_id": "taj_kamboola",
+      "unit_id": "tajaka_yogas",
+      "ordinal": 9,
+      "domains": [
+        "career",
+        "children",
+        "education",
+        "enemies_conflict",
+        "health",
+        "longevity",
+        "marriage",
+        "parents",
+        "property",
+        "siblings",
+        "spirituality",
+        "travel",
+        "wealth"
+      ],
+      "confidence": "high",
+      "unfittable": false,
+      "tokens": 150
+    },
+    {
+      "segment_id": "taj_nakta",
+      "unit_id": "tajaka_yogas",
+      "ordinal": 10,
+      "domains": [
+        "career",
+        "children",
+        "education",
+        "enemies_conflict",
+        "health",
+        "longevity",
+        "marriage",
+        "parents",
+        "property",
+        "siblings",
+        "spirituality",
+        "travel",
+        "wealth"
+      ],
+      "confidence": "high",
+      "unfittable": false,
+      "tokens": 177
+    },
+    {
+      "segment_id": "taj_yamaya",
+      "unit_id": "tajaka_yogas",
+      "ordinal": 11,
+      "domains": [
+        "career",
+        "children",
+        "education",
+        "enemies_conflict",
+        "health",
+        "longevity",
+        "marriage",
+        "parents",
+        "property",
+        "siblings",
+        "spirituality",
+        "travel",
+        "wealth"
+      ],
+      "confidence": "high",
+      "unfittable": false,
+      "tokens": 151
+    },
+    {
+      "segment_id": "taj_manahu",
+      "unit_id": "tajaka_yogas",
+      "ordinal": 12,
+      "domains": [
+        "career",
+        "children",
+        "education",
+        "enemies_conflict",
+        "health",
+        "longevity",
+        "marriage",
+        "parents",
+        "property",
+        "siblings",
+        "spirituality",
+        "travel",
+        "wealth"
+      ],
+      "confidence": "high",
+      "unfittable": false,
+      "tokens": 181
     }
   ],
   "units": [
@@ -66098,80 +66190,6 @@
       }
     },
     {
-      "unit_id": "tajaka_yogas",
-      "domains": [
-        "career",
-        "children",
-        "education",
-        "enemies_conflict",
-        "health",
-        "longevity",
-        "marriage",
-        "parents",
-        "property",
-        "siblings",
-        "spirituality",
-        "travel",
-        "wealth"
-      ],
-      "segment_count": 8,
-      "tokens": 940,
-      "per_domain": {
-        "career": {
-          "segment_count": 8,
-          "tokens": 940
-        },
-        "children": {
-          "segment_count": 8,
-          "tokens": 940
-        },
-        "education": {
-          "segment_count": 8,
-          "tokens": 940
-        },
-        "enemies_conflict": {
-          "segment_count": 8,
-          "tokens": 940
-        },
-        "health": {
-          "segment_count": 8,
-          "tokens": 940
-        },
-        "longevity": {
-          "segment_count": 8,
-          "tokens": 940
-        },
-        "marriage": {
-          "segment_count": 8,
-          "tokens": 940
-        },
-        "parents": {
-          "segment_count": 8,
-          "tokens": 940
-        },
-        "property": {
-          "segment_count": 8,
-          "tokens": 940
-        },
-        "siblings": {
-          "segment_count": 8,
-          "tokens": 940
-        },
-        "spirituality": {
-          "segment_count": 8,
-          "tokens": 940
-        },
-        "travel": {
-          "segment_count": 8,
-          "tokens": 940
-        },
-        "wealth": {
-          "segment_count": 8,
-          "tokens": 940
-        }
-      }
-    },
-    {
       "unit_id": "lal_kitab_debts",
       "domains": [
         "career",
@@ -66316,6 +66334,80 @@
         "wealth": {
           "segment_count": 5,
           "tokens": 374
+        }
+      }
+    },
+    {
+      "unit_id": "tajaka_yogas",
+      "domains": [
+        "career",
+        "children",
+        "education",
+        "enemies_conflict",
+        "health",
+        "longevity",
+        "marriage",
+        "parents",
+        "property",
+        "siblings",
+        "spirituality",
+        "travel",
+        "wealth"
+      ],
+      "segment_count": 12,
+      "tokens": 1665,
+      "per_domain": {
+        "career": {
+          "segment_count": 12,
+          "tokens": 1665
+        },
+        "children": {
+          "segment_count": 12,
+          "tokens": 1665
+        },
+        "education": {
+          "segment_count": 12,
+          "tokens": 1665
+        },
+        "enemies_conflict": {
+          "segment_count": 12,
+          "tokens": 1665
+        },
+        "health": {
+          "segment_count": 12,
+          "tokens": 1665
+        },
+        "longevity": {
+          "segment_count": 12,
+          "tokens": 1665
+        },
+        "marriage": {
+          "segment_count": 12,
+          "tokens": 1665
+        },
+        "parents": {
+          "segment_count": 12,
+          "tokens": 1665
+        },
+        "property": {
+          "segment_count": 12,
+          "tokens": 1665
+        },
+        "siblings": {
+          "segment_count": 12,
+          "tokens": 1665
+        },
+        "spirituality": {
+          "segment_count": 12,
+          "tokens": 1665
+        },
+        "travel": {
+          "segment_count": 12,
+          "tokens": 1665
+        },
+        "wealth": {
+          "segment_count": 12,
+          "tokens": 1665
         }
       }
     }

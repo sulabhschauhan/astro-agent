@@ -26,14 +26,23 @@ STATUS / FIDELITY
 
 COVERAGE (deliberate, recorded)
   Raman details six yogas (§58–63): Ishkavala, Induvara, Ithasala, Easarapha
-  (Ishrafa), Khallasara, Raddha. These cover the engine's PRIMARY predictive
-  yogas (Ithasala/Ishrafa) plus the chart-level pair (Ishkavala/Induvara) and
-  the two conditions that modify an Ithasala (Khallasara, Raddha). The engine
-  ALSO flags Kamboola / Nakta / Yamaya / Manahu, which §57 only NAMES — Raman
-  gives no result-doctrine for them, and the Tajika Nilakanthi passage that
-  does is Devanagari (translation risk + a verification gate), so their full
-  doctrine is a LATER ingest. Until then the fact block labels them
-  descriptively and the general Ithasala doctrine below applies to them.
+  (Ishrafa), Khallasara, Raddha, each with a verbatim Raman OCR line. These
+  cover the engine's PRIMARY predictive yogas (Ithasala/Ishrafa) plus the
+  chart-level pair (Ishkavala/Induvara) and the two conditions that modify an
+  Ithasala (Khallasara, Raddha).
+  The engine ALSO flags four COMPANION yogas — Kamboola / Nakta / Yamaya /
+  Manahu — which Raman §57 only NAMES (no result-line). Their STRUCTURE is
+  well-sourced (the engine's own PyJHora-faithful definition, agreed by the
+  Tajika secondary literature), and that structure carries a clear meaning
+  (reinforced Ithasala / fulfilment-through-an-intermediary / malefic-
+  obstruction), so they are given structural segments below. Their QUALITY
+  follows the general Ithasala doctrine (strong + benefic → good form, weak or
+  afflicted → adverse); their result-NATURE (favourable for the first three,
+  unfavourable for Manahu) is from the Tajika secondary literature (VedAstro,
+  Varshaphala Pt.9/10, citing Raman Ch.VII) — NOT a verbatim primary-source
+  line. The full classical RESULT-doctrine (the fine event mapping) is in the
+  Tajika Nilakanthi (Devanagari: translation risk + a Sulabh verification
+  gate), a LATER verified ingest; it is deliberately NOT fabricated here.
 
 HOW IT IS SELECTED
   Each segment carries a double-bracket seg tag (a seg-id plus a domains list),
@@ -165,3 +174,82 @@ survives.)
   Iddasalayoga, will be utterly powerless to effect the results of such a yoga,
   so that instead of Iddasalayoga Raddhayoga is produced. Results — Final
   success after much trouble and trials in any undertakings."
+
+
+==========================================================================
+THE COMPANION YOGAS (built on an Ithasala)
+==========================================================================
+These four are named among the sixteen yogas by Raman §57 but given no
+result-line there. The STRUCTURE below is the engine's PyJHora-faithful
+definition (agreed by the Tajika secondary literature); the QUALITY of each
+follows the general Ithasala doctrine (taj_ithasala / taj_gen_deeptamsa). The
+full classical result-doctrine is a later verified Nilakanthi (Devanagari)
+ingest — not fabricated here.
+
+[[seg: taj_kamboola | domains: * ]]
+KAMBOOLA — THE MOON REINFORCES AN ITHASALA. When the Moon is itself one of the
+two planets forming an Ithasala (an applying aspect), the yoga is Kamboola. The
+Moon's participation STRENGTHENS the promise: the matter the Ithasala signifies
+comes together more surely, and takes on a public or emotional dimension (the
+Moon's significations — the mind, the mother, women, the public). Read it as a
+reinforced Ithasala; its quality follows the general rule — a strong,
+well-placed Moon and partner give the good form, a weak or afflicted pair the
+adverse form.
+  STRUCTURE (engine definition, PyJHora-faithful): an Ithasala pair one of whose
+  members is the Moon. Named by Raman §57 (djvu l.2848, "Kamboola"); he gives no
+  result-line, so the reinforced-Ithasala reading follows the general Ithasala
+  doctrine. Result-nature (favourable) per the Tajika secondary literature
+  (VedAstro, Varshaphala Pt.10, citing Raman Ch.VII). Full classical
+  result-doctrine: Tajika Nilakanthi (Devanagari) — a later verified ingest.
+
+[[seg: taj_nakta | domains: * ]]
+NAKTA — A CONNECTION MADE THROUGH AN INTERMEDIARY. When two planets that signify
+a matter do NOT aspect each other, but a THIRD, FASTER-moving planet forms an
+Ithasala with both, the faster planet carries the influence from one to the
+other. The matter is not blocked by the missing direct link — it is accomplished
+INDIRECTLY, through an intermediary or agent (the mediating planet's nature shows
+who or what). Favourable in tendency: the desired result forms, but by a
+roundabout route rather than directly.
+  STRUCTURE (engine definition, PyJHora-faithful): a mediator planet FASTER (less
+  advanced in its sign) than two planets which do not mutually aspect, in
+  Ithasala with each. SOURCE SPLIT the engine resolves deliberately: some texts
+  (VedAstro) make the mediator specifically the MOON; the engine follows the
+  broader classical definition — ANY faster mediator (PyJHora; the Nilakanthi as
+  read by vedicq and the Varahamihira tradition). Named by Raman §57 (djvu
+  l.2847, "Nakta"), no result-line. Result-nature (favourable — fulfilment
+  through mediation) per the secondary literature (VedAstro, Varshaphala Pt.9).
+  Full classical result-doctrine: Nilakanthi (Devanagari) — a later ingest.
+
+[[seg: taj_yamaya | domains: * ]]
+YAMAYA — A CONNECTION MADE THROUGH A SENIOR / SLOWER PARTY. Like Nakta, two
+non-aspecting significators are bridged by a third planet in Ithasala with both
+— but here the mediator is the SLOWER (more advanced) planet. The matter is
+accomplished through the agency of a weightier, more established third party
+(the slow planet's nature names them — Jupiter an elder, teacher or patron;
+Saturn an older person, a servant or labourer). Favourable in tendency: the
+result forms, through that third party's help.
+  STRUCTURE (engine definition, PyJHora-faithful): a mediator planet SLOWER (more
+  advanced in its sign) than two planets which do not mutually aspect, in
+  Ithasala with each — the slow-mediator counterpart of Nakta. Named by Raman
+  §57 (djvu l.2847, "Yamaya"), no result-line. Result-nature (favourable —
+  fulfilment through a third person) per the secondary literature (VedAstro,
+  Varshaphala Pt.9, citing Raman Ch.VII). Full classical result-doctrine:
+  Nilakanthi (Devanagari) — a later verified ingest.
+
+[[seg: taj_manahu | domains: * ]]
+MANAHU (MANAHOO) — A MALEFIC OBSTRUCTS THE FORMING MATTER. An Ithasala that would
+normally promise the matter is spoiled when a malefic — Mars or Saturn — sits
+within the orb (deeptamsa) of the FASTER planet of the pair, blocking its light.
+The promise is undercut: despite the initially favourable applying aspect, the
+matter meets obstruction — delay, conflict, fear from others, loss — and may
+fail. The more tightly the malefic sits inside the faster planet's orb, the
+heavier the obstruction. This is the adverse counterpart to a clean Ithasala;
+distinct from Radda (which spoils by the acting planet's OWN retrogression or
+combustion), Manahu spoils by a SEPARATE malefic's interference.
+  STRUCTURE (engine definition, PyJHora-faithful): an Ithasala pair whose FASTER
+  member has Mars OR Saturn within its deeptamsa. (Some texts require BOTH Mars
+  and Saturn; the engine fires on EITHER — the broader classical reading.) Named
+  by Raman §57 (djvu l.2848, "Manau"), no result-line. Result-nature
+  (unfavourable — failure, debts, quarrels, loss) per the secondary literature
+  (VedAstro, Varshaphala Pt.9, citing Raman Ch.VII). Full classical
+  result-doctrine: Nilakanthi (Devanagari) — a later verified ingest.
