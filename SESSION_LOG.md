@@ -27,6 +27,10 @@ The live `/year` smoke is BLOCKED -- the Railway pilot is DOWN (trial expired ->
 ### Carry-forward
 A4b STRUCTURAL meanings DONE. OPEN (source-gate, unchanged in kind): the FINE classical RESULT-doctrine (the event mapping) for the four -- Tajika Nilakanthi, Devanagari, needs a CLEAN source (the OCR we hold is garbage) + a Sulabh verification gate; do NOT fabricate it. A4c (Lal Kitab half-blind/companion) remains source-contradiction-blocked. NEXT still owed from S199: a live `/year` smoke on Railway. Optional: a live same-facts A/B on a year-ahead question over a chart whose annual chart carries one of these yogas (none run this session -- the change is additive corpus doctrine for a rarely-present annual yoga, offline-gated + smoke-confirmed).
 
+### NEXT SESSION (Sulabh's close decision, S200)
+- **START with "point 2" = the Lal Kitab book-gated work.** Drive it off `data/lal_kitab/_doctrine/TRANSCRIPTION_SPEC.md`: the three book-checks (Sun-debt p.132 / father-debt pp.136-137 / dignity rule-(f)), then the LK friend/enemy table (unblocks the blind-enmity branch), the CHART-II aspect table, and the sleeping tables -- each needs Sulabh's clean book capture FIRST (our OCR is ambiguous; building on it is the fail-to-wrong trap). Half-blind/companion stay do-not-build (source contradiction); Vol II catalogue stays a product-call lean-NO.
+- **RAILWAY RESTORE = DEFERRED by Sulabh until ALL pending builds are done.** Do NOT treat prod as live in the meantime; "push != deploy" (trial expired -> service offline). Once everything pending is built + pushed, Sulabh restores the plan, THEN deploy all at once + run the owed live `/year` smoke (and the optional year-ahead A/B). Everything built until then lands on GitHub only.
+
 ## S199 (2027-01-01) -- opentelemetry skew FIXED; carry-forward closures (by-design findings / citation chips / history-trim / palm parked); Tajika RADDA computed (Raman §63); and the discoverable "Year Ahead" tab SHIPPED (backend + frontend). All live. (No real birth data committed.)
 
 ### opentelemetry full-suite-collection block FIXED (`ce7e3d8`)
