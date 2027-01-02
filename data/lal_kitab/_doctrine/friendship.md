@@ -3,7 +3,9 @@
 **STATUS: DRAFT — pending Sulabh sign-off.** Captured S201 by reading the PDF
 directly (not OCR — the OCR dropped row 4's planet name and truncated rows).
 Source: Goswami/Vashisth "Lal Kitab", chapter "Houses and Planets", printed
-**pp.70–72** (PDF pp.89–91; offset +19 confirmed — printed-71 header sits on PDF 90).
+**pp.70–72** (PDF pp.89–91). NOTE: the PDF/image→printed offset is NOT constant
+(~+19 in the first ~230 pages, drifting to ~+6 deep in the book, e.g. image-593 =
+printed-587) — always navigate by the PRINTED header number, never a fixed offset.
 
 This unblocks `states.py::is_blind`'s DEFERRED enmity branch (def 27): House 10
 vitiated by "mutually inimical planets placed there". Do NOT build until the
