@@ -72,48 +72,66 @@ planet in H10). The OPEN arm is **"mutual enmity of posited planets"** in H10.
 
 ---
 
-## D. THE DECISION NEEDED — what does "mutual enmity" mean? (for sign-off)
+## D. WHAT "mutual enmity" MEANS — RESOLVED FROM THE SOURCE (not inferred)
 
-The book says "**mutual** enmity", which literally reads as RECIPROCAL (both
-planets list the other as enemy). But §A's table is strongly asymmetric, so the
-two readings differ a lot.
+An earlier draft proposed inferring "mutual enemy" from §A's table (symmetric vs
+either-direction). That was a self-invented methodology and is WRONG here: the book
+does NOT ask us to derive this from the friendship table. It gives an **explicit,
+enumerated list of the qualifying "blind combinations"** in the "Kinds of
+Horoscopes" section, and validates it in the Saturn-in-H10 chapter. Build from THAT.
 
-**Symmetric reading** (both directions list the other as enemy) — the only pairs
-that qualify from §A are:
-- Sun ↔ Venus
-- Sun ↔ Rahu
-- Moon ↔ Ketu
-- Venus ↔ Rahu
-- Mars ↔ Ketu
+Source 1 — "Kinds of Horoscopes", printed **p.208** (verbatim):
+> "Mutual enemies in House No.10, make the chart blind **(a)**"
+>
+> **(a)** "With Jupiter Moon or Mars with Mercury; Venus if conjoined with Jupiter,
+> Sun, Moon or Rahu; Saturn with Sun, Moon or Rahu; Rahu with Sun, Moon, Mars or
+> Jupiter; Ketu with Sun or Moon or Mars make 'blind combinations'. … Feeding 10
+> blind men at one time will dilute the poison of 10th house."
 
-**Either-direction reading** (one side lists the other) — many more pairs qualify
-(e.g. Jupiter–Venus, Jupiter–Mercury, Sun–Saturn, Moon–Rahu, Mars–Mercury …).
+Source 2 — Saturn in H.No.10, "Malefic Effects", printed **p.574** (verbatim):
+> "…if it is so, it will be extremely malefic. If Sun, Mars or Moon are with Saturn,
+> all planets will become blind and make Saturn a malefic."
 
-**Recommendation: SYMMETRIC.** Reasons: (1) the word "mutual" means reciprocal;
-(2) "blind chart" is a strong chart-wide claim, so fail-to-zero (fewer false
-positives) is the safe default; (3) the Notes (§A) show the book itself treats
-one-directional relations as NOT true enmity (it downgrades them to even/helpful).
-The render already says a False `blind` is not authoritative, so a conservative
-symmetric test cannot create a false "not blind".
+### The enumerated blind-combination pairs (both members conjoined in H10)
+Read by SUBJECT planet + the co-planets the book names:
+- **Venus** + {Jupiter, Sun, Moon, Rahu}        — clause 2, unambiguous
+- **Saturn** + {Sun, Moon, Rahu}                — clause 3; **+ Mars** per Source 2 (p.574)
+- **Rahu** + {Sun, Moon, Mars, Jupiter}         — clause 4, unambiguous
+- **Ketu** + {Sun, Moon, Mars}                  — clause 5, unambiguous
+- **Mercury** + {Jupiter, Moon, Mars}           — clause 1 (**AMBIGUOUS** — see flag)
 
-Open sub-question for sign-off: do the **eclipse** relations (node↔luminary, e.g.
-Sun–Ketu "partial eclipse", Moon–Rahu "partial") count as enmity for this test?
-Recommendation: count only the **full-enemy-column** entries, NOT the partial-eclipse
-parentheticals, for the same fail-to-zero reason. (Under this, Moon's enemies are
-the nodes by eclipse; if eclipse is excluded, Moon has no §A enemy and the Moon–Ketu
-symmetric pair drops — so this sub-decision matters. Flagged.)
+Key consequences:
+- This is a DISTINCT enumeration, broader/other than §A's item-12 table (e.g. §A's
+  Saturn row lists only Moon as enemy, but the blind list has Saturn+Sun/Moon/Rahu/Mars).
+  So do NOT derive this rule from §A.
+- It FIRES the canonical textbook blind case **Sun+Saturn in H10** (Saturn clause).
+  A symmetric-from-§A test would have MISSED it — the reason the self-invented
+  approach was unsafe.
+
+### Two residual ambiguities for the sign-off gate (Sulabh has the physical book)
+1. **Clause 1** prints tersely as "With Jupiter Moon or Mars with Mercury". Best
+   structural parse (table-consistent): **Mercury + {Jupiter, Moon, Mars}**. Needs a
+   book-eye confirm of the intended grouping before it drives code.
+2. **Saturn co-planet — Mars vs Rahu**: footnote (a) says Saturn+{Sun,Moon,Rahu};
+   the p.574 Saturn chapter says Saturn+{Sun,Mars,Moon}. Safe union =
+   Saturn+{Sun, Moon, Mars, Rahu}. Confirm.
 
 ---
 
 ## E. Build plan AFTER sign-off (not yet built)
-1. Add an LK friend/enemy/neutral map (from §A table) as `_LK_RELATIONS` in a leaf
-   module (parameters-in-code); encode enemies per planet exactly as §A.
-2. `states.is_blind`: add the enmity arm — two planets posited in H10 that are
-   enemies under the ratified rule (symmetric or either) → blind=True; flip
-   `enmity_branch_checked` to True. Keep the existing debilitated-planet arm.
-3. Validate the fired cases against the book's own worked examples before shipping
-   (per the spec's §2 caution). No timing use. Tag any new doctrine to precise
+1. Add `_BLIND_COMBINATIONS` (the §D enumerated pairs) as parameters-in-code in a
+   leaf module — NOT derived from §A. Start with the four UNAMBIGUOUS subjects
+   (Venus, Saturn incl. Mars∪Rahu, Rahu, Ketu); hold the Mercury clause until
+   ambiguity 1 is confirmed (fail-to-zero — omit rather than guess).
+2. `states.is_blind`: add the enmity arm — if BOTH members of any listed pair are
+   posited in H10 → blind=True; flip `enmity_branch_checked` to True. Keep the
+   existing debilitated-planet arm.
+3. Validate the fired cases against the book's own worked example (the p.208 Cancer
+   annual chart shows Rahu+Mars+Saturn and Sun+Mercury conjunctions — check the
+   intended verdict) before shipping. No timing use. Tag new doctrine to precise
    domains (health/eyes), never `*`.
+4. NOTE: §A's item-12 friendship table is retained here as the GENERAL LK friendship
+   scheme (for any other rule that needs it), but it is NOT the basis for this H10 test.
 
 ## F. Incidental confirmations (no action — recorded so they aren't re-derived)
 - **Def 28 Half-Blind** (p.80): "if a chart has fourth Sun and seventh Saturn" —
