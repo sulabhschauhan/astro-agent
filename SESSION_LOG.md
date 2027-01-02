@@ -2,6 +2,25 @@
 
 > ARCHIVES: Sessions 19-66 -> `SESSION_LOG_ARCHIVE_S19-S66.md` (split at S81); Sessions 67-104 -> `SESSION_LOG_ARCHIVE_S67-S104.md` (split at S105); Sessions 105-145 -> `SESSION_LOG_ARCHIVE_S105-S145.md` (split at S146, S151); Sessions 146-160 -> `SESSION_LOG_ARCHIVE_S146-S160.md` (split at S169). This live file holds head-matter + S161 onward.
 
+## S200 (2027-01-02) -- A4b: Tajika COMPANION-YOGA meanings SHIPPED (Kamboola/Nakta/Yamaya/Manahu) + Manahu surfaced. Corpus + interpreter-facing; pushed live (`4ff66d9`). (No real birth data committed.)
+
+### The gap + the source check (the S199 Radda lesson, applied)
+A4b was logged as "source-blocked on the Nilakanthi Devanagari ingest". Applying the S199 Radda lesson (check Raman-in-hand FIRST), I confirmed the boundary precisely: Raman Varshaphal Ch.VII details only SIX yogas (§58-63: Ishkavala, Induvara, Ithasala, Easarapha/Ishrafa, Khallasara, Raddha); §57 merely NAMES Kamboola/Nakta/Yamaya/Manau, so their RESULT-doctrine is genuinely NOT in the English book (unlike Radda, which WAS §63 -- that is why S199 could ship it). And the Nilakanthi Hindi OCR we hold (`data/pdfs/tajika_nilakanthi_hindi_djvu.txt`) is unusable garbage -> that ingest path via this file is dead. So the FINE classical result-doctrine stays a later verified Devanagari ingest and was NOT fabricated.
+Found two real gaps at the answer layer (logs are leads, code is truth -- WS#31): Kamboola/Nakta/Yamaya surfaced as BARE geometry with no meaning, and MANAHU (`manahoo`) was computed by the engine but NEVER surfaced in `varshaphal_facts` at all.
+
+### What shipped (the defensible, non-fabricating increment)
+The STRUCTURE of each yoga IS well-sourced (the engine's PyJHora-faithful definition, confirmed by the reliable Tajika secondary literature -- vedastro.org, vedicq.com -- which agree with each other and match our geometry), and the structure carries a clear, uncontested meaning. So:
+- 4 structural corpus segments in `data/tajika_aspects_corpus.txt` (taj_kamboola = reinforced-Ithasala; taj_nakta = fulfilment-via-a-faster-intermediary; taj_yamaya = fulfilment-via-a-slower/senior-party; taj_manahu = malefic-obstruction) + an updated COVERAGE note. Each states the sourced structure, applies the general Ithasala doctrine for QUALITY, and marks the result-NATURE provenance (secondary lit) + the Devanagari gate honestly. Engine reconciliations honored: Nakta = ANY faster mediator (PyJHora, NOT Moon-specific -- VedAstro's Moon-only claim REJECTED in favour of the engine); Manahu fires on Mars OR Saturn in the faster planet's orb.
+- Regenerated `chapter_index_bphs.json` + `domain_tags_bphs.json` via `scripts/ingest_tajaka_yogas_corpus.py --apply` (segment_count 5251->5255; verified ONLY the tajaka_yogas unit changed, all other records byte-identical; pretty-print preserved).
+- `varshaphal_facts.py`: surface the `manahu` key + extend `tajaka_note` to cover the four. `pipeline.py`: render `manahu` + give the companion-yoga labels real (structural) meaning.
+No FACT_BLOCK_PROVIDES/gate/fact_store schema change (nests under the answer-time varshaphal facts; varshaphal is not cached -- S156/S157). Never fed to timing_ranker (S187).
+
+### Gates / ship
+Offline astro+annual 1035 pass; Manahu confirmed end-to-end (crafted positions -> engine `manahoo` -> facts renderer "Sun-Jupiter (obstructed by Mars/Saturn)"). Committed + pushed `4ff66d9` (`d5deadf..4ff66d9`) -> Railway auto-deploy (Sulabh: "Push now").
+
+### Carry-forward
+A4b STRUCTURAL meanings DONE. OPEN (source-gate, unchanged in kind): the FINE classical RESULT-doctrine (the event mapping) for the four -- Tajika Nilakanthi, Devanagari, needs a CLEAN source (the OCR we hold is garbage) + a Sulabh verification gate; do NOT fabricate it. A4c (Lal Kitab half-blind/companion) remains source-contradiction-blocked. NEXT still owed from S199: a live `/year` smoke on Railway. Optional: a live same-facts A/B on a year-ahead question over a chart whose annual chart carries one of these yogas (none run this session -- the change is additive corpus doctrine for a rarely-present annual yoga, offline-gated + smoke-confirmed).
+
 ## S199 (2027-01-01) -- opentelemetry skew FIXED; carry-forward closures (by-design findings / citation chips / history-trim / palm parked); Tajika RADDA computed (Raman §63); and the discoverable "Year Ahead" tab SHIPPED (backend + frontend). All live. (No real birth data committed.)
 
 ### opentelemetry full-suite-collection block FIXED (`ce7e3d8`)
